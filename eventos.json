@@ -1,0 +1,228 @@
+{
+  "version": 2,
+  "descripcion": "Calendario local de eventos verificados para Dagmar Rides. No es un servicio en tiempo real.",
+  "zona_horaria": "America/Chicago",
+  "politica": "Los recargos son sugeridos y no equivalen a demanda real. Confirmar cambios o cancelaciones antes de usarlos.",
+  "eventos": [
+    {
+      "id": "toyota-2026-12-27-1",
+      "nombre": "Houston Rockets vs Oklahoma City Thunder",
+      "categoria": "deportivo",
+      "fecha": "2026-12-27",
+      "hora_inicio": "14:30",
+      "zona_horaria": "America/Chicago",
+      "recinto": "Toyota Center",
+      "ciudad": "Houston",
+      "estado": "TX",
+      "estado_verificacion": "confirmado_en_calendario_oficial",
+      "fuente": "https://www.toyotacenter.com/events/detail/houston-rockets-vs-oklahoma-city-thunder-12",
+      "recargo_sugerido_porcentaje": 20
+    },
+    {
+      "id": "toyota-2027-01-01-2",
+      "nombre": "Houston Rockets vs Dallas Mavericks",
+      "categoria": "deportivo",
+      "fecha": "2027-01-01",
+      "hora_inicio": "19:30",
+      "zona_horaria": "America/Chicago",
+      "recinto": "Toyota Center",
+      "ciudad": "Houston",
+      "estado": "TX",
+      "estado_verificacion": "confirmado_en_calendario_oficial",
+      "fuente": "https://www.toyotacenter.com/events/detail/houston-rockets-v-dallas-mavericks",
+      "recargo_sugerido_porcentaje": 20
+    },
+    {
+      "id": "toyota-2027-01-03-3",
+      "nombre": "Houston Rockets vs Cleveland Cavaliers",
+      "categoria": "deportivo",
+      "fecha": "2027-01-03",
+      "hora_inicio": "18:00",
+      "zona_horaria": "America/Chicago",
+      "recinto": "Toyota Center",
+      "ciudad": "Houston",
+      "estado": "TX",
+      "estado_verificacion": "confirmado_en_calendario_oficial",
+      "fuente": "https://www.toyotacenter.com/events/detail/houston-rockets-v-cleveland-cavaliers",
+      "recargo_sugerido_porcentaje": 20
+    },
+    {
+      "id": "toyota-2027-01-05-4",
+      "nombre": "Houston Rockets vs Minnesota Timberwolves",
+      "categoria": "deportivo",
+      "fecha": "2027-01-05",
+      "hora_inicio": "19:00",
+      "zona_horaria": "America/Chicago",
+      "recinto": "Toyota Center",
+      "ciudad": "Houston",
+      "estado": "TX",
+      "estado_verificacion": "confirmado_en_calendario_oficial",
+      "fuente": "https://www.toyotacenter.com/events/detail/houston-rockets-v-minnesota-timberwolves",
+      "recargo_sugerido_porcentaje": 20
+    },
+    {
+      "id": "toyota-2027-01-09-5",
+      "nombre": "Harlem Globetrotters: Rivalry Tour",
+      "categoria": "deportivo",
+      "fecha": "2027-01-09",
+      "hora_inicio": "14:00",
+      "zona_horaria": "America/Chicago",
+      "recinto": "Toyota Center",
+      "ciudad": "Houston",
+      "estado": "TX",
+      "estado_verificacion": "confirmado_en_calendario_oficial",
+      "fuente": "https://www.toyotacenter.com/events/detail/harlem-globetrotters-2027",
+      "recargo_sugerido_porcentaje": 20
+    },
+    {
+      "id": "toyota-2027-02-07-6",
+      "nombre": "Andrea Bocelli: Romanza 30th Anniversary World Tour",
+      "categoria": "musical",
+      "fecha": "2027-02-07",
+      "hora_inicio": "20:00",
+      "zona_horaria": "America/Chicago",
+      "recinto": "Toyota Center",
+      "ciudad": "Houston",
+      "estado": "TX",
+      "estado_verificacion": "confirmado_en_calendario_oficial",
+      "fuente": "https://www.toyotacenter.com/events/detail/andrea-bocelli-2026",
+      "recargo_sugerido_porcentaje": 20
+    }
+  ],
+  "cobertura": "Parcial: solo eventos verificados; no incluye todos los eventos de Houston.",
+  "actualizacion": {
+    "frecuencia": "trimestral",
+    "metodo": "GitHub Actions crea un aviso de revisión; la actualización de datos requiere verificación humana",
+    "automatico_sin_revision": false,
+    "zona_horaria": "America/Chicago"
+  },
+  "categorias_admitidas": [
+    "musical",
+    "deportivo",
+    "festival",
+    "cultural",
+    "teatro",
+    "feria",
+    "congreso",
+    "familiar",
+    "comunitario",
+    "gastronomico",
+    "otro"
+  ],
+  "fuentes_consulta": [
+    {
+      "nombre": "Visit Houston",
+      "url": "https://www.visithoustontexas.com/events/"
+    },
+    {
+      "nombre": "Toyota Center",
+      "url": "https://www.toyotacenter.com/events"
+    },
+    {
+      "nombre": "Port of Galveston",
+      "url": "https://www.portofgalveston.com/cruise-parking/cruise-schedule/"
+    },
+    {
+      "nombre": "Houston Airport System",
+      "url": "https://www.fly2houston.com/"
+    }
+  ],
+  "cruceros": {
+    "puerto": "Port of Galveston",
+    "zona_horaria": "America/Chicago",
+    "fuente": "https://www.portofgalveston.com/cruise-parking/cruise-schedule/",
+    "nota": "Fechas de escala, no equivalen a pasajeros ni demanda real; horarios de terminal no verificados.",
+    "escalas": [
+      {
+        "fecha": "2026-12-21",
+        "buques": [
+          "Carnival Miracle",
+          "Liberty of the Seas"
+        ],
+        "horarios_confirmados": false
+      },
+      {
+        "fecha": "2026-12-22",
+        "buques": [
+          "Disney Magic"
+        ],
+        "horarios_confirmados": false
+      },
+      {
+        "fecha": "2026-12-23",
+        "buques": [
+          "Carnival Breeze"
+        ],
+        "horarios_confirmados": false
+      },
+      {
+        "fecha": "2026-12-26",
+        "buques": [
+          "Carnival Jubilee",
+          "Carnival Miracle",
+          "Liberty of the Seas",
+          "Norwegian Viva"
+        ],
+        "horarios_confirmados": false
+      },
+      {
+        "fecha": "2026-12-27",
+        "buques": [
+          "Carnival Dream",
+          "Disney Magic",
+          "MSC Seascape",
+          "Symphony of the Seas"
+        ],
+        "horarios_confirmados": false
+      },
+      {
+        "fecha": "2026-12-28",
+        "buques": [
+          "Carnival Breeze",
+          "Seven Seas Splendor"
+        ],
+        "horarios_confirmados": false
+      },
+      {
+        "fecha": "2026-12-30",
+        "buques": [
+          "Carnival Miracle"
+        ],
+        "horarios_confirmados": false
+      },
+      {
+        "fecha": "2026-12-31",
+        "buques": [
+          "Liberty of the Seas"
+        ],
+        "horarios_confirmados": false
+      }
+    ]
+  },
+  "aeropuertos": {
+    "metodo": "Indicador orientativo, no pronóstico validado ni conteo de pasajeros en tiempo real",
+    "fuente_historica": "https://www.houston.org/houston-data/monthly-update-aviation/",
+    "terminales": [
+      {
+        "codigo": "IAH",
+        "nombre": "George Bush Intercontinental Airport"
+      },
+      {
+        "codigo": "HOU",
+        "nombre": "William P. Hobby Airport"
+      }
+    ],
+    "reglas_heuristicas": {
+      "dias_semana_peso": {
+        "viernes": 1,
+        "domingo": 1
+      },
+      "festivos_peso": 1,
+      "franja_horaria_local": [
+        "06:00-09:00",
+        "16:00-20:00"
+      ],
+      "nota": "Pesos configurables, sin validación estadística. No usar como indicador de demanda real."
+    }
+  }
+}
