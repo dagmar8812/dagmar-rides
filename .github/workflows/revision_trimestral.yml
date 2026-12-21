@@ -1,0 +1,17 @@
+name: Revision trimestral de eventos y demanda
+on:
+  schedule:
+    - cron: '17 14 1 1,4,7,10 *'
+  workflow_dispatch:
+permissions:
+  issues: write
+jobs:
+  recordar_revision:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Crear tarea de revision con fuentes
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh issue create --title "Revision trimestral: eventos, cruceros y aeropuertos" --body "Revisar eventos.json y comprobar fechas, cancelaciones y nuevas actividades en https://www.visithoustontexas.com/events/ y calendarios de recintos. Actualizar escalas con https://www.portofgalveston.com/cruise-parking/cruise-schedule/ y estadisticas aeroportuarias con https://www.fly2houston.com/ . No afirmar demanda real sin datos. Confirmar cambios, subir eventos.json y cerrar este aviso."
