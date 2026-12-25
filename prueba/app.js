@@ -1,0 +1,491 @@
+'use strict'
+const $=id=>document.getElementById(id), F=$('form').elements, pages=['home','ride','agenda','pay','contact']
+const paths={
+ search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6',
+ home:'M3 10 12 3l9 7v11h-6v-7H9v7H3Z',
+ ride:'M3 17h18v-6l-3-6H6l-3 6Zm0-6h18M5 17v3m14-3v3M6 14h2m8 0h2',
+ agenda:'M3 5h18v16H3zM3 10h18M7 3v4m10-4v4M8 15h1m5 0h1',
+ pay:'M2 5h20v14H2zM2 10h20M6 15h4',
+ contact:'M19 21a7 7 0 0 0-14 0M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
+ pin:'M12 22S4 14 4 10a8 8 0 1 1 16 0c0 4-8 12-8 12ZM15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
+ arrow:'M3 12h17m-7-7 7 7-7 7',chev:'m9 6 6 6-6 6',
+ plane:'m3 13 7-4V4a2 2 0 0 1 4 0v5l7 4v3l-7-2v4l2 2v2l-4-1-4 1v-2l2-2v-4l-7 2Z',
+ ship:'M5 18l-2-6 9-3 9 3-2 6M6 11V6h12v5M10 6V3h4v3M3 21q3-3 6 0 3-3 6 0 3-3 6 0M12 9v7',
+ sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2',
+ moon:'M21 14A10 10 0 0 1 10 3a9 9 0 1 0 11 11Z'}
+const icon=k=>'<i><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg></i>'
+DagmarDevice.theme('theme',$('theme'),light=>{$('theme').innerHTML=icon(light?'moon':'sun')})
+const make=(tag,parent,text,click)=>{const e=document.createElement(tag);if(tag==='button')e.type='button';if(text!=null)e.textContent=text;if(click)e.onclick=click;parent.append(e);return e}
+const fetchJSON=async(url,opts={})=>{const r=await fetch(url,{signal:AbortSignal.timeout(9500),...opts});if(!r.ok)throw Error(r.status);return r.json()}
+let dict,labels,calendar,step=0,filter='all',map,layer,chosen=0,points=[],routes=[],version=0,timer,weatherVersion=0,liveToken='',bookToken='',bookWidget,liveWidget
+const t=k=>dict[current][k]??labels[k]?.[['es','en','fr','pt','de'].indexOf(current)]??k
+const presets=[['IAH','George Bush Intercontinental',-95.3414,29.987],['HOU','William P. Hobby',-95.2789,29.654],['Galveston','Port of Galveston',-94.7963,29.3073]]
+let guest44=null
+const randomClub=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('')
+try{$('club44').value=localStorage.getItem('rides44.member')||randomClub()}catch{$('club44').value=randomClub()}
+function displayGuest(){
+ $('me44').setAttribute('aria-pressed',String(!guest44))
+ $('other44').setAttribute('aria-pressed',String(!!guest44))
+ $('rider44').textContent=guest44?[guest44.name,guest44.phone,guest44.senior?t('senior44'):''].filter(Boolean).join(' · '):''
+}
+$('me44').onclick=()=>{guest44=null;$('guestForm44').reset();displayGuest()}
+$('other44').onclick=()=>{$('guest44').showModal();$('person44').focus()}
+$('return44').onclick=()=>$('guest44').close()
+$('phone44').oninput=()=>{const v=$('phone44').value;$('phone44').setCustomValidity(/^\+?[0-9 .()-]+$/.test(v)&&v.replace(/\D/g,'').length>=7?'':t('gphone44'))}
+$('guestForm44').onsubmit=e=>{
+ e.preventDefault()
+ if(!$('person44').value.trim())return $('person44').focus()
+ guest44={name:$('person44').value.trim(),phone:$('phone44').value.trim(),senior:$('senior44').checked,consent:$('permission44').checked}
+ displayGuest();$('guest44').close()
+}
+$('size44').onchange=()=>{F.bags.value=$('size44').value==='none'?0:Math.max(1,+F.bags.value||0)}
+F.bags.oninput=()=>{$('size44').value=+F.bags.value>0?$('size44').value==='none'?'L':$('size44').value:'none'}
+function pref44(){return {air:$('air44').value,music:$('music44').value,chat:$('chat44').value,size:$('size44').value}}
+function summary44(){
+ const p=pref44()
+ return [guest44?.name,guest44?.phone,guest44?.senior?t('senior44'):'',t(p.air+'44'),t('music44')+' · '+t(p.music+'44'),t(p.chat+'44'),p.size==='none'?t('none44'):p.size].filter(Boolean).join(' · ')
+}
+
+function translate(){
+ DagmarCompact.refresh(current)
+ displayGuest()
+ const home=$('findHome'),quick=$('useHome')
+ home.onfocus=home.oninput=()=>{}
+ home.setAttribute('aria-label',t('quick43'));quick.setAttribute('aria-label',t('continue43'))
+ const go=(name,xy,meta)=>{home.value='';home.dataset.chosen='';$('places-home').replaceChildren();destination(name,xy,undefined,meta)}
+ const accept=DagmarPlaces.attach({field:home,list:$('places-home'),current:'home',labels:t,source:config.search,backend:config.places,events:()=>calendar.eventos,select:go})
+ home.placeholder=t('quick43')
+ quick.onmousedown=e=>e.preventDefault()
+ quick.onclick=()=>{if(home.value.trim()&&accept())return;if(home.value.trim())go(home.value.trim(),null);else location.hash='ride'}
+
+ $('payWait').textContent=$('waitCost').textContent=RideWait.text(current,'rule');$('reserveRule').textContent=RideWait.text(current,'first')
+ document.querySelectorAll('[data-t]').forEach(n=>n.textContent=t(n.dataset.t))
+ document.querySelectorAll('[data-icon]').forEach(n=>n.innerHTML=icon(n.dataset.icon))
+ document.querySelector('nav').innerHTML=pages.map(k=>'<a href="#'+k+'">'+icon(k)+t(k)+'</a>').join('')
+ $('shortcuts').replaceChildren()
+ presets.forEach(([a,b,x,y],i)=>{make('button',$('shortcuts'),null,()=>destination(a+' · '+b,[x,y])).innerHTML=icon(i===2?'ship':'plane')+'<span>'+a+'<small>'+b+'</small></span>'+icon('chev')})
+ $('factors').replaceChildren()
+ for(const [name,key,values,keys] of [['period',35,['auto','dawn','day','afternoon','night'],[36,37,38,39,40]],['traffic',41,['auto','normal','medium','heavy'],['auto',42,43,44]],['weather',45,['auto','clear','rain','severe'],['auto',47,48,49]],['event',52,['none','sport','music','other'],[53,54,55,56]]]){
+ const s=make('select',make('label',$('factors'),t(key)));s.name=name;values.forEach((v,i)=>s.add(new Option(t(keys[i]),v)))}
+ addresses();agenda();simulateCancel();showStep(step);page();weather();
+}
+function page(){
+ const key=pages.find(x=>location.hash==='#'+x)||'home'
+ document.querySelector('nav').style.setProperty('--tab',pages.indexOf(key))
+ pages.forEach(id=>{$(id).hidden=id!==key;document.querySelector('nav a[href="#'+id+'"]').classList.toggle('on',key===id)})
+ if(key==='ride'){initMap();setTimeout(draw,150)}
+ window.scrollTo(0,0)
+}
+function destination(name,xy,date,meta){
+ if(step===2&&$('reserve').disabled){location.reload();return}
+ if(date!==undefined)F.time.value=date
+ points.at(-1).value=name;points.at(-1).xy=xy;points.at(-1).meta=meta;chosen=points.length-1;addresses();changed();showStep(0);location.hash='ride';reveal(points.at(-1))
+}
+let ops={port:portSnapshot},originalShips=[],foundEvents=[],liveSearch=0,onlineTM=false
+let localEvents=[],remote=[],feedNote='',limit=6
+async function syncEvents(){
+ if(!config.api||document.hidden)return
+ try{
+ const response=await fetchJSON(config.api+'/events')
+ $('tipFold45').hidden=$('bookingTip').hidden=response.tipping===false||$('reserve').disabled
+ ops={...response.ops,port:response.ops?.port||portSnapshot}
+ calendar.cruceros.escalas=RideOutlook.mergeShips(originalShips,ops.port)
+ onlineTM=!!response.configured
+ if(!onlineTM){agenda();refreshBanner();return}
+ const feeds=response.feeds
+ remote=feeds.flatMap(f=>f.events)
+ feedNote=feeds.map(f=>f.city+' · '+(f.fresh?houston(f.fresh).replace('T',' ')+' CT':'—')+(f.stale?' · '+t('stale'):'')).join(' / ')||t('stale')
+ }catch{feedNote=t('stale');remote=[];ops={port:portSnapshot};onlineTM=false}
+ const norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'')
+ const same=(a,b)=>a.fecha===b.fecha&&norm(a.recinto)===norm(b.recinto)&&(norm(a.nombre)===norm(b.nombre)||a.hora_inicio&&a.hora_inicio===b.hora_inicio)
+ const merged=new Map()
+ for(const a of remote){
+ if(a.oculto)continue
+ const found=localEvents.find(b=>same(a,b))
+ merged.set(a.id,{...a,recargo_sugerido_porcentaje:found?.recargo_sugerido_porcentaje||0})
+ }
+ calendar.eventos=[...localEvents.filter(b=>!remote.some(a=>same(a,b))),...merged.values()]
+ agenda();refreshBanner()
+}
+function agenda(){
+ $('filters').replaceChildren();$('dates').replaceChildren()
+ $('feed').textContent=feedNote?'Ticketmaster · '+feedNote:t('local')
+ $('portsStamp').textContent='Port of Galveston · '+(ops.port?.fresh?houston(ops.port.fresh).replace('T',' ')+' CT':'—')+(ops.port?.stale?' · '+t('local'):'')
+ $('faaStamp').textContent=ops.faa&&!ops.faa.stale?'FAA · '+houston(ops.faa.at).replace('T',' ')+' CT · '+['IAH','HOU'].map(k=>k+' '+ops.faa.alerts[k].length).join(' / '):'FAA · —'
+ $('discover').hidden=!onlineTM||filter==='ships'
+ $('discover').disabled=$('lookup').value.trim().length<3
+ $('lookup').placeholder=t('lookupText')
+ for(let k of ['all','events','ships'])make('button',$('filters'),t(k),()=>{filter=k;limit=6;agenda()}).classList.toggle('active',k===filter)
+ const query=$('lookup').value.toLowerCase().trim(),city=$('city').value,day=$('eventDay').value,today=houston(Date.now()).slice(0,10)
+ const norm=DagmarPlaces.simplify
+ const matches=a=>foundEvents.some(b=>a.id===b.id||a.fecha===b.fecha&&a.hora_inicio===b.hora_inicio&&norm(a.recinto)===norm(b.recinto))
+ const rows=[...foundEvents.filter(a=>!a.oculto),...calendar.eventos.filter(a=>!matches(a)),...calendar.cruceros.escalas].filter(a=>{
+ const place=a.ciudad||'Galveston'
+ return (filter==='all'||!!a.buques===(filter==='ships'))&&(!city||city===place)&&(day?a.fecha===day:a.fecha>=today)&&(foundEvents.includes(a)||norm(query).split(' ').every(w=>norm([a.nombre,a.buques,a.recinto,place,a.categoria].join(' ')).includes(w)))
+ }).sort((a,b)=>(a.fecha+(a.hora_inicio||'')).localeCompare(b.fecha+(b.hora_inicio||'')))
+ if(!rows.length)make('p',$('dates'),t('noEvents'))
+ for(const a of rows.slice(0,limit)){
+ const ship=!!a.buques
+ const el=make('article',$('dates'));el.className='event card'
+ make('time',el,a.fecha+' '+(a.hora_inicio||'—'));const info=make('div',el)
+ make('b',info,a.nombre||a.buques.join(' · '));const url=ship?calendar.cruceros.fuente:a.fuente
+ const link=make(url?'a':'span',make('small',info),(a.recinto||calendar.cruceros.puerto)+(url?' ↗':''))
+ if(url){link.href=url;link.target='_blank';link.rel='noopener'}
+ make('small',info,[a.ciudad||'Galveston',a.origen||t('local'),a.categoria].filter(Boolean).join(' · '))
+ if(a.fecha>=today)make('button',el,t('ride')+' →',()=>destination(ship?'Port of Galveston':a.recinto+', '+a.ciudad+', TX',ship?presets[2].slice(2):a.gps||null,a.hora_inicio?a.fecha+'T'+a.hora_inicio:''))
+ }
+ if(rows.length>limit)make('button',$('dates'),t('more'),()=>{limit+=6;agenda()})
+}
+for(const k of ['lookup','eventDay','city'])$(k).oninput=()=>{liveSearch++;foundEvents=[];$('liveInfo').textContent='';limit=6;agenda()}
+$('discover').onclick=async()=>{
+ const q=$('lookup').value.trim(),id=++liveSearch
+ if(!onlineTM||q.length<3)return
+ $('discover').disabled=true;$('liveInfo').textContent='Ticketmaster…'
+ try{
+ const j=await fetchJSON(config.api+'/discover',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q,day:$('eventDay').value,city:$('city').value}),signal:AbortSignal.timeout(13000)})
+ if(id!==liveSearch)return
+ foundEvents=j.items;limit=6
+ $('liveInfo').textContent=t('count44')+' · '+j.items.filter(a=>!a.oculto).length+' · '+houston(j.at).replace('T',' ')+' CT'
+ }catch{if(id===liveSearch)$('liveInfo').textContent=t('liveFail')}
+ if(id===liveSearch)agenda()
+}
+$('lookup').onkeydown=e=>{if(e.key==='Enter'&&!$('discover').hidden&&!$('discover').disabled)$('discover').click()}
+const bookingTip=DagmarTip.widget($('bookingTip'),()=>current)
+function update45(){
+ const vals=['air44','music44','chat44','size44'].map(k=>$(k))
+ $('preference45').textContent=vals.filter(s=>s.selectedIndex>0).map(s=>s.selectedOptions[0].textContent).join(' · ')
+ $('savedNotes45').textContent=F.notes.value||F.flight.value?'✓':''
+ $('custom45').textContent=Array.from($('factors').querySelectorAll('select')).some(s=>s.selectedIndex>0)?'✓':''
+ $('change45').textContent=$('compare').value||$('lyft').value?'✓':''
+}
+function showTip45(q){
+ bookingTip.show(q.viable?q.cents:0,'request',n=>{
+ $('selectedTip45').textContent=n==null?'…':n?usd(n):DagmarCompact.t('sets',current)
+ $('bookingWarning45').hidden=!(n>0)
+ })
+}
+$('form').addEventListener('input',update45)
+$('form').addEventListener('change',update45)
+function houston(ms){return new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Chicago',dateStyle:'short',timeStyle:'short',hourCycle:'h23'}).format(ms).replace(' ','T')}
+function instant(s){return [5,6].map(h=>Date.parse(s+'Z')+h*3600000).find(ms=>Number.isFinite(ms)&&houston(ms)===s)}
+function showStep(n){
+ update45();DagmarCompact.close()
+ step=n;Array.from($('form').querySelectorAll('fieldset')).forEach((e,i)=>e.hidden=i!==n)
+ $('steps').innerHTML=['ride','cost','contact'].map((k,i)=>'<span class="'+(n===i?'cur':'')+'">'+(i+1)+' · '+t(k)+'</span>').join('')
+ $('next').hidden=n===2;$('prev').hidden=n===0
+ if(!n){setTimeout(draw,80);captcha()}
+ if(n===1){version++;clearTimeout(timer);forecast()}else priceVersion++
+ if(n===2){$('review').textContent=summary();const q=verifiedPrice||RideModel.fare(quoteData());showTip45(q);captcha()}
+ window.scrollTo(0,0)
+}
+$('prev').onclick=()=>showStep(step-1)
+$('form').noValidate=true
+function valid(){
+ for(const el of $('form').querySelectorAll('fieldset:not([hidden]) input')){
+ if(el.required&&!el.value.trim()){el.setCustomValidity('Required');el.addEventListener('input',()=>el.setCustomValidity(''),{once:true})}
+ if(!el.checkValidity()){const fold=el.closest('details');if(fold)fold.open=true;el.reportValidity();return false}}
+ return true
+}
+$('form').onsubmit=e=>{e.preventDefault();if(step===2||!valid())return
+ if(!(instant(F.time.value)>Date.now())||($('round').checked&&!(instant(F.returnAt.value)>instant(F.time.value)))){showStep(0);$('routeMsg').textContent=t('invalid');return}
+ showStep(step+1)}
+$('round').onchange=()=>{$('backHint').hidden=$('back').hidden=!$('round').checked;F.returnAt.required=$('round').checked;if(!F.returnAt.required)F.returnAt.value=''}
+function addresses(){
+ $("live").hidden=points.length>2||!config.traffic
+ for(const p of points)p.field?.stopSearch?.()
+ $('addresses').replaceChildren()
+ $('target').replaceChildren()
+ points.forEach((p,i)=>$('target').add(new Option(i===0?t(27):i===points.length-1?t(28):t('stop')+' '+i,i)))
+ $('target').selectedIndex=chosen
+ $('target').onchange=()=>{chosen=$('target').selectedIndex;reveal(points[chosen])}
+ points.forEach((p,i)=>{
+ const l=make('label',$('addresses'),i===0?t(8):i===points.length-1?t(9):t('stop')+' '+i)
+ if(i&&i<points.length-1)make('button',l,'−',()=>{points.splice(i,1);chosen=0;addresses();changed()})
+ const field=make('input',l);p.field=field;field.required=true;field.maxLength=250;field.value=p.value;field.dataset.chosen=p.xy?'1':'';field.autocomplete='off'
+ const list=make('div',$('addresses'));list.className='suggest'
+ field.onfocus=()=>chosen=$('target').selectedIndex=i
+ field.oninput=()=>{p.xy=null;p.meta=null;p.value=field.value;changed()}
+ DagmarPlaces.attach({field,list,current:i,labels:t,source:config.search,backend:config.places,events:()=>calendar.eventos,select:(name,xy,meta)=>{
+ p.value=field.value=name;p.xy=xy;p.meta=meta;chosen=$('target').selectedIndex=i;changed();reveal(p)
+ }})
+ })
+ $('add').disabled=points.length>=7
+}
+function address(f){const a=f.properties;return [a.name,[a.housenumber,a.street].filter(Boolean).join(' '),a.city||a.locality,a.state,a.postcode].filter(Boolean).join(', ')}
+$('add').onclick=()=>{points.splice(-1,0,{value:''});addresses();points.at(-2).field.focus();changed()}
+async function pin(i,xy){
+ chosen=i;const p=points[i];p.xy=xy;p.meta=null;p.value=xy.slice().reverse().map(x=>x.toFixed(6)).join(', ');addresses();changed();reveal(p)
+ try{const d=await fetchJSON(config.search+'/reverse?lon='+xy[0]+'&lat='+xy[1]+'&limit=1')
+ if(!step&&p.xy===xy&&d.features[0]){p.value=p.field.value=address(d.features[0])||p.value;draw()}}catch{}
+}
+$('gps').onclick=()=>{const failed=()=>$('gpsmsg').textContent=t(81);$('gpsmsg').textContent=t(82)
+ if(!navigator.geolocation)return failed()
+ navigator.geolocation.getCurrentPosition(r=>{$('gpsmsg').textContent='';pin(0,[r.coords.longitude,r.coords.latitude])},failed,{timeout:12000})}
+let started=false
+function script(src,ready,fail){const s=make('script',document.head);s.onload=ready;s.onerror=fail;s.src=src}
+function initMap(){
+ if(started){captcha();return}started=true
+ script('leaflet.js',()=>{
+ map=L.map('map').setView([29.76,-95.37],10);layer=L.layerGroup().addTo(map)
+ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',maxZoom:19}).addTo(map)
+ map.on('click',e=>{pin(chosen,[e.latlng.lng,e.latlng.lat]);chosen=$('target').selectedIndex=Math.min(points.length-1,chosen+1)});draw()
+ },()=>{$('map').textContent=t(83)})
+ if(config.traffic||config.api)script('https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit',captcha,()=>{$('live').disabled=true})
+}
+function captcha(){
+ if(!window.turnstile||$('ride').hidden)return
+ if(step===1&&estimateWidget==null)requestEstimate()
+ if(config.traffic&&liveWidget==null&&step===0)liveWidget=turnstile.render('#verify',{sitekey:config.siteKey,size:'flexible',...(config.api&&config.traffic===config.api+'/route'?{action:'traffic'}:{}),callback:x=>liveToken=x,'expired-callback':()=>liveToken=''})
+ if(config.api&&bookWidget==null&&step===2)bookWidget=turnstile.render('#bookingCaptcha',{sitekey:config.siteKey,size:'flexible',action:'booking',callback:x=>bookToken=x,'expired-callback':()=>bookToken=''})
+}
+let selected=-1,focused=null
+function reveal(p){
+ focused=p?.xy?p:null
+ draw()
+ if(focused)setTimeout(()=>{
+ if(focused!==p||step||$('ride').hidden)return
+ $('mapBox').scrollIntoView?.({block:'center',behavior:window.matchMedia?.('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})
+ },180)
+}
+function draw(){
+ if($('ride').hidden||step)return
+ if(!points.includes(focused)||!focused?.xy)focused=null
+ const shown=focused||points.find(p=>p.xy)
+ const label=i=>i===0?t(8):i===points.length-1?t(9):t('stop')+' '+i
+ $('mapInfo').hidden=!shown
+ $('mapAll').hidden=points.filter(p=>p.xy).length<2
+ $('pointNav').replaceChildren()
+ for(const [i,p] of points.entries())if(p.xy){
+ const b=make('button',$('pointNav'),label(i),()=>{chosen=$('target').selectedIndex=i;reveal(p)})
+ b.classList.toggle('active',p===focused)
+ }
+ $('mapBox').classList.toggle('hasPoints45',!!shown)
+ if(shown){
+ $('pinTitle').textContent=focused?label(points.indexOf(focused)):t('mapAll')
+ $('pinAddress').textContent=focused?focused.value:points.filter(p=>p.xy).map(p=>p.value).join(' → ')
+ $('pinAlert45').textContent=focused&&(focused.meta?.wide||focused.meta?.road||focused.meta?.estimated||focused.meta?.municipal)?t('approx431'):''
+ $('pinDetail').textContent=focused?[focused.meta?.provider,focused.xy.slice().reverse().map(n=>n.toFixed(5)).join(', ')].filter(Boolean).join(' · '):''
+ const p=points.find(p=>!p.xy)||shown
+ $('editPoint').textContent=t('editPoint')+' · '+label(points.indexOf(p))
+ $('editPoint').onclick=()=>{p.field.focus();p.field.scrollIntoView?.({block:'center'})}
+ $('pinLink').href='https://www.openstreetmap.org/?mlat='+shown.xy[1]+'&mlon='+shown.xy[0]+'#map=17/'+shown.xy[1]+'/'+shown.xy[0]
+ $('pinLink').hidden=!focused
+ }
+ if(!map)return
+ map.invalidateSize();layer.clearLayers()
+ const bounds=[]
+ routes.forEach((r,i)=>{if(i!==selected)L.geoJSON(r.geometry,{style:{color:'#839aba',weight:4}}).addTo(layer)})
+ if(routes[selected])L.geoJSON(routes[selected].geometry,{style:{color:'#10c9a8',weight:6}}).addTo(layer)
+ points.forEach((point,i)=>{
+ const xy=point.xy
+ if(!xy)return
+ const ll=[xy[1],xy[0]];bounds.push(ll)
+ const icon=L.divIcon({className:'ridePin'+(point===focused?' chosenPin':'')+(i===points.length-1?' finalPin':''),html:'<span><b>'+String(i+1)+'</b></span>',iconSize:[34,42],iconAnchor:[17,41]})
+ L.marker(ll,{icon,draggable:true,title:label(i),zIndexOffset:point===focused?500:0}).addTo(layer).on('click',()=>{chosen=$('target').selectedIndex=i;reveal(point)}).on('dragend',e=>{const p=e.target.getLatLng();pin(i,[p.lng,p.lat])})
+ })
+ if(focused){
+ const ll=[focused.xy[1],focused.xy[0]],zoom=focused.meta?.wide?12:focused.meta?.road?15:17
+ map.setView(ll,zoom,{animate:false})
+ }else if(bounds.length)map.fitBounds(bounds,{padding:[34,48],maxZoom:16,animate:false})
+}
+$('mapAll').onclick=()=>{focused=null;draw()}
+function changed(){
+ $('compare').value=$('lyft').value=''
+ version++;clearTimeout(timer);routes=[];selected=-1;F.miles.value='';$('options').replaceChildren();$('routeMsg').textContent='';draw()
+ if(points.every(p=>p.xy))timer=setTimeout(()=>route(false),380)
+}
+F.time.onchange=()=>{if(routes.some(r=>r.live))changed()}
+F.miles.oninput=()=>{version++;clearTimeout(timer);selected=-1;draw();$('options').querySelectorAll('button').forEach(b=>b.classList.remove('active'))}
+async function route(live){
+ if(!points.every(p=>p.xy)){$('routeMsg').textContent=t('manual');return}
+ if(live&&!liveToken){$('routeMsg').textContent=t(67);return}
+ clearTimeout(timer);const id=++version,coords=points.map(p=>p.xy);$('routeMsg').textContent='…'
+ try{
+ let all
+ if(live){
+ const r=await fetchJSON(config.traffic,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({origin:coords[0],destination:coords.at(-1),turnstileToken:liveToken,departAt:F.time.value?new Date(instant(F.time.value)).toISOString():null})})
+ all=[{distance:r.distanceMeters,duration:r.durationSeconds,geometry:r.geometry,live:true},...routes.filter(x=>!x.live)]
+ }else{
+ const d=await fetchJSON(config.routing+coords.map(p=>p.join(',')).join(';')+'?overview=full&geometries=geojson&alternatives=true')
+ all=d.routes
+ }
+ if(id!==version||step!==0)return
+ all=all.filter(r=>r.distance>=804.672&&r.distance<=804672&&r.duration>0)
+ if(!all.length)throw Error()
+ routes=all;$('options').replaceChildren()
+ routes.forEach((r,i)=>make('button',$('options'),(r.live?'TomTom':'OSRM')+' · '+(r.distance/1609.344).toFixed(1)+' mi · '+Math.round(r.duration/60)+' min',()=>{
+ if(!focused||selected!==-1)focused=null;selected=i;F.miles.value=(r.distance/1609.344).toFixed(1);Array.from($('options').children).forEach((b,j)=>b.classList.toggle('active',j===i));draw()}))
+ $('options').firstChild.click();$('routeMsg').textContent=''
+ }catch{if(id===version)$('routeMsg').textContent=routes.length?'TomTom —':t('manual')}
+ finally{if(live){liveToken='';turnstile.reset(liveWidget)}}
+}
+$('live').onclick=()=>route(true)
+let periods=[]
+function renderSky(el,place,p){
+ el.replaceChildren();const desc=p?.shortForecast||''
+ const sky=make('div',el);sky.className='sky '+(!p?'':/rain|storm|shower|snow/i.test(desc)?'rain':/cloud|fog/i.test(desc)||!p.isDaytime?'cloud':'sun')
+ make('i',sky);make('b',sky);const data=make('div',el);make('b',data,place+(p?' · '+p.temperature+'°'+p.temperatureUnit:''))
+ make('small',data,p?desc+' · '+p.windSpeed:t(71));const a=make('a',make('small',data),'NOAA / NWS ↗');a.href='https://www.weather.gov/hgx/';a.target='_blank';a.rel='noopener'
+}
+async function nws([x,y]){
+ const d=await fetchJSON('https://api.weather.gov/points/'+y.toFixed(4)+','+x.toFixed(4))
+ return (await fetchJSON(d.properties.forecastHourly)).properties.periods
+}
+const periodAt=(ps,ms)=>ps.find(p=>Date.parse(p.startTime)<=ms&&ms<Date.parse(p.endTime))
+async function weather(){
+ renderSky($('weather'),'Houston, TX')
+ try{renderSky($('weather'),'Houston, TX',periodAt(await nws([-95.3698,29.7604]),Date.now()))}catch{}
+}
+async function forecast(){
+ const v=++weatherVersion;periods=[];renderSky($('forecast'),t(68));requestEstimate()
+ if(!points[0].xy)return
+ const fetchLeg=async(p,s)=>{try{return periodAt(await nws(p.xy),instant(s))}catch{return null}}
+ const results=await Promise.all([fetchLeg(points[0],F.time.value),F.returnAt.value?fetchLeg(points.at(-1),F.returnAt.value):null])
+ if(v!==weatherVersion||step!==1)return
+ periods=results;renderSky($('forecast'),t(68),periods[0]);if(verifiedPrice||!config.api||!window.turnstile)price()
+}
+$('refresh').onclick=forecast
+function conditions(time,i){
+ const p=periods[i],desc=p?.shortForecast||''
+ const weather=F.weather.value==='auto'?!p?'unknown':/thunder|storm|tornado|hail|ice|freezing|snow|blizzard|hurricane|flood|severe/i.test(desc)||parseInt(p?.windSpeed)>=55?'severe':/rain|shower|drizzle/i.test(desc)||p?.probabilityOfPrecipitation?.value>=55?'rain':'clear':F.weather.value
+ const day=time.slice(0,10),road=points.map(p=>p.value).join(' ').toLowerCase()
+ const ev=calendar.eventos.find(a=>a.fecha===day&&a.hora_inicio&&points.some(p=>p.value.toLowerCase().includes(a.recinto.toLowerCase())||p.xy&&a.gps&&Math.hypot((p.xy[0]-a.gps[0])*.87,p.xy[1]-a.gps[1])<.009)&&Math.abs(Date.parse(a.fecha+'T'+a.hora_inicio+'Z')-Date.parse(time+'Z'))<=10800000)
+ const cruise=/galveston|cruise|crucero/.test(road)&&calendar.cruceros.escalas.some(a=>a.fecha===day)
+ return {traffic:F.traffic.value,period:F.period.value,weather,event:!!ev||cruise||F.event.value!=='none',eventName:ev?.nombre||(cruise?t('ships'):''),live:!i&&!!routes[selected]?.live,holiday:!!dagmarHolidayInfo(new Date(day+'T12:00'))}
+}
+const usd=c=>'$'+(c/100).toFixed(2)
+const inputs=()=>[F.time.value,F.returnAt.value].filter(Boolean).map(conditions)
+const minutes=()=>Math.max(1,Math.ceil(routes[selected]?.duration/60||+F.miles.value*2.4))
+let verifiedPrice=null,priceVersion=0,estimateWidget=null
+function marketRates(){
+ const amount=k=>$(k).value?Math.round(100*Number($(k).value)):null
+ return {uber:amount('compare'),lyft:amount('lyft')}
+}
+function quoteData(){
+ return {id:requestId,market:marketRates(),pickup:F.time.value,back:F.returnAt.value,miles:+F.miles.value,minutes:minutes(),route:points.map(p=>p.value),gps:points.map(p=>p.xy||null),inputs:inputs()}
+}
+function requestEstimate(){
+ verifiedPrice=null;const version=++priceVersion
+ price()
+ if(!config.api||step!==1||!window.turnstile)return
+ $('estimateState').textContent=t('checking')
+ if(estimateWidget!=null)turnstile.remove(estimateWidget)
+ estimateWidget=turnstile.render('#quoteProof',{sitekey:config.siteKey,size:'flexible',action:'estimate',callback:async token=>{
+ if(step!==1||version!==priceVersion)return
+ try{
+ const q=await fetchJSON(config.api+'/estimate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...quoteData(),token}),signal:AbortSignal.timeout(22000)})
+ if(step===1&&version===priceVersion){verifiedPrice=q;price()}
+ }catch{if(version===priceVersion)$('estimateState').textContent=t('rough')}
+ },'error-callback':()=>{if(version===priceVersion)$('estimateState').textContent=t('rough')}})
+}
+function refreshBanner(q=verifiedPrice){
+ if(!step)return
+ const data=quoteData()
+ const shown=RideOutlook.make({...data,routePath:routeSnapshot()},q?.legs,[...foundEvents.filter(a=>!a.oculto),...calendar.eventos],calendar.cruceros.escalas,{...ops,trafficAt:q?.at})
+ RideOutlook.render($('outlook'),shown,current);RideOutlook.render($('reviewOps'),shown,current)
+}
+function price(){
+ const data=quoteData()
+ const q=verifiedPrice||RideModel.fare(data)
+ const expanded=!!$('price').querySelector?.('details')?.open
+ $('price').replaceChildren();make('b',$('price'),q.viable?usd(q.cents)+' USD':t('reviewPrice'))
+ if(!q.viable)make('small',$('price'),t('newTime'))
+ $('estimateState').textContent=verifiedPrice?t('dispatch')+' · '+houston(q.at).slice(11)+' CT':t('rough')
+  const breakdown=DagmarCompact.fold($('price'),DagmarCompact.t('price',current),expanded)
+ q.legs.forEach((leg,i)=>{
+ const values=Object.entries(leg.factors).filter(([,v])=>v>0).map(([k,v])=>t(k==='event'?52:k==='weather'?45:k)+' +'+v+'%')
+ const route=leg.travel
+ const traffic=({live:'realTraffic',historical:'historical',tomtom:'predicted',proxy:'predicted'})[route.source]||'modeled'
+ make('small',breakdown,[i?t('return'):t('ride'),q.viable?usd(leg.cents):'',route.miles.toFixed(1)+' mi',route.minutes+' min',t(traffic),'+'+leg.percent+'%',...values,leg.event,!(verifiedPrice?leg.weatherAvailable:periods[i])&&F.weather.value==='auto'?t(71):''].filter(Boolean).join(' · '))
+ if(leg.ref)make('small',breakdown,t('average')+' · '+leg.ref[0]+' · '+usd(leg.ref[3])+' · 24/12/2026')
+ })
+ refreshBanner(q)
+ const compare=Math.min(...Object.values(marketRates()).filter(x=>x>0))
+ if(q.viable&&Number.isFinite(compare))make('small',$('price'),t('diff')+' '+(compare>=q.cents?'−':'+')+usd(Math.abs(compare-q.cents)))
+ return q.viable?usd(q.cents):t('reviewPrice')
+}
+$('factors').onchange=requestEstimate
+for(const k of ['compare','lyft']){
+ $(k).oninput=()=>{priceVersion++;verifiedPrice=null;price()}
+ $(k).onchange=requestEstimate
+}
+function summary(){return points.map(p=>p.value).join(' → ')+'\n'+[F.time.value,F.returnAt.value].filter(Boolean).join(' ↔ ')+' CT\n'+(verifiedPrice?verifiedPrice.legs.map(l=>l.travel.miles.toFixed(1)+' mi').join(' + '):F.miles.value+' mi × '+(F.returnAt.value?2:1))+' · '+price()}
+function routeSnapshot(){
+ const path=routes[selected]?.geometry?.coordinates
+ if(!Array.isArray(path)||path.length<2)return
+ const count=Math.min(160,path.length)
+ return Array.from({length:count},(_,i)=>path[Math.round(i*(path.length-1)/(count-1))].slice(0,2).map(n=>+n.toFixed(5)))
+}
+function payload(){return {id:requestId,tipPolicy:'T44',guest:guest44,preferences:pref44(),club:$('club44').value,waitPolicy:'W43',routePath:routeSnapshot(),passengers:+F.passengers.value,bags:+F.bags.value,flight:F.flight.value.trim(),notes:F.notes.value.trim(),market:marketRates(),name:F.client.value.trim(),phone:F.phone.value.trim(),email:F.email.value,route:points.map(p=>p.value),gps:points.map(p=>p.xy||null),pickup:F.time.value,back:F.returnAt.value,miles:+F.miles.value,minutes:minutes(),inputs:inputs(),policy:DR.policy,estimate:price(),details:$('price').textContent.slice(0,1600),consent:F.consent.checked}}
+let requestId=crypto.randomUUID?.()||''
+function draft(sms){
+ if(!valid())return
+ const d=payload()
+ const body=encodeURIComponent(['Ride request · Please confirm',d.name,d.phone,d.email,summary(),t('party')+' · '+d.passengers+' / '+t('luggage')+' · '+d.bags,d.flight,d.notes,summary44(),d.gps.map(p=>p?.slice().reverse().join(',')).join(' → '),d.details].join('\n'))
+ location.href=(sms?'sms:+13464984822'+(/iPhone|iPad/.test(navigator.userAgent)?'&':'?'):'mailto:dagmar8812@gmail.com?subject=Dagmar%20Rides&')+'body='+body
+}
+$('mail').onclick=()=>draft(false);$('sms').onclick=()=>draft(true)
+$('online').hidden=!config.api;$('manual45').open=!config.api
+$('reserve').onclick=async()=>{
+ if(!$('club44').value)$('club44').value=randomClub()
+ if(!valid())return
+ if(!(instant(F.time.value)>Date.now())){showStep(0);$('routeMsg').textContent=t('invalid');return}
+ if(!bookToken){$('result').textContent=t('check');return}
+ const tip=$('bookingTip').hidden?0:bookingTip.value()
+ if(!$('bookingTip').hidden&&bookingTip.value()==null)$('tipFold45').open=true
+ if(!$('bookingTip').hidden&&!bookingTip.approve())return
+ $('reserve').disabled=true;$('result').textContent='…'
+ try{
+ const res=await fetchJSON(config.api+'/book',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...payload(),tip,tipConfirmed:tip>0,token:bookToken}),signal:AbortSignal.timeout(32000)})
+ $('result').textContent=t('ok')+' · '+res.id.slice(0,8)
+ try{localStorage.setItem('rides44.member',$('club44').value)}catch{}
+ if(res.access){const link=config.api+'/trip?lang='+current+'#'+res.access
+ for(const k of ['follow','savedTrip']){$(k).hidden=false;$(k).href=link}
+ $('saveLink').hidden=false
+ try{sessionStorage.setItem('myTrip',res.access)}catch{}}
+ $('tipFold45').hidden=$('bookingWarning45').hidden=$('manual45').hidden=$('bookingTip').hidden=true;requestId=crypto.randomUUID();$('form').reset();points=[{value:''},{value:''}];addresses();changed();$('back').hidden=true;F.returnAt.required=false;$('review').textContent=''
+ $('mail').hidden=$('sms').hidden=$('online').hidden=true; $('prev').textContent=t('home');$('prev').onclick=()=>{location.hash='home';location.reload()}
+ }catch{$('result').textContent=t('fail');$('reserve').disabled=false}
+ finally{bookToken='';turnstile.reset(bookWidget)}
+}
+function simulateCancel(){
+ const amount=Math.min(99999999,Math.max(0,Math.round(100*Number($('paidExample').value))))
+ const remaining=Number($('cancelMinutes').value),now=Date.now()
+ const absent=$('tryNoShow').checked
+ $('cancelMinutes').disabled=!!absent
+ const c=absent?DR.noShow({total:amount,first:now-600000,stage:'arrived',arrivedAt:now-600000,paidAt:now-3600000,now}):DR.cancel({total:amount,first:now+remaining*60000,stage:'waiting',paidAt:now-3600000,now})
+ $('leftTime').textContent=absent?t('noShow'):remaining<0?Math.abs(remaining)+' min · '+t('after'):remaining+' min'
+ $('simCharge').textContent=usd(c.fee)
+ $('simRefund').textContent=usd(c.refund)
+ $('refundLine').style.width=(amount?100*c.refund/amount:0)+'%'
+ $('cap').textContent=c.rate+'%'
+}
+for(const i of [90,60,45,24,10,-5])make('button',$('choices'),(i<0?'−':'')+Math.abs(i),()=>{$('tryNoShow').checked=false;$('cancelMinutes').value=i;simulateCancel()})
+$('tryNoShow').onchange=$('paidExample').oninput=$('cancelMinutes').oninput=simulateCancel
+$('sample').onclick=()=>{$('paidExample').value=(((verifiedPrice||RideModel.fare(quoteData())).legs[0].cents||8000)/100).toFixed(2);simulateCancel();$('sim45').open=true;location.hash='pay';setTimeout(()=>$('sim45').scrollIntoView?.({block:'start'}),120)}
+
+async function boot(){
+ [dict,calendar]=await Promise.all(['translations.json','eventos.json'].map(u=>fetchJSON(u)))
+ const lines=await (await fetch('labels.txt')).text()
+ labels=Object.fromEntries(lines.trim().split('\n').map(line=>[line.split(' ')[0],line.slice(line.indexOf(' ')+1).split('|')]))
+ localEvents=calendar.eventos.slice();originalShips=calendar.cruceros.escalas;calendar.cruceros.escalas=RideOutlook.mergeShips(originalShips,ops.port)
+ points=[{value:''},{value:''}];translate()
+ if(typeof setInterval==='function')setInterval(()=>{if(!document.hidden)weather()},900000)
+ if(config.api){
+ syncEvents();setInterval(syncEvents,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncEvents()})
+ try{const access=sessionStorage.getItem('myTrip');if(access){$('savedTrip').href=config.api+'/trip?lang='+current+'#'+access;$('savedTrip').hidden=false}}catch{}}
+ $('language').addEventListener('change',()=>{const vals=Array.from($('factors').querySelectorAll('select'),e=>e.value);translate();Array.from($('factors').querySelectorAll('select')).forEach((e,i)=>e.value=vals[i]);if(step===1)requestEstimate();if(step===2){$('review').textContent=summary();const q=verifiedPrice||RideModel.fare(quoteData());showTip45(q)}})
+ window.onhashchange=page
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js')
+}
+boot().catch(e=>{console.error(e);make('p',document.querySelector('header'),'Reload · HTTPS')})
+
+if(typeof matchMedia==='function'&&matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches){
+ for(const pane of document.querySelectorAll('.hero,.glass')){
+ pane.addEventListener('pointermove',e=>{
+ const box=pane.getBoundingClientRect()
+ pane.style.setProperty('--px',Math.round(e.clientX-box.left)+'px')
+ pane.style.setProperty('--py',Math.round(e.clientY-box.top)+'px')
+ },{passive:true})
+ }
+}

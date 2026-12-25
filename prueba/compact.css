@@ -1,0 +1,36 @@
+:root{--c45:#54deca;--border45:#879eb734;--muted45:#aec2d4;--paper45:#102131}
+:root.light{--c45:#006c60;--border45:#728aa034;--muted45:#4c637b;--paper45:white}
+[hidden]{display:none!important}
+body :is(input,summary,select,button,a,textarea):focus-visible{outline:2px solid var(--c45);outline-offset:3px}
+body button.hint45,html.light body button.hint45{display:inline-grid;place-items:center;flex:0 0 36px;width:36px;min-width:36px;min-height:36px;height:36px;padding:0;margin:0;vertical-align:middle;border:0;border-radius:50%;color:var(--muted45);background:transparent;box-shadow:none;transform:none}
+body button.hint45:before{content:"i";display:grid;place-items:center;width:17px;height:17px;border:1.4px solid currentColor;border-radius:50%;font:700 12px/1 system-ui}
+body button.hint45:is(:focus-visible,:hover,[aria-expanded=true]),html.light body button.hint45[aria-expanded=true]{color:var(--c45);background:#34b59c17}
+.bubble45{position:fixed;z-index:99999;max-width:calc(100vw - 20px);width:max-content;inline-size:min(305px,calc(100vw - 20px));max-height:min(60dvh,375px);overflow:auto;overscroll-behavior:contain;border-radius:16px;background:#16314a;color:#f7fbff;box-shadow:0 12px 40px #0004;border:1px solid #91b3c94f;padding:14px 16px;font:500 14px/1.5 system-ui;letter-spacing:normal;white-space:pre-line;overflow-wrap:anywhere;box-sizing:border-box;text-align:left}
+.light .bubble45{background:#fff;color:#12283c;box-shadow:0 12px 38px #10304d29}
+.line45{display:flex;align-items:center;gap:6px;min-width:0}.line45 h2,.line45 h3{margin:0}.line45>button.hint45{margin-left:auto}
+body details.fold45{box-sizing:border-box;margin:0;padding:0;min-width:0;background:transparent;border:none;border-top:1px solid var(--border45);border-radius:0}
+body details.fold45>summary{display:flex;align-items:center;justify-content:space-between;gap:9px;min-height:44px;margin:0;list-style:none;color:inherit;cursor:pointer;line-height:1.28;font:650 14px/1.3 system-ui;padding:6px 1px;box-sizing:border-box;overflow-wrap:anywhere}
+.fold45>summary::-webkit-details-marker{display:none}
+.fold45>summary:after{content:'';display:block;flex:none;width:7px;height:7px;transform:rotate(45deg);border-right:1.7px solid currentColor;border-bottom:1.7px solid currentColor;color:var(--muted45);margin:-4px 6px 0 3px;transition:transform .24s}
+body .fold45[open]>summary,body .fold45>summary:hover{color:var(--c45)}
+body .fold45[open]>summary:after{transform:rotate(225deg);margin-top:4px;color:inherit}
+body .fold45[open]{padding-bottom:10px}
+.fold45 .brief45{font-size:12px;line-height:1.3;color:var(--c45);margin-left:auto;font-weight:650;max-width:53%;text-align:right}
+.brief45:empty,.fold45>summary .brief45:empty{display:none}
+body .outlook:not([hidden]){display:block;padding:0 12px;margin:9px 0;border-radius:14px}
+.outlook details.fold45{border:0}.outlook details.fold45>summary{font-size:13px;min-height:42px;padding:8px 0;line-height:1.5}
+.outlook .eta45{display:grid;gap:2px}.outlook .eta45 strong{margin:0;font-size:13px}.outlook .info45{display:grid;gap:6px;line-height:1.4;font-size:13px}
+.outlook .eta45 b.caution{font-size:12px}.outlook .eta45 b.caution:before{content:'!';margin-right:6px}
+.outlook .eta45 span.caution{font-size:12px}
+.helpText45{display:none!important}
+body .tipBox{padding:12px;margin:10px 0;border-radius:15px}
+body .tipBox .tipGroup{grid-template-columns:repeat(3,minmax(0,1fr));margin:9px 0;gap:5px}
+body .tipBox .tipGroup button{font-size:13px;grid-column:auto;min-height:41px;padding:7px 3px;line-height:1.2}
+body .tipBox .tipGroup button:first-child,body .tipBox .tipGroup button:last-child{grid-row:2;grid-column:span 1}
+body .tipBox .tipGroup button:first-child{grid-column:span 2}
+body .tipBox .tipGroup button[aria-pressed=true],html.light body #tipPick .tipGroup button[aria-pressed=true]{background:var(--c45);color:var(--paper45);border-color:transparent}
+body .tipBox .tipTotal{margin:6px 0 0;font-size:13px}
+body .tipBox small{font-size:12.5px;line-height:1.4}
+@media(min-width:540px){body .tipBox .tipGroup{grid-template-columns:1.25fr repeat(3,1fr) 1.4fr}body .tipBox .tipGroup button:first-child,body .tipBox .tipGroup button:last-child{grid-column:auto;grid-row:auto}}
+@media(prefers-reduced-motion:no-preference){.bubble45,.fold45[open]>:not(summary){animation:compactIn .19s ease-out}@keyframes compactIn{from{opacity:0;translate:0 -3px}}}
+@media(prefers-reduced-motion:reduce){.fold45>summary:after{transition:none}}

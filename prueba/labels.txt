@@ -1,0 +1,121 @@
+home Inicio|Home|Accueil|Início|Start
+ride Viaje|Ride|Trajet|Viagem|Fahrt
+agenda Agenda|Calendar|Agenda|Agenda|Termine
+pay Pagos|Payments|Paiements|Pagamentos|Zahlung
+contact Contacto|Contact|Contact|Contato|Kontakt
+headline ¿A dónde vamos?|Where to next?|On va où ?|Para onde vamos?|Wohin geht’s?
+popular Destinos frecuentes|Popular destinations|Destinations populaires|Destinos populares|Beliebte Ziele
+quote Cotizar viaje|Get a quote|Obtenir un devis|Calcular preço|Preis berechnen
+add + Añadir parada|+ Add stop|+ Ajouter un arrêt|+ Adicionar parada|+ Zwischenstopp
+stop Parada|Stop|Arrêt|Parada|Stopp
+round Ida y vuelta|Round trip|Aller-retour|Ida e volta|Hin und zurück
+return Regreso|Return|Retour|Volta|Rückfahrt
+prev Atrás|Back|Retour|Voltar|Zurück
+next Continuar|Continue|Continuer|Continuar|Weiter
+cost Precio|Price|Prix|Preço|Preis
+request Solicitar reserva|Request booking|Demander une réservation|Solicitar reserva|Buchung anfragen
+compose Correo y SMS abren un borrador. Revisa y envía desde tu aplicación.|Email and SMS open a draft. Review and send in your app.|E-mail et SMS ouvrent un brouillon à envoyer depuis votre application.|E-mail e SMS abrem um rascunho. Confira e envie no aplicativo.|E-Mail und SMS öffnen einen Entwurf. Bitte prüfen und senden.
+save Al solicitar, se guardan los datos para gestionar el viaje. Dagmar confirmará la disponibilidad.|Requests are stored to manage your ride. Dagmar will confirm availability.|Les données sont enregistrées pour gérer la course. Dagmar confirmera la disponibilité.|Dados armazenados para gerenciar a viagem. Dagmar confirmará a disponibilidade.|Daten werden zur Bearbeitung gespeichert. Dagmar bestätigt die Verfügbarkeit.
+ok Solicitud recibida, pendiente de confirmación|Request received, pending confirmation|Demande reçue, en attente|Solicitação recebida, aguardando confirmação|Anfrage eingegangen, Bestätigung ausstehend
+fail Sin confirmación. Contacta a Dagmar.|No confirmation. Contact Dagmar.|Sans confirmation. Contactez Dagmar.|Sem confirmação. Fale com Dagmar.|Keine Bestätigung. Dagmar kontaktieren.
+partial Calendario local parcial. Horas de Houston. Las escalas no tienen hora confirmada.|Partial local calendar. Houston time. Cruise times unconfirmed.|Agenda partiel. Heure de Houston. Horaires des escales non confirmés.|Agenda parcial. Hora de Houston. Horários dos cruzeiros não confirmados.|Unvollständige Liste. Ortszeit Houston. Schiffszeiten unbestätigt.
+ships Cruceros|Cruises|Croisières|Cruzeiros|Kreuzfahrten
+events Eventos|Events|Événements|Eventos|Veranstaltungen
+all Todo|All|Tout|Tudo|Alle
+privacy Las búsquedas y coordenadas se comparten con Photon, COHGIS, Census o TomTom, mapas, rutas y NOAA. Cloudflare verifica solicitudes. Para evitar búsquedas, llama directamente. Para borrar datos, contacta a Dagmar.|Searches and coordinates go to Photon, COHGIS, Census or TomTom, map, routing and NOAA services. Cloudflare checks requests. Call directly to avoid searches. Contact Dagmar for deletion.|Recherches et coordonnées transmises à Photon, COHGIS, Census ou TomTom, cartes, itinéraires et NOAA. Vérification Cloudflare. Appelez pour éviter la recherche ou demander la suppression.|Buscas e coordenadas vão para Photon, COHGIS, Census ou TomTom, mapas, rotas e NOAA. Verificação Cloudflare. Ligue para evitar buscas ou solicitar exclusão.|Suche und Koordinaten an Photon, COHGIS, Census oder TomTom, Karten, Routen und NOAA. Cloudflare prüft Anfragen. Für Fahrten ohne Suche oder Löschung bitte anrufen.
+install iPhone · Safari → Compartir → Agregar a inicio|iPhone · Safari → Share → Add to Home Screen|iPhone · Safari → Partager → Sur l’écran d’accueil|iPhone · Safari → Compartilhar → Adicionar à Tela de Início|iPhone · Safari → Teilen → Zum Home-Bildschirm
+manual Sin ruta automática. Introduce las millas de ida.|No automatic route. Enter one-way miles.|Saisissez les miles aller manuellement.|Insira as milhas de ida manualmente.|Bitte Meilen der Hinfahrt eingeben.
+invalid Revisa la hora de Houston. Usa fechas futuras y un regreso posterior.|Check Houston time. Choose future dates and a later return.|Vérifiez l’heure de Houston et le retour après le départ.|Verifique o horário de Houston e o retorno após a partida.|Ortszeit Houston und spätere Rückfahrt prüfen.
+auto Automático|Automatic|Automatique|Automático|Automatisch
+via Regreso por la misma ruta y paradas en orden inverso. Distancia aproximada.|Return follows the same route and stops in reverse. Estimated mileage.|Retour estimé par le même trajet et les mêmes arrêts en sens inverse.|Volta estimada pela mesma rota e paradas em ordem inversa.|Geschätzte Rückfahrt über dieselbe Strecke und umgekehrte Stopps.
+check Completa la verificación de seguridad.|Complete the security check.|Terminez la vérification.|Conclua a verificação.|Sicherheitsprüfung abschließen.
+consent Acepto compartir mis datos con Dagmar para cotizar y gestionar este viaje.|I agree to share my details with Dagmar to quote and manage this ride.|J’accepte de partager mes données avec Dagmar pour le devis et le trajet.|Aceito compartilhar meus dados com Dagmar para orçamento e gestão da viagem.|Ich stimme der Weitergabe meiner Daten an Dagmar zur Preisberechnung und Fahrtverwaltung zu.
+black Negra|Black|Noire|Preta|Schwarz
+lookupText Artista, recinto o ciudad|Artist, venue or city|Artiste, salle ou ville|Artista, local ou cidade|Künstler, Ort oder Stadt
+local Agenda local|Local calendar|Agenda local|Agenda local|Lokaler Kalender
+stale Actualización pendiente|Update pending|Mise à jour en attente|Atualização pendente|Aktualisierung ausstehend
+noEvents Sin fechas para estos filtros.|No dates for these filters.|Aucune date pour ces filtres.|Sem datas para esses filtros.|Keine passenden Termine.
+more Ver más|Show more|Voir plus|Ver mais|Mehr anzeigen
+average Referencia histórica UberXL, no en vivo|Historical UberXL average, not live|Moyenne historique UberXL|Média histórica UberXL|Historischer UberXL-Durchschnitt
+compareText Tu cotización UberXL equivalente en USD (opcional)|Your comparable UberXL quote in USD (optional)|Votre devis UberXL comparable en USD (facultatif)|Sua cotação UberXL equivalente em USD (opcional)|Vergleichbares UberXL-Angebot in USD (optional)
+diff Diferencia estimada frente a tu cotización|Estimated difference vs your quote|Écart estimé avec votre devis|Diferença estimada da sua cotação|Geschätzte Differenz zum Angebot
+follow Ver mi reserva y pagar|Track and pay|Voir et payer|Ver reserva e pagar|Buchung ansehen und bezahlen
+saveLink Guarda tu enlace privado. Al aprobarse la tarifa, completa el pago o la autorización para confirmar tu reserva.|Save your private link. After fare approval, pay or authorize the card to secure the ride.|Gardez le lien privé. Après validation du prix, payez ou autorisez la carte pour confirmer.|Guarde seu link privado. Após a aprovação do valor, pague ou autorize o cartão para confirmar.|Privaten Link speichern. Nach Preisfreigabe zur Bestätigung zahlen oder Karte autorisieren.
+policy Cancelaciones y reembolsos|Cancellations and refunds|Annulations et remboursements|Cancelamentos e reembolsos|Stornierungen und Erstattungen
+terms Antes de la recogida, por trayecto. Sin cargo si cancela el conductor o en los primeros 5 minutos tras el pago antes de empezar. Se devuelve el resto. Viajes iniciados excluidos.|Before pickup, per leg. Free if the driver cancels or within 5 minutes of payment before the ride begins. The balance is refunded. Started rides excluded.|Avant le départ, par trajet. Gratuit si le chauffeur annule ou dans les 5 minutes du paiement avant le départ. Solde remboursé. Trajets commencés exclus.|Antes da partida, por trecho. Grátis se o motorista cancelar ou nos 5 minutos após pagar, antes de iniciar. Restante reembolsado. Trechos iniciados excluídos.|Je Fahrt vor Abholung. Kostenlos bei Fahrerabsage oder innerhalb von 5 Minuten nach Zahlung vor Fahrtbeginn. Rest wird erstattet. Begonnene Fahrten ausgenommen.
+after Después de la hora acordada|After scheduled pickup|Après l’heure prévue|Após a hora marcada|Nach Abholzeit
+agree Acepto la política de cancelación.|I accept the cancellation policy.|J’accepte les conditions d’annulation.|Aceito a política de cancelamento.|Ich akzeptiere die Stornobedingungen.
+dynamic Estimación dinámica. Ajustes combinados limitados al 15 %. El total definitivo se muestra antes de pagar.|Dynamic estimate. Combined adjustments capped at 15%. Final amount shown before payment.|Estimation dynamique. Majoration totale limitée à 15 %. Prix final avant paiement.|Estimativa dinâmica. Ajustes limitados a 15%. Total antes do pagamento.|Dynamische Schätzung. Zuschläge maximal 15 %. Endpreis vor Zahlung.
+scenario Ejemplo de un trayecto pagado hace más de 5 min que aún no comenzó. Ajusta el importe y el tiempo.|Example for one unstarted leg paid over 5 minutes ago. Adjust amount and time.|Exemple pour un trajet non commencé payé il y a plus de 5 min. Ajustez montant et délai.|Trecho não iniciado pago há mais de 5 min. Ajuste o valor e o tempo.|Beispiel für eine noch nicht begonnene, vor über 5 Minuten bezahlte Fahrt. Betrag und Zeit ändern.
+legcost Precio del trayecto|Price per leg|Prix du trajet|Valor do trecho|Preis pro Fahrt
+left Minutos hasta la recogida|Minutes to pickup|Minutes avant le départ|Minutos para a partida|Minuten bis Abholung
+hold Cargo|Fee|Frais|Taxa|Gebühr
+refund Recibirías|You would receive|Vous recevriez|Você receberia|Erstattung
+late Pasados 10 minutos de retraso del conductor, cancelación gratuita. Sin cobro si aún no pagaste.|Free if driver is over 10 min late. No fee before payment.|Gratuit si le chauffeur a plus de 10 min de retard ou avant paiement.|Grátis se o motorista atrasar mais de 10 min ou antes de pagar.|Kostenfrei bei über 10 Min. Verspätung des Fahrers oder vor Zahlung.
+simLink Simular una cancelación|Simulate cancellation|Simuler l’annulation|Simular cancelamento|Storno simulieren
+times Horario de Houston. Escalas locales sin hora confirmada. Verifica las fechas en la fuente.|Houston time. Local cruise times unconfirmed. Verify dates with the source.|Heure de Houston. Heures des escales non confirmées. Vérifiez les dates.|Hora de Houston. Escalas sem horário confirmado. Confira as datas.|Ortszeit Houston. Schiffszeiten unbestätigt. Termine an der Quelle prüfen.
+noShow Ausencia confirmada|Confirmed no-show|Absence confirmée|Ausência confirmada|Bestätigtes Nichterscheinen
+waitRule Después de la hora prevista sigue el 75 %. Solo se retiene el 100 % si el conductor registra la llegada y confirma la ausencia tras esperar 10 min desde la hora prevista o la llegada, la que sea posterior. Antes de la ida se devuelve todo el regreso.|75% continues after pickup time. 100% only for a confirmed no-show after recorded arrival and a 10 min wait from scheduled pickup or arrival, whichever is later. Before departure the return is fully refunded.|75 % après l’heure prévue. 100 % pour absence confirmée après arrivée enregistrée et 10 min d’attente à partir du plus tardif entre départ prévu et arrivée. Retour remboursé avant départ.|75% após o horário. 100% por ausência confirmada após registrar a chegada e esperar 10 min desde o horário marcado ou a chegada, o que ocorrer depois. Volta reembolsada antes da ida.|75 % auch nach Abholzeit. 100 % bei bestätigtem Nichterscheinen nach dokumentierter Ankunft und 10 Minuten ab dem späteren Zeitpunkt von Ankunft und Termin. Vor Abfahrt Rückfahrt voll erstattet.
+dispatch Incluye desplazamiento y preparación estimados|Estimated approach and preparation included|Approche et préparation estimées incluses|Deslocamento e preparação estimados incluídos|Geschätzte Anfahrt und Vorbereitung inklusive
+rough Cálculo provisional con costos de referencia. Falta validar la recogida.|Provisional estimate using reference costs. Pickup not verified.|Estimation provisoire. Prise en charge à vérifier.|Estimativa provisória. Embarque a verificar.|Vorläufige Schätzung. Abholung noch zu prüfen.
+checking Consultando ruta y disponibilidad…|Checking route and availability…|Vérification du trajet…|Consultando o trajeto…|Route wird geprüft…
+realTraffic Tráfico actual|Live traffic|Trafic en direct|Trânsito atual|Live-Verkehr
+historical Tráfico histórico de esa hora|Historical traffic for that time|Trafic historique à cette heure|Trânsito histórico para o horário|Historischer Verkehr zu dieser Zeit
+predicted Duración del proveedor|Provider estimate|Estimation du fournisseur|Estimativa do provedor|Anbieterschätzung
+modeled Tiempo aproximado por horario|Estimated by schedule|Estimation horaire|Estimativa por horário|Zeitbasierte Schätzung
+night Noche|Night|Nuit|Noite|Nacht
+weekend Fin de semana|Weekend|Week-end|Fim de semana|Wochenende
+urgent Poca antelación|Short notice|Dernière minute|Pouca antecedência|Kurzfristig
+holiday Festivo|Holiday|Jour férié|Feriado|Feiertag
+marketTitle Opcional · Compara el precio total del mismo viaje, horario y paradas en UberXL y Lyft XL. Dagmar revisará las cifras.|Optional · Compare the same trip, time and stops on UberXL and Lyft XL. Dagmar will review the amounts.|Facultatif · Comparez les mêmes horaires et arrêts sur UberXL et Lyft XL. Tarifs à vérifier.|Opcional · Compare a mesma viagem, horário e paradas no UberXL e Lyft XL. Valores sujeitos a revisão.|Optional · Gleiche Fahrt, Uhrzeit und Stopps mit UberXL und Lyft XL vergleichen. Preise werden geprüft.
+reviewPrice Revisión de tarifa|Price review|Prix à vérifier|Preço a confirmar|Preisprüfung
+newTime No hay una oferta automática para este horario. Prueba otra hora o solicita una revisión sin compromiso.|No automatic offer for this time. Try a different time or request a free review.|Pas de tarif automatique. Changez l’heure ou demandez une vérification gratuite.|Sem oferta automática. Tente outro horário ou peça uma análise gratuita.|Kein automatisches Angebot. Andere Zeit wählen oder kostenlose Prüfung anfordern.
+party Pasajeros|Passengers|Passagers|Passageiros|Fahrgäste
+luggage Maletas|Bags|Bagages|Malas|Gepäckstücke
+arrival Vuelo o crucero (opcional)|Flight or cruise (optional)|Vol ou croisière (facultatif)|Voo ou cruzeiro (opcional)|Flug oder Kreuzfahrt (optional)
+note43 Instrucciones de recogida (opcional)|Pickup notes (optional)|Consignes de prise en charge (facultatif)|Instruções de embarque (opcional)|Abholhinweise (optional)
+sensitive Evita datos bancarios o médicos en estas notas.|Do not add bank or medical details.|Évitez les données bancaires ou médicales.|Evite dados bancários ou médicos.|Keine Bank- oder Gesundheitsdaten angeben.
+placeHint Número y calle, ciudad o ZIP|Street address, place or ZIP|Adresse, lieu ou code postal|Endereço, local ou CEP|Adresse, Ort oder PLZ
+looking43 Buscando en Estados Unidos…|Searching U.S. addresses…|Recherche en cours…|Procurando lugares…|Suche läuft…
+noPlaces43 Agrega la ciudad y el ZIP o marca la entrada en el mapa.|No match. Try another word or use the map.|Aucun résultat. Utilisez la carte.|Sem resultados. Use o mapa.|Kein Treffer. Karte verwenden.
+local43 Búsqueda en línea no disponible. Puedes escribir la dirección o usar el mapa.|Online search unavailable. Enter the address or use the map.|Recherche indisponible. Saisissez l’adresse ou utilisez la carte.|Busca indisponível. Digite o endereço ou use o mapa.|Suche offline. Adresse eingeben oder Karte verwenden.
+pin43 Confirma en el mapa el acceso exacto y escribe la terminal o puerta en las notas.|Check the entrance on the map and add the terminal or gate in notes.|Vérifiez l’entrée sur la carte et précisez la porte ou le terminal.|Verifique a entrada no mapa e informe o portão ou terminal.|Zugang auf der Karte prüfen. Terminal oder Tor angeben.
+quick43 Dirección o lugar en EE. UU.|U.S. address or place|Adresse ou lieu aux États-Unis|Endereço ou lugar nos EUA|US-Adresse oder Ort
+continue43 Usar este destino|Use this destination|Utiliser cette destination|Usar este destino|Ziel übernehmen
+mapAll Ver ruta|View route|Itinéraire|Ver rota|Route zeigen
+editPoint Editar|Edit|Modifier|Editar|Bearbeiten
+approx431 Punto aproximado · confirma la entrada|Approximate location · check the entrance|Point approximatif · vérifiez l’entrée|Local aproximado · confirme a entrada|Ungefährer Standort · Eingang prüfen
+searchNote EE. UU. · Añade la ciudad o el ZIP. El texto se envía al buscador.|USA · Include city or ZIP. Text goes to the search provider.|États-Unis · Ajoutez la ville ou le code postal. Texte transmis au moteur de recherche.|EUA · Inclua cidade ou CEP. Texto enviado ao provedor de busca.|USA · Stadt oder PLZ ergänzen. Eingabe wird an den Suchdienst gesendet.
+findLive Buscar en Ticketmaster|Search Ticketmaster|Chercher sur Ticketmaster|Buscar no Ticketmaster|Auf Ticketmaster suchen
+liveFail Sin respuesta del proveedor. Se muestra la agenda disponible.|Provider unavailable. Showing saved listings.|Service indisponible. Agenda enregistré.|Serviço indisponível. Agenda salva.|Dienst nicht verfügbar. Gespeicherte Termine.
+hours44 Actividad estimada en las terminales · hora de Houston|Estimated busy times · Houston time|Pointes estimées · heure de Houston|Picos estimados · hora de Houston|Geschätzte Stoßzeiten · Houston
+count44 Resultados en Ticketmaster|Ticketmaster results|Résultats Ticketmaster|Resultados do Ticketmaster|Ticketmaster-Treffer
+who44 ¿Quién viaja?|Who is riding?|Qui voyage ?|Quem vai viajar?|Wer fährt mit?
+me44 Yo|Me|Moi|Eu|Ich
+other44 Otra persona|Someone else|Quelqu’un d’autre|Outra pessoa|Andere Person
+guest44 Datos de quien viaja|Rider details|Coordonnées du passager|Dados do passageiro|Fahrgastdaten
+gname44 Nombre del pasajero|Rider name|Nom du passager|Nome do passageiro|Name des Fahrgasts
+gphone44 Teléfono de contacto|Contact phone|Téléphone|Telefone|Telefon
+senior44 Persona mayor|Older adult|Personne âgée|Pessoa idosa|Senior/in
+consent44 Tengo permiso para compartir estos datos con el conductor.|I have permission to share these details with the driver.|Je peux partager ces données avec le chauffeur.|Tenho permissão para compartilhar esses dados com o motorista.|Ich darf diese Angaben mit dem Fahrer teilen.
+save44 Guardar pasajero|Save rider|Enregistrer|Salvar passageiro|Speichern
+cancel44 Volver|Back|Retour|Voltar|Zurück
+pref44 Preferencias del viaje|Ride preferences|Préférences du trajet|Preferências da viagem|Fahrtwünsche
+ac44 Climatización|Cabin temperature|Température|Climatização|Temperatur
+ambient44 Ambiente|Ambient|Ambiante|Ambiente|Normal
+cold44 Fría|Cool|Fraîche|Fria|Kühl
+warm44 Cálida|Warm|Chaude|Quente|Warm
+music44 Música y volumen|Music and volume|Musique et volume|Música e volume|Musik und Lautstärke
+off44 Sin música|No music|Sans musique|Sem música|Keine Musik
+low44 Bajo|Low|Bas|Baixo|Leise
+medium44 Medio|Medium|Moyen|Médio|Mittel
+high44 Alto|High|Fort|Alto|Laut
+chat44 Conversación|Conversation|Conversation|Conversa|Unterhaltung
+any44 Sin preferencia|No preference|Sans préférence|Sem preferência|Keine Präferenz
+talk44 Me gusta conversar|Happy to chat|J’aime discuter|Gosto de conversar|Gerne reden
+quiet44 Prefiero el silencio|Quiet ride|En silence|Prefiro silêncio|Ruhe
+size44 Maleta más grande|Largest bag|Plus grand bagage|Maior mala|Größtes Gepäck
+none44 Sin equipaje|No luggage|Sans bagage|Sem bagagem|Kein Gepäck
+member44 Código personal de lealtad|Personal rewards code|Code de fidélité|Código de fidelidade|Treuecode
+loyal44 Gana 1 punto por reserva completada y pagada. Con 5 puntos ahorra $5 si la tarifa lo permite. Guarda tu código privado y usa el mismo correo y teléfono en tu próxima reserva.|Earn 1 point per completed paid booking. Redeem 5 points for $5 on eligible fares. Save your private code. Use the same email and phone next time.|1 point par réservation terminée et payée. 5 points valent 5 $ sur les tarifs éligibles. Gardez le code, le même e-mail et le même téléphone.|1 ponto por reserva concluída e paga. Troque 5 pontos por US$ 5 nas tarifas elegíveis. Guarde o código, o e-mail e o telefone.|1 Punkt pro abgeschlossener und bezahlter Buchung. 5 Punkte sparen 5 $ bei passenden Tarifen. Code aufbewahren und dieselbe E-Mail und Telefonnummer nutzen.
+privacy44 Al reservar se crea una ficha privada para puntos y gestión de viajes. Tu código personal se guarda en este navegador. El GPS compartido se activa por separado durante la recogida.|Booking creates a private profile for points and ride management. Your personal code is saved in this browser. GPS sharing is optional at pickup.|Un profil privé est créé pour vos points et trajets. Le code est enregistré dans ce navigateur. Le partage GPS est facultatif au départ.|A reserva cria um perfil privado para pontos e viagens. O código fica neste navegador. Compartilhar GPS no embarque é opcional.|Privates Profil für Punkte und Fahrten. Persönlicher Code in diesem Browser gespeichert. Standortfreigabe bei Abholung ist freiwillig.

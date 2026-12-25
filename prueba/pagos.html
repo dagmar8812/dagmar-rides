@@ -1,0 +1,924 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Dagmar Rides · Booking</title>
+<style>
+:root{color-scheme:dark}body{margin:0 auto;max-width:530px;background:radial-gradient(ellipse at 50% 0,#14343d,transparent 55%) fixed,#08131f;color:white;font:16px/1.5 system-ui;padding:26px 18px}header,.line{display:flex;align-items:center;justify-content:space-between;gap:12px}header{font-size:22px;letter-spacing:-1px}span,#state{color:#55e2c9}main{background:#101e2d;border:1px solid #25414e;border-radius:26px;margin:32px 0 20px;padding:26px}h1{font-size:26px;margin:8px 0}hr{border:0;border-top:1px solid #294051;margin:22px 0}strong{font-size:32px;letter-spacing:-1px}p,small{color:#abbfd0}button,a,select{display:inline-block;text-align:center;border-radius:13px;border:1px solid #2a4052;background:#15283b;color:white;font:inherit;padding:11px 15px;text-decoration:none;cursor:pointer}button{width:100%;font-weight:bold;border:0;background:#55e2c9;color:#032027;padding:16px;margin:16px 0}button:disabled{opacity:.6}#error{color:#ffd294}#times{white-space:pre-line}footer{text-align:center}#total{display:block}[hidden]{display:none!important}
+.tipBox{background:linear-gradient(115deg,#30c7b014,#4386bc0a);border:1px solid #38bfa94d;border-radius:18px;padding:16px;margin:18px 0;text-align:left}
+.tipBox b{font-size:16px;letter-spacing:-.02em}.tipBox small{color:var(--sub,#b9cbda);display:block;font-size:13px;line-height:1.55}
+.tipGroup{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:14px 0}
+.tipGroup button{box-sizing:border-box;font-weight:650;font-size:14px;color:inherit;background:var(--field,#0c1827);border:1px solid var(--line,#294052);border-radius:12px;width:100%;margin:0;padding:10px 4px;min-height:44px;text-align:center;white-space:normal}
+.tipGroup button[aria-pressed=true]{background:#56e4cb;border-color:#56e4cb;color:#092520}
+.tipGroup button:first-child,.tipGroup button:last-child{grid-column:span 3}
+.tipGroup button:first-child{grid-row:2}.tipGroup button:last-child{grid-row:3}
+.tipOther:not([hidden]){display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:14px}.tipOther input{min-width:0;flex:1;box-sizing:border-box;background:var(--field,#0c1827);color:inherit;padding:11px;border:1px solid #38bfa968;border-radius:10px;font:inherit;font-size:16px}
+.tipTotal{font-size:14px;color:var(--accent,#55e2c9);font-weight:bold;margin:12px 0;font-variant-numeric:tabular-nums}
+.tipBox[hidden],.tipOther[hidden]{display:none!important}
+
+#invoiceTip{margin:10px 0;color:#b3c8db;font-variant-numeric:tabular-nums}#tipHint{color:#55e2c9}#demoBar{padding:14px 16px;background:#193347;border-radius:14px;margin-top:18px;font-size:14px}#demoBar button{margin:7px 0;font-size:14px;padding:9px}#demoBar button:last-child{background:#304459;color:white}
+@keyframes fadeSheet{from{opacity:.05;transform:translateY(11px) scale(.99)}to{opacity:1;transform:none}}
+@keyframes traceRoad{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes beacon{0%,100%{opacity:1}55%{opacity:.42}}
+@media(prefers-reduced-motion:no-preference){
+#detail,.day43,.kpi,.mapWrap,dialog[open],main,#waitPanel:not([hidden]){animation:fadeSheet .34s cubic-bezier(.22,.8,.24,1) backwards}
+.rideMap polyline[data-route]{animation:traceRoad .85s cubic-bezier(.14,.72,.28,1) both}
+.wait43>small:first-child:before{content:'';display:inline-block;background:#ffc275;box-shadow:0 0 10px #ffb655aa;border-radius:50%;width:8px;height:8px;margin-right:8px;animation:beacon 2.5s ease-in-out infinite}
+.row,button,select,.kpi,nav button svg,.day43{transition:background-color .24s,box-shadow .25s,transform .3s cubic-bezier(.18,.84,.21,1),border-color .2s}
+nav button.active svg{transform:translateY(-2px) scale(1.1)}
+@media(hover:hover){.row:hover,.day43:hover,.kpi:hover{transform:translateY(-2px);box-shadow:0 12px 26px #0002}}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+.outlook:not([hidden]){display:grid;gap:7px;margin:14px 0;padding:17px 18px;border:1px solid #62cab94d;border-radius:19px;background:linear-gradient(140deg,#42e4c310,transparent 82%),var(--field,var(--card,#122335));font:14px/1.46 system-ui;overflow-wrap:anywhere}
+.outlook .outTitle{font-size:12px;font-weight:760;color:var(--accent,var(--a,#61dacb));letter-spacing:.08em;text-transform:uppercase}
+.outlook strong{font-size:15px;margin-top:4px}.outlook .caution{color:#ffca83}.light .outlook .caution{color:#915108}.outlook small{font-size:12px;color:var(--sub,var(--muted,#b5c3d6));margin:0}
+
+.room44{padding:17px;margin:15px 0;border:1px solid #55d8c84d;background:linear-gradient(125deg,#55d8c819,#4c86c30a);border-radius:20px;overflow-wrap:anywhere}
+.room44:empty,.room44[hidden]{display:none}.room44 b,.room44 small,.room44 a{display:block;margin:6px 0}.room44 small{line-height:1.5;font-size:13px}.room44 button{margin:6px 0;min-height:42px}
+.room44 textarea{font:inherit;resize:vertical;color:inherit;padding:12px;box-sizing:border-box;width:100%;background:#6686a012;border:1px solid #728fa971;border-radius:12px;margin:10px 0}
+.rating44{display:flex;gap:5px;margin:10px 0}.rating44 button,.light .rating44 button{color:#8298a9;background:transparent;border:0;font-size:27px;padding:3px;flex:1;min-width:0;transition:transform .2s}.rating44 button[aria-pressed=true]{color:#ffbe45;transform:scale(1.11)}.light .rating44 button[aria-pressed=true]{color:#aa5a00}
+.room44 .share44[aria-pressed=true]{color:#fff;background:#a33937}
+#thanks44{font-size:18px;line-height:1.55;white-space:pre-line;text-align:center;padding:22px;background:radial-gradient(at top,#ffc65d24,transparent 75%),#f7bb3812;border-color:#c38d31a3}
+#thanks44:before{content:'✦  ♥  ✦';display:block;color:#e99c29;font-size:26px}
+.locator44{height:194px;background:#0f2b38;position:relative;border-radius:15px;overflow:hidden;margin-top:10px;isolation:isolate}.locator44 img{position:absolute;max-width:none!important;width:256px!important;height:256px!important;filter:invert(100%) hue-rotate(158deg) saturate(.7)}
+.light .locator44 img{filter:none}.locator44 .marker44{display:grid;place-items:center;position:absolute;color:#05222f;margin:0;border:3px solid white;background:#3adaba;border-radius:50%;box-shadow:0 2px 6px #05121b66;transform:translate(-50%,-50%);height:31px;width:31px}.locator44 .passenger{background:#ffbd62}
+.locator44 a,.light .locator44 a{position:absolute;right:0;bottom:0;background:white;color:#15334b;padding:1px 4px;font-size:11px;margin:0;border-radius:0;min-height:0;width:auto}
+.room44 .risk44,.light .room44 .risk44{background:#ffedce;border-radius:12px;padding:10px;color:#7d3609;font-weight:650}
+@media(prefers-reduced-motion:no-preference){.room44:not(:empty){animation:in44 .35s ease-out}#thanks44:before,.sent44{animation:pop44 .78s ease-out both}@keyframes pop44{0%{opacity:0;transform:scale(.68)}65%{transform:scale(1.1)}100%{opacity:1;transform:scale(1)}}@keyframes in44{from{opacity:0;transform:translateY(8px)}}}
+.locator44.mock44{background-color:#132d39;background-image:linear-gradient(45deg,transparent 48%,#427184 48% 53%,transparent 53%),repeating-linear-gradient(25deg,transparent 0 23px,#356071 24px 25px),repeating-linear-gradient(115deg,transparent 0 46px,#356071 47px 49px)}.light .locator44.mock44{background-color:#e4edf0;background-image:linear-gradient(45deg,transparent 48%,#b4d1df 48% 53%,transparent 53%),repeating-linear-gradient(25deg,transparent 0 23px,#fff 24px 26px),repeating-linear-gradient(115deg,transparent 0 46px,#fff 47px 49px)}
+
+:root{--c45:#54deca;--border45:#879eb734;--muted45:#aec2d4;--paper45:#102131}
+:root.light{--c45:#006c60;--border45:#728aa034;--muted45:#4c637b;--paper45:white}
+[hidden]{display:none!important}
+body :is(input,summary,select,button,a,textarea):focus-visible{outline:2px solid var(--c45);outline-offset:3px}
+body button.hint45,html.light body button.hint45{display:inline-grid;place-items:center;flex:0 0 36px;width:36px;min-width:36px;min-height:36px;height:36px;padding:0;margin:0;vertical-align:middle;border:0;border-radius:50%;color:var(--muted45);background:transparent;box-shadow:none;transform:none}
+body button.hint45:before{content:"i";display:grid;place-items:center;width:17px;height:17px;border:1.4px solid currentColor;border-radius:50%;font:700 12px/1 system-ui}
+body button.hint45:is(:focus-visible,:hover,[aria-expanded=true]),html.light body button.hint45[aria-expanded=true]{color:var(--c45);background:#34b59c17}
+.bubble45{position:fixed;z-index:99999;max-width:calc(100vw - 20px);width:max-content;inline-size:min(305px,calc(100vw - 20px));max-height:min(60dvh,375px);overflow:auto;overscroll-behavior:contain;border-radius:16px;background:#16314a;color:#f7fbff;box-shadow:0 12px 40px #0004;border:1px solid #91b3c94f;padding:14px 16px;font:500 14px/1.5 system-ui;letter-spacing:normal;white-space:pre-line;overflow-wrap:anywhere;box-sizing:border-box;text-align:left}
+.light .bubble45{background:#fff;color:#12283c;box-shadow:0 12px 38px #10304d29}
+.line45{display:flex;align-items:center;gap:6px;min-width:0}.line45 h2,.line45 h3{margin:0}.line45>button.hint45{margin-left:auto}
+body details.fold45{box-sizing:border-box;margin:0;padding:0;min-width:0;background:transparent;border:none;border-top:1px solid var(--border45);border-radius:0}
+body details.fold45>summary{display:flex;align-items:center;justify-content:space-between;gap:9px;min-height:44px;margin:0;list-style:none;color:inherit;cursor:pointer;line-height:1.28;font:650 14px/1.3 system-ui;padding:6px 1px;box-sizing:border-box;overflow-wrap:anywhere}
+.fold45>summary::-webkit-details-marker{display:none}
+.fold45>summary:after{content:'';display:block;flex:none;width:7px;height:7px;transform:rotate(45deg);border-right:1.7px solid currentColor;border-bottom:1.7px solid currentColor;color:var(--muted45);margin:-4px 6px 0 3px;transition:transform .24s}
+body .fold45[open]>summary,body .fold45>summary:hover{color:var(--c45)}
+body .fold45[open]>summary:after{transform:rotate(225deg);margin-top:4px;color:inherit}
+body .fold45[open]{padding-bottom:10px}
+.fold45 .brief45{font-size:12px;line-height:1.3;color:var(--c45);margin-left:auto;font-weight:650;max-width:53%;text-align:right}
+.brief45:empty,.fold45>summary .brief45:empty{display:none}
+body .outlook:not([hidden]){display:block;padding:0 12px;margin:9px 0;border-radius:14px}
+.outlook details.fold45{border:0}.outlook details.fold45>summary{font-size:13px;min-height:42px;padding:8px 0;line-height:1.5}
+.outlook .eta45{display:grid;gap:2px}.outlook .eta45 strong{margin:0;font-size:13px}.outlook .info45{display:grid;gap:6px;line-height:1.4;font-size:13px}
+.outlook .eta45 b.caution{font-size:12px}.outlook .eta45 b.caution:before{content:'!';margin-right:6px}
+.outlook .eta45 span.caution{font-size:12px}
+.helpText45{display:none!important}
+body .tipBox{padding:12px;margin:10px 0;border-radius:15px}
+body .tipBox .tipGroup{grid-template-columns:repeat(3,minmax(0,1fr));margin:9px 0;gap:5px}
+body .tipBox .tipGroup button{font-size:13px;grid-column:auto;min-height:41px;padding:7px 3px;line-height:1.2}
+body .tipBox .tipGroup button:first-child,body .tipBox .tipGroup button:last-child{grid-row:2;grid-column:span 1}
+body .tipBox .tipGroup button:first-child{grid-column:span 2}
+body .tipBox .tipGroup button[aria-pressed=true],html.light body #tipPick .tipGroup button[aria-pressed=true]{background:var(--c45);color:var(--paper45);border-color:transparent}
+body .tipBox .tipTotal{margin:6px 0 0;font-size:13px}
+body .tipBox small{font-size:12.5px;line-height:1.4}
+@media(min-width:540px){body .tipBox .tipGroup{grid-template-columns:1.25fr repeat(3,1fr) 1.4fr}body .tipBox .tipGroup button:first-child,body .tipBox .tipGroup button:last-child{grid-column:auto;grid-row:auto}}
+@media(prefers-reduced-motion:no-preference){.bubble45,.fold45[open]>:not(summary){animation:compactIn .19s ease-out}@keyframes compactIn{from{opacity:0;translate:0 -3px}}}
+@media(prefers-reduced-motion:reduce){.fold45>summary:after{transition:none}}
+
+html.light{color-scheme:light;--field:#f0f7fa;--accent:#00685b;--sub:#496175}
+.light body{background:#eff5fa;color:#0a2135}.light main,.light :is(select,input,a){background:white;border-color:#c9d8e3;color:#132e43}
+.light :is(span,#state,header span){color:#00685b}.light :is(p,small,#invoiceTip,#tipHint){color:#425d71}
+.light :is(#error,#refundStatus){color:#983711}.light button{background:#007262;color:white}
+.light :is(#holdBox,#waitPanel,#tipPick,.tipBox,.tipPanel){background:#f0f7fa;color:#16364a;border-color:#c4dadf}
+.light :is(#tipPick button,#tipPick input){color:#16364a;background:white}.light #tipPick button.active{color:#fff;background:#046d63}
+#tripTheme{width:40px;height:40px;padding:0;margin:0 0 0 auto}.outlook strong{font-size:15px;letter-spacing:0}.outlook span{color:inherit}
+@media(max-width:500px){body{padding:20px 13px}main{padding:19px;margin-top:20px}header{gap:7px}header b{font-size:19px}}
+.light #demoBar{background:#dceaf1;color:#173044}
+.light #waitPanel :is(b,strong,small),.light #holdBox :is(b,small){color:#0c4b50}
+.light #demoBar button{color:#fff}
+.light #email{background:#fff!important;color:#17354a!important}.light #tipPick button[aria-pressed=true]{background:#00695f;color:#fff}.room44{white-space:pre-line}#wallet44{display:block;margin:10px 0}#tipRule44{font-size:14px;line-height:1.5}
+body{padding:12px 13px 28px;font-size:15px;line-height:1.4}
+header select{padding:9px 12px}main{margin:12px 0;padding:16px;border-radius:22px;overflow-wrap:anywhere}
+#demoBar{display:grid;grid-template-columns:1fr 1.4fr;gap:5px;padding:8px 10px;margin:9px auto;font-size:12px}
+#demoBar b,#runDemo{grid-column:1/-1}#demoBar button{margin:0;font-size:12px;padding:7px 3px;min-height:36px}
+h1{font-size:21px;line-height:1.15;margin:5px 0}#ref{font-size:11px;letter-spacing:.7px}
+#times{font-size:14px;color:var(--muted45)}main p,#wallet44,#invoiceTip{margin:6px 0;font-size:13px}
+#invoice{display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px 6px;margin:9px 0;padding:8px 0;border-block:1px solid var(--border45)}
+#label{grid-area:1/1}#total{grid-area:1/2;font-size:24px;line-height:1.25;letter-spacing:-.6px}
+#paid,#invoiceTip{grid-column:1/-1;font-size:13px}#tipHint{font-weight:650}
+#waitPanel{padding:12px;background:#254154;border-radius:14px;margin:10px auto}
+#waitPanel :is(p,b){font-variant-numeric:tabular-nums}
+main :is(p,small,b,div):empty,#wallet44:empty,#invoiceTip:empty{display:none}
+#holdBox{margin:5px 0 10px;padding:10px 11px;font-size:14px}
+#holdBox:not(:has(input:checked)) #holdText{display:none}
+#holdSummary{display:block;padding:2px 0 0 29px;font-size:12.5px;color:var(--muted45)}
+#accept,#holdBox label{display:flex;align-items:center;gap:10px;cursor:pointer;min-height:30px}
+#accept{font-size:14px;margin-top:3px;min-height:40px;font-weight:600}
+input[type=checkbox]{flex:none;width:19px;height:19px;margin:0;accent-color:#007b69}
+#briefFees45,#keep45{font-size:12.5px;line-height:1.4;color:var(--muted45);margin:1px 0 4px}
+#briefFees45 span,html.light #briefFees45 span{color:inherit}
+#tipChoice45:not([open])~#tipOnly:disabled{display:none}
+#tipPick{margin:0}#tipRule44{font-size:13px}
+main button{margin:7px 0;padding:12px 9px;min-height:44px}
+#pay{margin:4px 0 14px;font-size:16px}html.light #pay{background:#00675b;color:#fff}#cancelPanel summary{color:var(--muted45)}
+main hr{margin:10px 0;border-color:var(--border45)}
+footer a{font-size:13px;padding:10px 9px}footer p{font-size:12px}
+@media(max-width:365px){main{padding:12px}body{padding:9px}#total{font-size:21px}}
+</style></head><body><header><b>Dagmar<span>Rides</span></b><button type="button" id="tripTheme" aria-label="Light / Dark"></button><select aria-label="Language" id="lang"><option value="es">ES</option><option value="en">EN</option><option value="fr">FR</option><option value="pt">PT</option><option value="de">DE</option></select></header>
+<section id="demoBar" hidden><b>DEMO · Sin cargos ni datos reales</b><button id="restart">1 · Al reservar</button><button id="finish">2 · Finalizado sin propina</button><button id="runDemo" hidden></button></section><main><small id="ref">…</small><h1 id="state"></h1><div id="times"></div><div id="invoice" hidden><small id="label"></small><div id="invoiceTip"></div><strong id="total"></strong><b id="paid"></b></div><div id="waitPanel" hidden><b id="waitStats"></b><p id="liveWaiting"></p><button id="waitPay" hidden></button></div><div id="tripOutlook" class="outlook" hidden></div><div id="meet44" class="room44" hidden></div><div class="room44" id="thanks44"></div><p id="hint"></p><small id="wallet44"></small><p id="tipHint"></p><details class="fold45" id="tipChoice45"><summary><span data-c45="tip"></span><span id="picked45" aria-live="polite" class="brief45"></span></summary><section id="tipPick" class="tipBox" hidden></section></details><small hidden id="keep45" data-c45="keep"></small><button hidden id="tipOnly"></button><button hidden id="resume44"></button><div class="room44" id="gifts44"></div><div class="tipBox" id="holdBox" hidden><label><input type="checkbox" id="holdChoice"> <b id="holdTitle"></b></label><p id="holdText"></p><b id="holdSummary"></b></div><details class="fold45" id="rules"><summary><span data-c45="rules"></span></summary><p id="waitTerms"></p><hr><b id="terms"></b><p id="rule"></p>
+<div class="line">≥ 60 min <span>0%</span></div><div class="line">30 – &lt;60 min <span>35%</span></div><div class="line">15 – &lt;30 min <span>50%</span></div><div class="line">&lt; 15 min <span>75%</span></div><div class="line"><em id="past"></em> <span>100%</span></div>
+<p id="legs"></p><p id="tipRule44"></p></details><div id="briefFees45"><span data-c45="fees"></span> <span data-c45="cancel"></span></div><label id="accept"><input type="checkbox" id="termsOK"> <span id="agree"></span></label><button hidden id="pay">Stripe</button><section class="room44" id="rating44" hidden></section><details id="loyal45" class="fold45"><summary>Dagmar Club<span class="brief45" id="points45"></span></summary><div class="room44" id="club44"></div></details><details class="fold45" hidden id="cancelPanel"><summary><b id="now"></b></summary><p id="net"></p><input id="email" type="email" autocomplete="email" placeholder="Email" style="width:90%;font:inherit;background:#091623;border:1px solid #34485f;border-radius:12px;padding:12px"><button style="background:#462e37;color:#ffc0b5" id="cancel"></button></details><p id="refundStatus"></p><div id="error" role="status"></div></main>
+<footer><a id="refresh">↻</a> <a href="tel:+13464984822">Dagmar · +1 346 498 4822</a><p id="privacy"></p></footer>
+<script>
+const $=id=>document.getElementById(id)
+globalThis.DagmarDevice=(()=>{
+ const root=document.documentElement
+ function setSize(){
+ const width=globalThis.innerWidth||1024
+ root.setAttribute('data-layout',width<700?'mobile':width<1100?'tablet':'desktop')
+ }
+ setSize()
+ globalThis.addEventListener?.('resize',setSize,{passive:true})
+ function language(){
+ const list=navigator.languages?.length?navigator.languages:[navigator.language||'es']
+ return list.map(s=>s.toLowerCase().split(/[-_]/)[0]).find(s=>['es','en','pt','de','fr'].includes(s))||'es'
+ }
+ function theme(key,button,paint){
+ const media=globalThis.matchMedia?.('(prefers-color-scheme: light)')
+ let saved
+ try{saved=localStorage.getItem(key)}catch{}
+ const apply=light=>{
+ root.classList.toggle('light',light)
+ const meta=document.querySelector?.('meta[name="theme-color"]')
+ if(meta)meta.content=light?'#f2f6fa':'#08131f'
+ button.setAttribute('aria-pressed',String(light))
+ if(paint)paint(light);else button.textContent=light?'☾':'☀'
+ }
+ function follow(){if(!saved)apply(!!media?.matches)}
+ media?.addEventListener?.('change',follow)
+ apply(saved?saved==='light':!!media?.matches)
+ button.onclick=()=>{saved=root.classList.contains('light')?'dark':'light';const change=()=>apply(saved==='light');if(document.startViewTransition&&!globalThis.matchMedia?.('(prefers-reduced-motion:reduce)').matches)document.startViewTransition(change);else change();try{localStorage.setItem(key,saved)}catch{}}
+ }
+ return {theme,language}
+})()
+;
+// Shared help. The source stays in the translated page. Only text enters the floating layer.
+globalThis.DagmarCompact=(()=>{
+ const lang=()=>document.documentElement.lang||'es'
+ const choose=(line,l=lang())=>line.split('|')[Math.max(0,['es','en','fr','pt','de'].indexOf(l))]
+ const words={
+ help:'Más información|More information|Plus d’informations|Mais informações|Weitere Informationen',
+ rules:'Espera y cancelación|Waiting and cancellation|Attente et annulation|Espera e cancelamento|Wartezeit und Storno',
+ fees:'5 min gratis · 15 en aeropuerto o puerto. Luego $0.50/min, máximo $15 por recogida.|5 min free · 15 at airports or ports. Then $0.50/min, up to $15 per pickup.|5 min offertes · 15 à l’aéroport ou au port. Puis 0,50 $/min, max. 15 $ par départ.|5 min grátis · 15 no aeroporto ou porto. Depois US$ 0,50/min, até US$ 15 por embarque.|5 Min. frei · 15 am Flughafen oder Hafen. Danach 0,50 $/Min., max. 15 $ pro Abholung.',
+ cancel:'Cancelación en la última hora · 35–75 %. Ausencia confirmada · 100 %.|Cancel within 1 hour · 35–75%. Confirmed no-show · 100%.|Dernière heure · 35–75 %. Absence confirmée · 100 %.|Última hora · 35–75%. Não comparecimento confirmado · 100%.|Letzte Stunde · 35–75 %. Bestätigtes Nichterscheinen · 100 %.',
+ hold:'Retener en la tarjeta|Place a hold|Préautorisation|Pré-autorização|Betrag reservieren',
+ detail:'Ver detalles|View details|Détails|Ver detalhes|Details',
+ compare:'Comparar con UberXL y Lyft XL|Compare with UberXL and Lyft XL|Comparer à UberXL et Lyft XL|Comparar com UberXL e Lyft XL|UberXL und Lyft XL vergleichen',
+ options:'Ajustar condiciones del viaje|Adjust trip conditions|Modifier les conditions|Ajustar condições|Fahrtbedingungen ändern',
+ price:'Desglose del precio|Fare breakdown|Détail du tarif|Detalhes da tarifa|Preisdetails',
+ notes:'Vuelo, crucero o instrucciones|Flight, cruise or notes|Vol, croisière ou consignes|Voo, cruzeiro ou instruções|Flug, Kreuzfahrt oder Hinweise',
+ other:'Correo o SMS|Email or text|E-mail ou SMS|E-mail ou SMS|E-Mail oder SMS',
+ terms:'Condiciones|Terms|Conditions|Condições|Bedingungen',
+ wallet:'Tarjeta · Apple Pay · Google Pay*|Card · Apple Pay · Google Pay*|Carte · Apple Pay · Google Pay*|Cartão · Apple Pay · Google Pay*|Karte · Apple Pay · Google Pay*',
+ app:'Instalación y privacidad|Install and privacy|Installation et confidentialité|Instalação e privacidade|Installation und Datenschutz',
+ gps:'Mi ubicación|My location|Ma position|Minha localização|Mein Standort',
+ distance:'Distancia de ida|One-way distance|Distance aller|Distância de ida|Einfache Strecke',
+ tip:'Propina opcional|Optional tip|Pourboire facultatif|Gorjeta opcional|Freiwilliges Trinkgeld',
+ keep:'Si cancelas, la propina no se devuelve.|Tips are nonrefundable if you cancel.|Si vous annulez, pourboire non remboursé.|Se cancelar, a gorjeta não será devolvida.|Bei eigener Stornierung keine Erstattung des Trinkgelds.',
+ airport:'Direcciones y mapa|Addresses and map|Adresses et carte|Endereços e mapa|Adressen und Karte',
+ notify:'El texto se envía al buscador.|Text goes to the search provider.|Texte transmis au service de recherche.|Texto enviado ao buscador.|Text geht an den Suchdienst.',
+ guide:'Cómo funciona|How it works|Mode d’emploi|Como funciona|So funktioniert’s',
+ settings:'Preferencias|Preferences|Préférences|Preferências|Wünsche',
+ changes:'Opciones elegidas|Selected options|Options choisies|Opções escolhidas|Gewählte Optionen',
+ where:'Punto de encuentro|Meeting point|Point de rencontre|Ponto de encontro|Treffpunkt',
+ km:'Fecha y hora · Houston|Date and time · Houston|Date et heure · Houston|Data e hora · Houston|Datum und Uhrzeit · Houston',
+ sets:'Sin propina|No tip|Sans pourboire|Sem gorjeta|Kein Trinkgeld',
+ back:'Ida y vuelta|Round trip|Aller-retour|Ida e volta|Hin und zurück',
+ before:'La reserva se confirma al pagar.|Payment confirms your booking.|Le paiement confirme la réservation.|O pagamento confirma sua reserva.|Zahlung bestätigt die Buchung.'
+ }
+ const t=(key,l)=>choose(words[key],l)
+ let active,layer,pinned=false,timer
+ function close(){
+ clearTimeout(timer)
+ if(active){active.setAttribute('aria-expanded','false');active=null}
+ layer?.remove();layer=null;pinned=false
+ }
+ function position(){
+ if(!active||!active.isConnected)return close()
+ const a=active.getBoundingClientRect(),h=layer.offsetHeight,w=layer.offsetWidth
+ if(a.bottom<0||a.top>innerHeight||a.width===0)return close()
+ layer.style.left=Math.max(10,Math.min(innerWidth-w-10,a.left+a.width/2-w/2))+'px'
+ const y=innerHeight-a.bottom>h+14?a.bottom+5:Math.max(10,a.top-h-5)
+ layer.style.top=Math.min(innerHeight-h-10,y)+'px'
+ }
+ const hideLater=()=>{if(!pinned){clearTimeout(timer);timer=setTimeout(close,170)}}
+ function display(b,lock=false){
+ clearTimeout(timer)
+ if(active===b){if(lock)pinned=true;return}
+ close()
+ const src=document.getElementById(b.dataset.help)
+ if(!src)return
+ active=b;pinned=lock
+ b.setAttribute('aria-expanded','true')
+ layer=document.createElement('div')
+ layer.className='bubble45'
+ layer.setAttribute('aria-hidden','true')
+ layer.textContent=Array.from(src.children).map(n=>n.textContent.trim()).filter(Boolean).join('\n\n')||src.textContent
+ layer.onpointerenter=()=>clearTimeout(timer)
+ layer.onpointerleave=hideLater
+ ;(b.closest('dialog[open]')||document.body).append(layer)
+ position()
+ }
+ function refresh(l=lang()){
+ close()
+ document.querySelectorAll?.('[data-c45]').forEach(n=>n.textContent=t(n.dataset.c45,l))
+ document.querySelectorAll?.('button[data-help]').forEach(b=>{
+ b.setAttribute('aria-label',t('help',l)+' · '+(b.dataset.topic?t(b.dataset.topic,l):b.dataset.label||'Dagmar Rides'))
+ b.setAttribute('aria-describedby',b.dataset.help)
+ b.setAttribute('aria-expanded','false')
+ })
+ }
+ function help(parent,id,label){
+ const b=document.createElement('button')
+ b.className='hint45';b.type='button';b.dataset.help=id;b.dataset.label=label
+ b.setAttribute('aria-label',t('help')+' · '+label);b.setAttribute('aria-describedby',id);b.setAttribute('aria-expanded','false')
+ parent.append(b);return b
+ }
+ function fold(parent,label,open=false){
+ const row=document.createElement('details'),summary=document.createElement('summary')
+ row.className='fold45';summary.textContent=label;row.append(summary);row.open=open;parent.append(row)
+ return row
+ }
+ const target=e=>e.target?.closest?.('button[data-help]')
+ document.addEventListener?.('pointerover',e=>{const b=target(e);if(b&&e.pointerType==='mouse'&&!pinned)display(b)})
+ document.addEventListener?.('pointerout',e=>{if(target(e)===active)hideLater()})
+ document.addEventListener?.('focusin',e=>{const b=target(e);if(b&&b.matches(':focus-visible'))display(b);else if(active&&b!==active)close()})
+ document.addEventListener?.('focusout',e=>{if(active&&target(e)===active&&!pinned)hideLater()})
+ document.addEventListener?.('click',e=>{
+ const b=target(e)
+ if(b){if(active===b&&pinned)close();else display(b,true)}
+ else close()
+ })
+ document.addEventListener?.('keydown',e=>{if(e.key==='Escape'&&active){e.preventDefault();close()}},true)
+ document.addEventListener?.('invalid',e=>{
+ for(let p=e.target.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true
+ },true)
+ document.addEventListener?.('scroll',()=>{if(active)position()},true)
+ globalThis.addEventListener?.('resize',()=>{if(active)position()})
+ globalThis.addEventListener?.('hashchange',close)
+ return {t,refresh,help,fold,close}
+})()
+;
+// The travel bulletin is independent from displayed and locked financial amounts.
+globalThis.RideOutlook=(()=>{
+ const min=60000
+ const fmt=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Chicago',dateStyle:'short',timeStyle:'short',hourCycle:'h23'})
+ const ct=ms=>fmt.format(ms).replace(' ','T')
+ const parse=s=>[5,6].map(h=>Date.parse(s+'Z')+h*3600000).find(n=>Number.isFinite(n)&&ct(n)===s)
+ const site=(s,p)=>{
+ const near=(x,y,km)=>p&&Math.hypot((x-p[0])*96,(y-p[1])*111)<km
+ if(/\bIAH\b|bush intercontinental/i.test(s)||near(-95.3414,29.987,3))return 'IAH'
+ if(/\bHOU\b|\bhobby airport\b/i.test(s)||near(-95.2789,29.654,1.8))return 'HOU'
+ if(/(port of galveston|galveston.*cruise|puerto de galveston|galveston.*terminal)/i.test(s)||near(-94.7963,29.308,0.7))return 'GLS'
+ }
+ function mergeShips(local,port){
+ const days=port?.days||[]
+ const map=new Map((local||[]).filter(x=>!port?.start||x.fecha<port.start||x.fecha>=port.end).map(x=>[x.fecha,x]))
+ for(const row of days)map.set(row.fecha,row)
+ return Array.from(map.values()).sort((a,b)=>a.fecha.localeCompare(b.fecha))
+ }
+ // Shortest distance to the sampled route, with an approximate time along the segment.
+ function match(point,path){
+ let best=1.5,fraction
+ for(let i=1;i<path.length;i++){
+ const a=path[i-1],b=path[i];if(!a||!b)continue
+ const dx=(b[0]-a[0])*96,dy=(b[1]-a[1])*111,px=(point[0]-a[0])*96,py=(point[1]-a[1])*111
+ const t=Math.max(0,Math.min(1,(px*dx+py*dy)/(dx*dx+dy*dy||1)))
+ const d=Math.hypot(px-dx*t,py-dy*t)
+ if(d<best){best=d;fraction=(i-1+t)/(path.length-1)}
+ }
+ return fraction
+ }
+ function make(d,models,events,ships,ops={},now=Date.now()){
+ const legs=[]
+ for(const [i,time] of [d.pickup,d.back].filter(Boolean).entries()){
+ const start=parse(time)
+ if(!start)continue
+ const route=[...d.route],gps=[...(d.gps||[])],path=[...(d.routePath||[])]
+ if(i){route.reverse();gps.reverse();path.reverse()}
+ const travel=models?.[i]?.travel||{},minutes=Math.max(1,Math.round(travel.minutes||d.minutes||1))
+ const end=start+minutes*min,seen=new Set(),hubs=[],nearby=[]
+ for(const [j,name] of route.entries()){
+ const hub=site(name,gps[j])
+ if(!hub||seen.has(hub))continue
+ seen.add(hub)
+ const at=start+minutes*min*j/(route.length-1),local=ct(at),hour=+local.slice(11,13)
+ if(hub==='GLS'){
+ const day=ships.find(s=>s.fecha===local.slice(0,10))
+ hubs.push({hub,ships:day?.buques||[],peak:!!day&&hour>=7&&hour<15,at:ops.port?.fresh,stale:ops.port?.stale})
+ }else{
+ const faa=ops.faa,applicable=at-now<3*60*min&&at-now>=-2*60*min
+ const valid=applicable&&faa&&!faa.stale&&now-faa.at<15*min
+ hubs.push({hub,peak:hour>=6&&hour<9||hour>=16&&hour<20,at:valid?faa.at:null,alerts:valid?faa.alerts[hub]:null,applicable})
+ }
+ }
+ for(const e of events){
+ if(!e.hora_inicio||!e.recinto||e.oculto||!e.nombre)continue
+ const at=parse(e.fecha+'T'+e.hora_inicio)
+ if(!at||start>at+4*60*min||end<at-150*min)continue
+ const idx=route.findIndex((n,k)=>n.toLowerCase().includes(e.recinto.toLowerCase())||e.gps&&gps[k]&&Math.hypot((e.gps[0]-gps[k][0])*96,(e.gps[1]-gps[k][1])*111)<1.5)
+ const f=idx>=0?idx/(route.length-1):e.gps&&path.length>=2?match(e.gps,path):undefined
+ if(f===undefined)continue
+ const pass=start+minutes*min*f
+ if(pass<at-150*min||pass>at+240*min)continue
+ if(!nearby.some(x=>x.name===e.nombre&&x.at===at))nearby.push({name:e.nombre,venue:e.recinto,at,source:e.origen})
+ }
+ const kind=travel.source==='live'&&now-(travel.checked||ops.trafficAt||0)<10*min?'live':['historical','tomtom'].includes(travel.source)?'history':'model'
+ const delay=kind!=='model'&&Number.isFinite(travel.delay)?Math.max(0,Math.round(travel.delay)):null
+ legs.push({i,start,end,minutes,kind,delay,trafficAt:travel.checked||ops.trafficAt,hubs,nearby:nearby.slice(0,3),busy:nearby.length>0||hubs.some(h=>h.peak||h.alerts?.length)||delay>=10})
+ }
+ return {legs,checked:now,tm:ops.tm}
+ }
+ const msg={
+ title:'Previsión del trayecto|Trip outlook|Prévisions de trajet|Previsão do trajeto|Streckenprognose',
+ go:'Ida|Outbound|Aller|Ida|Hinfahrt',back:'Regreso|Return|Retour|Volta|Rückfahrt',
+ eta:'Llegada estimada|Estimated arrival|Arrivée estimée|Chegada prevista|Geplante Ankunft',
+ live:'Tráfico actual|Live traffic|Trafic actuel|Trânsito atual|Live-Verkehr',
+ history:'Tráfico previsto|Predicted traffic|Trafic prévu|Trânsito previsto|Verkehrsprognose',
+ model:'Estimación sin tráfico en vivo|Estimate without live traffic|Estimation sans trafic en direct|Estimativa sem trânsito ao vivo|Schätzung ohne Live-Verkehr',
+ free:'frente a vía libre|vs free flow|par rapport au trafic fluide|sobre via livre|ggü. freier Fahrt',
+ risk:'Prevé más tiempo|Allow extra time|Prévoyez plus de temps|Reserve mais tempo|Mehr Zeit einplanen',
+ hours:'Horas de mayor actividad estimada|Estimated busy hours|Heures de pointe estimées|Horários de pico estimados|Geschätzte Stoßzeiten',
+ port:'Puerto de Galveston|Port of Galveston|Port de Galveston|Porto de Galveston|Hafen Galveston',
+ ship:'Escalas previstas, sin hora de atraque confirmada|Scheduled calls, docking time unconfirmed|Escales prévues, heure à confirmer|Escalas previstas, hora a confirmar|Geplante Anläufe, Zeit unbestätigt',
+ empty:'Sin escala verificada|No verified call|Aucune escale vérifiée|Sem escala verificada|Kein bestätigter Anlauf',
+ faa:'Aviso general del aeropuerto|Airport-wide advisory|Avis général de l’aéroport|Aviso geral do aeroporto|Flughafenhinweis',
+ clear:'Sin aviso general de la FAA. Verifica tu vuelo.|No general FAA advisory. Check your flight.|Pas d’avis général FAA. Vérifiez le vol.|Sem alerta geral FAA. Confira o voo.|Keine allgemeine FAA-Warnung. Flug prüfen.',
+ none:'Sin datos actuales de la FAA|No current FAA data|Données FAA indisponibles|Sem dados atuais da FAA|Keine aktuellen FAA-Daten',
+ later:'Confirma el vuelo el día del viaje|Check the flight on travel day|Vérifiez le vol le jour du voyage|Confira o voo no dia da viagem|Flug am Reisetag prüfen',
+ event:'Evento cerca de la ruta|Event near route|Événement sur le trajet|Evento perto da rota|Veranstaltung an der Route',
+ old:'Última copia|Last saved|Dernière copie|Última cópia|Letzter Stand',
+ note:'Hora de Houston. Esta previsión no cambia tu reserva ni el total acordado.|Houston time. This forecast does not change your booking or agreed fare.|Heure de Houston. Prévision sans effet sur le prix convenu ou la réservation.|Hora de Houston. A previsão não altera a reserva nem o preço combinado.|Houston-Zeit. Prognose ohne Änderung von Buchung oder vereinbartem Preis.'
+ }
+ function render(el,info,lang='es'){
+ const i=['es','en','fr','pt','de'].indexOf(lang),t=k=>msg[k].split('|')[i<0?0:i]
+ if(!el)return
+ const old=el.querySelector?.('details'),wasOpen=!!old?.open,restore=old&&document.activeElement===old.querySelector('summary')
+ const key=JSON.stringify([lang,info?.legs,info?.tm])
+ if(el._outlook45===key)return
+ el._outlook45=key
+ el.replaceChildren();el.hidden=!info?.legs?.length
+ if(el.hidden)return
+ const fold=document.createElement('details'),summary=document.createElement('summary'),eta=document.createElement('span'),infoBox=document.createElement('div')
+ fold.className='fold45';fold.open=wasOpen;eta.className='eta45';infoBox.className='info45'
+ el.append(fold);fold.append(summary);summary.append(eta);fold.append(infoBox)
+ if(restore)summary.focus({preventScroll:true})
+ const put=(type,s,css='')=>{const n=document.createElement(type);n.textContent=s;n.className=css
+ const main=type==='strong'||css==='caution'&&type==='b'
+ ;(main?eta:infoBox).append(n)}
+ const stamp=n=>n?' · '+ct(n).replace('T',' ')+' CT':''
+ put('b',t('title'),'outTitle')
+ for(const leg of info.legs){
+ put('strong',(leg.i?t('back'):t('go'))+' · '+leg.minutes+' min · '+t('eta')+' '+ct(leg.end).slice(11)+(ct(leg.start).slice(0,10)!==ct(leg.end).slice(0,10)?' ('+ct(leg.end).slice(0,10)+')':''))
+ if(leg.busy)put('b',t('risk')+(leg.delay>=10?' · +'+leg.delay+' min':'')+(leg.hubs.some(h=>h.alerts?.length)?' · FAA':''),'caution')
+ put('span',t(leg.kind)+(leg.delay!=null?' · +'+leg.delay+' min '+t('free'):'')+(leg.kind==='model'?'':' · TomTom'+stamp(leg.trafficAt)))
+ for(const h of leg.hubs){
+ const port=h.hub==='GLS'
+ put('span',(port?t('port'):h.hub)+' · '+t('hours')+' '+(port?'07:00–15:00':'06:00–09:00 / 16:00–20:00'),h.peak?'caution':'')
+ if(port)put('small',(h.ships.length?t('ship')+' · '+h.ships.join(' / '):t('empty'))+(h.stale?' · '+t('old'):'')+stamp(h.at))
+ else put('small',(!h.applicable?t('later'):!h.alerts?t('none'):h.alerts.length?'FAA · '+t('faa')+' · '+h.alerts.join(' / '):t('clear'))+stamp(h.at))
+ }
+ for(const n of leg.nearby)put('span',t('event')+' · '+n.name+' · '+n.venue+stamp(n.at)+(n.source?' · '+n.source:''))
+ }
+ if(info.tm)put('small','Ticketmaster'+stamp(info.tm))
+ put('small',t('note'))
+ }
+ return {make,render,mergeShips,site,match}
+})()
+;
+// All trip tools use the authenticated, same-origin API. No third-party JS is loaded.
+globalThis.RideRoom=(()=>{
+ const msg={
+ share:'Compartir mi ubicación|Share my location|Partager ma position|Compartilhar localização|Standort teilen',
+ stop:'Dejar de compartir|Stop sharing|Arrêter le partage|Parar de compartilhar|Freigabe beenden',
+ where:'Punto de encuentro|Meet-up|Point de rencontre|Ponto de encontro|Treffpunkt',
+ prompt:'Tu posición se verá en el enlace privado y el panel del conductor durante la recogida. Mantén esta pantalla abierta. Los puntos caducan en 45 s. ¿Compartir?|Your location will be visible in the private link and driver panel at pickup. Keep this screen open. Pins expire in 45 s. Share?|Position visible sur le lien privé et par le chauffeur. Gardez cette page ouverte. Expiration après 45 s. Partager ?|Seu local aparecerá no link privado e no painel. Mantenha a tela aberta. Expira em 45 s. Compartilhar?|Position über privaten Link und beim Fahrer sichtbar. Seite offen lassen. Ablauf nach 45 s. Teilen?',
+ live:'Ubicación compartida · en esta pantalla|Sharing while this screen is open|Partage actif sur cet écran|Compartilhando nesta tela|Standortfreigabe aktiv',
+ window:'Disponible desde una hora antes de la recogida hasta iniciar el trayecto, máximo 90 min después de la hora prevista.|Available from 1 hour before pickup until boarding, up to 90 minutes after pickup time.|Disponible de 1 h avant la prise en charge jusqu’au départ, 90 min de retard maximum.|Disponível de 1 h antes do embarque até a partida, no máximo 90 min depois do horário.|Ab 1 Stunde vor Abholung bis zum Einstieg, höchstens 90 Min. nach der Abholzeit.',
+ offline:'Sin ubicación reciente|No recent location|Aucune position récente|Sem localização recente|Kein aktueller Standort',
+ gps:'Revisa el permiso de ubicación y la conexión.|Check location access and connectivity.|Vérifiez les autorisations et le réseau.|Verifique a permissão e a conexão.|Standortfreigabe und Netzwerk prüfen.',
+ driver:'Conductor|Driver|Chauffeur|Motorista|Fahrer',
+ passenger:'Pasajero|Passenger|Passager|Passageiro|Fahrgast',
+ stars:'Valora tu viaje|Rate your trip|Évaluer le trajet|Avalie a viagem|Fahrt bewerten',
+ advice:'Comentarios o recomendaciones para Dagmar|Comments or suggestions for Dagmar|Conseils ou commentaires pour Dagmar|Comentários ou sugestões para Dagmar|Feedback für Dagmar',
+ save:'Guardar valoración|Save rating|Enregistrer|Salvar avaliação|Bewertung speichern',
+ saved:'Valoración guardada|Rating saved|Avis enregistré|Avaliação salva|Bewertung gespeichert',
+ failure:'No se guardó. Inténtalo de nuevo.|Could not save. Please retry.|Échec de sauvegarde. Réessayez.|Não foi salvo. Tente novamente.|Speichern fehlgeschlagen. Erneut versuchen.',
+ points:'puntos|points|points|pontos|Punkte',
+ deal:'Descuento de lealtad|Loyalty discount|Remise fidélité|Desconto de fidelidade|Treuerabatt',
+ goal:'5 puntos · $5 en tarifas elegibles|5 points · $5 on eligible fares|5 points · 5 $ sur les tarifs éligibles|5 pontos · US$ 5 nas tarifas elegíveis|5 Punkte · 5 $ bei passenden Tarifen',
+ demo:'Ejemplo · ubicaciones simuladas|Demo · simulated locations|Démo · positions simulées|Demo · localizações simuladas|Demo · simulierte Standorte',
+ wallet:'Tarjeta, Apple Pay o Google Pay si están disponibles en Stripe Checkout.|Card, Apple Pay or Google Pay when available at Stripe Checkout.|Carte, Apple Pay ou Google Pay si disponibles sur Stripe Checkout.|Cartão, Apple Pay ou Google Pay quando disponíveis no Stripe Checkout.|Karte, Apple Pay oder Google Pay je nach Verfügbarkeit bei Stripe Checkout.',
+ gifts:'Propinas adicionales|Additional tips|Pourboires supplémentaires|Gorjetas adicionais|Weitere Trinkgelder',
+ warning:'Si cancelas, las propinas anticipadas no se devuelven, incluso con tarifa de cancelación de $0. Si cancela el conductor se devuelven.|Prepaid tips are nonrefundable if you cancel, even with a $0 fee. Driver cancellations refund tips.|Si vous annulez, les pourboires ne sont pas remboursés, même sans frais. Remboursés si le chauffeur annule.|Se você cancelar, gorjetas não são reembolsadas, mesmo sem taxa. São devolvidas se o motorista cancelar.|Bei eigener Stornierung keine Trinkgelderstattung, auch ohne Gebühr. Bei Absage durch den Fahrer erfolgt die Erstattung.',
+ repeat:'Puedes volver a dejar propina antes y después del viaje.|You may tip again before and after the ride.|Vous pouvez laisser plusieurs pourboires avant et après la course.|Pode dar gorjetas antes e depois da viagem.|Weitere Trinkgelder vor und nach der Fahrt möglich.'
+ }
+ const tr=(lang,k)=>msg[k]?.split('|')[Math.max(0,['es','en','fr','pt','de'].indexOf(lang))]||k
+ function node(parent,tag,title,cls){
+ const e=document.createElement(tag)
+ if(title!=null)e.textContent=title
+ if(cls)e.className=cls
+ if(tag==='button')e.type='button'
+ parent.append(e);return e
+ }
+ let session=null
+ function stop(){
+ if(!session)return
+ const s=session;session=null;clearInterval(s.timer)
+ if(s.watch!=null)navigator.geolocation.clearWatch(s.watch)
+ if(!s.demo)s.work.catch(()=>{}).then(()=>s.api({stop:true})).catch(()=>{})
+ s.button.textContent=s.t('share');s.note.textContent='';s.button.setAttribute('aria-pressed','false')
+ }
+ globalThis.addEventListener?.('pagehide',stop)
+ document.addEventListener?.('visibilitychange',()=>{if(document.hidden)stop()})
+ function location(root,config,db){
+ const {lang,api,side,demo,id}=config,t=k=>tr(lang,k)
+ if(!db?.allowed){if(session?.id===id)stop();root.replaceChildren();root.room=null;root.hidden=!db;if(db)node(root,'small',t('window'));return}
+ const sid=id+'/'+db.leg
+ if(session&&session.sid!==sid)stop()
+ root.hidden=false
+ if(!root.room||root.room.key!==sid+lang){
+ root.replaceChildren()
+ node(root,'b',t('where'))
+ const note=node(root,'small',demo?t('demo'):'')
+ const button=node(root,'button',t('share'),'share44')
+ const targets=node(root,'div')
+ const room={sid,id,button,note,t,api,demo,work:Promise.resolve(),key:sid+lang,targets}
+ root.room=room
+ button.onclick=()=>{
+ if(session?.sid===sid){stop();db.list=[];show([]);return}
+ if(!demo&&!confirm(t('prompt')))return
+ stop();session=room
+ button.textContent=t('stop');button.setAttribute('aria-pressed','true')
+ if(demo){note.textContent=t('demo');db.list=[{x:-95.364,y:29.754,side:'driver',accuracy:12,seen:Date.now()},{x:-95.3634,y:29.7547,side:'passenger',accuracy:18,seen:Date.now()}];show(db.list);return}
+ if(!navigator.geolocation){stop();note.textContent=t('gps');return}
+ const fail=()=>{if(session===room){stop();note.textContent=t('gps')}}
+ let latest=null,last=0,sending=false
+ const tick=()=>{
+ if(session!==room||!root.isConnected||document.hidden){if(session===room)stop();return}
+ if(!latest||sending||Date.now()-last<4900)return
+ if(Date.now()-latest.timestamp>30000){fail();return}
+ last=Date.now();sending=true
+ const {longitude,latitude,accuracy}=latest.coords
+ room.work=api({share:true,xy:[longitude,latitude],accuracy}).then(x=>{
+ if(session!==room)return
+ if(!x.allowed)return stop()
+ note.textContent=t('live');show(x.list||[])
+ }).catch(fail).finally(()=>{sending=false})
+ }
+ room.watch=navigator.geolocation.watchPosition(p=>{latest=p;tick()},fail,{enableHighAccuracy:true,maximumAge:5000,timeout:25000})
+ room.timer=setInterval(tick,5000)
+ }
+ if(session?.sid===sid&&session!==room)stop()
+ }
+ function show(rows){
+ const box=root.room.targets;box.replaceChildren()
+ if(!rows?.length){box.dataset.key='';node(box,'small',t('offline'));return}
+ const map=node(box,'div',null,'locator44')
+ const z=16,scale=2**z
+ const coords=rows.map(p=>[(p.x+180)/360*scale,(1-Math.asinh(Math.tan(p.y*Math.PI/180))/Math.PI)/2*scale])
+ const other=rows.findIndex(p=>p.side!==side)
+ const [cx,cy]=coords[Math.max(0,other)]
+ const key=rows.map(p=>p.seen).join()
+ for(let i=Math.floor(cx)-1;i<=Math.floor(cx)+1;i++)for(let j=Math.floor(cy)-1;j<=Math.floor(cy)+1;j++){
+ if(demo)continue
+ const tile=node(map,'img');tile.onerror=()=>tile.remove();tile.alt='';tile.referrerPolicy='origin';tile.src='https://tile.openstreetmap.org/'+z+'/'+i+'/'+j+'.png'
+ tile.style.left='calc(50% + '+Math.round((i-cx)*256)+'px)';tile.style.top='calc(50% + '+Math.round((j-cy)*256)+'px)'
+ }
+ rows.forEach((p,i)=>{
+ const [x,y]=coords[i],marker=node(map,'b',t(p.side)[0],'marker44 '+p.side)
+ marker.style.left='calc(50% + '+Math.round((x-cx)*256)+'px)';marker.style.top='calc(50% + '+Math.round((y-cy)*256)+'px)'
+ if(demo){node(box,'small',t(p.side)+' · ±'+p.accuracy+' m');return}
+ const a=node(box,'a',t(p.side)+' · ±'+p.accuracy+' m ↗');a.href='https://www.google.com/maps/search/?api=1&query='+p.y+','+p.x;a.target='_blank';a.rel='noreferrer'
+ })
+ if(demo){map.classList.add('mock44');return}
+ const credit=node(map,'a','© OpenStreetMap');credit.href='https://www.openstreetmap.org/copyright';credit.target='_blank';credit.rel='noreferrer'
+ box.dataset.key=key
+ if(!demo)setTimeout(()=>{if(box.dataset.key===key&&box.isConnected)show([])},Math.max(100,45000-Math.max(0,(db.now||0)-Math.min(...rows.map(p=>p.seen)))))
+ }
+ show(db.list)
+ }
+ function rating(root,lang,driver,record,save){
+ const t=k=>tr(lang,k)
+ if(root.dataset.lang===lang)return
+ root.dataset.lang=lang;root.replaceChildren()
+ node(root,'b',driver?'Valorar al pasajero · privado':t('stars'))
+ const line=node(root,'div',null,'rating44'),buttons=[]
+ let score=(driver?record.driverScore:record.passengerScore)||0
+ const pick=n=>{score=n;buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i<score)));saveButton.disabled=!score}
+ for(let i=1;i<=5;i++){const b=node(line,'button','★');b.setAttribute('aria-label',i+' / 5');b.onclick=()=>pick(i);buttons.push(b)}
+ const area=node(root,'textarea');area.maxLength=450;area.rows=3;area.placeholder=driver?'Comportamiento y notas privadas':t('advice')
+ area.value=(driver?record.behavior:record.comment)||''
+ const saveButton=node(root,'button',t('save')),note=node(root,'small')
+ pick(score)
+ saveButton.onclick=async()=>{saveButton.disabled=true;try{await save({stars:score,text:area.value});note.textContent=t('saved')}catch{note.textContent=t('failure')}finally{saveButton.disabled=false}}
+ }
+ return {location,stop,rating,tr}
+})()
+;
+globalThis.RideWait=(()=>{
+ const lines={
+ rule:'Espera por recogida. Los primeros 5 min son gratis, o 15 min en aeropuertos y puertos de cruceros. Después se suman $0.50 por minuto completo hasta $15. Cuenta desde la hora reservada o la llegada registrada, la que ocurra más tarde. Se paga aparte al finalizar si ya abonaste la tarifa. No se cobra en una recogida cancelada o por ausencia. No se declara ausencia antes de terminar la cortesía.|Each pickup includes 5 free minutes, or 15 at airports and cruise ports. Then $0.50 per full minute up to $15. Time starts at the later of scheduled pickup and recorded arrival. For prepaid fares, pay separately after the ride. No waiting charge for a cancelled pickup or no-show. A no-show cannot be declared during the free period.|5 min gratuites par prise en charge, 15 aux aéroports et ports de croisière. Puis 0,50 $ par minute entière, plafond de 15 $. Début à la plus tardive des deux heures, réservation ou arrivée enregistrée. Paiement séparé après la course. Aucun frais d’attente si annulation ou absence. Pas de constat d’absence pendant la période gratuite.|5 min grátis por embarque, 15 em aeroportos e portos de cruzeiros. Depois, US$ 0,50 por minuto completo até US$ 15. Começa no horário marcado ou na chegada registrada, o que vier depois. Pago separadamente no final. Sem cobrança de espera em cancelamentos ou ausências. Ausência só após a tolerância.|Je Abholung 5 Minuten frei, am Flughafen oder Kreuzfahrthafen 15. Danach 0,50 $ pro voller Minute bis 15 $. Beginn zum späteren Zeitpunkt von Termin und erfasster Ankunft. Separate Zahlung nach der Fahrt. Keine Wartekosten bei Stornierung oder Nichterscheinen. Nichterscheinen erst nach der kostenlosen Wartezeit melden.',
+ status:'Pendiente de pago|Awaiting payment|En attente de paiement|Aguardando pagamento|Zahlung ausstehend',
+ pending:'Dagmar aprobó el precio. Tu reserva solo quedará confirmada al verificar el pago.|Dagmar approved the fare. Your booking will be confirmed once payment is verified.|Tarif approuvé. Réservation confirmée uniquement après vérification du paiement.|Preço aprovado. Reserva confirmada somente após a verificação do pagamento.|Preis genehmigt. Erst nach verifizierter Zahlung wird die Buchung bestätigt.',
+ first:'La solicitud no confirma tu reserva. Al aprobarse el precio, paga desde el enlace privado para confirmarla.|This request does not confirm your booking. After fare approval, pay through the private link to confirm.|La demande ne confirme pas la réservation. Après validation du tarif, payez via le lien privé pour confirmer.|A solicitação não confirma a reserva. Após a aprovação do valor, pague pelo link privado para confirmar.|Die Anfrage ist keine Bestätigung. Nach Preisfreigabe über den privaten Link bezahlen, um zu bestätigen.',
+ wait:'Espera|Waiting time|Attente|Espera|Wartezeit',
+ free:'Gratis|Free|Gratuit|Grátis|Frei',
+ due:'Pagar espera|Pay for waiting time|Payer l’attente|Pagar espera|Wartezeit bezahlen',
+ start:'Comienza en|Starts in|Début dans|Começa em|Beginn in',
+ left:'Tiempo gratuito restante|Free time left|Temps gratuit restant|Tempo grátis restante|Freizeit übrig',
+ elapsed:'Tiempo desde la llegada|Time since arrival|Depuis l’arrivée|Tempo desde a chegada|Seit Ankunft',
+ bill:'Minutos cobrados|Billed minutes|Minutes facturées|Minutos cobrados|Berechnete Minuten'
+ }
+ const text=(lang,key)=>lines[key].split('|')[['es','en','fr','pt','de'].indexOf(lang)]||''
+ const span=n=>[Math.floor(Math.max(0,n)/60000),Math.floor(Math.max(0,n)/1000)%60].map(x=>String(x).padStart(2,'0')).join(':')
+ function current(r,now=Date.now(),index=r.stage?.startsWith('return_')?1:0){
+ const d=r.d||r,start=d.schedule?.[index],grace=d.grace?.[index],arrival=r['arrival'+index],board=r['board'+index]
+ if(!start||!arrival||!grace||!board&&(r.status!=='confirmed'||r.stage!==['arrived','return_arrived'][index]))return null
+ const at=board||now,base=Math.max(start,arrival),end=base+grace*60000
+ const mins=Math.min(30,Math.max(0,Math.floor((at-end)/60000)))
+ return {grace,base,end,elapsed:Math.max(0,at-arrival),early:Math.max(0,base-at),left:Math.max(0,end-Math.max(base,at)),mins,cents:board?r['amount'+index]:50*mins,stopped:!!board}
+ }
+ return {text,span,current}
+})()
+;
+/* Percentage presets convert to explicit USD amounts. Creation of the immutable record is server-side. */
+globalThis.DagmarTip=(()=>{
+ const lines={
+ tip:'Propina|Tip|Pourboire|Gorjeta|Trinkgeld',
+ pick:'Propina opcional|Optional tip|Pourboire facultatif|Gorjeta opcional|Freiwilliges Trinkgeld',
+ none:'Sin propina|No tip|Sans pourboire|Sem gorjeta|Keins',
+ custom:'Otro monto|Custom amount|Autre montant|Outro valor|Anderer Betrag',
+ fare:'Tarifa|Fare|Tarif|Tarifa|Fahrpreis',
+ total:'Total estimado|Estimated total|Total estimé|Total estimado|Geschätzter Gesamtpreis',
+ full:'Total|Total|Total|Total|Gesamt',
+ private:'Solo en reservas web. Los mensajes por SMS o correo no fijan propinas.|Online bookings only. Text and email requests do not lock tips.|Réservations en ligne uniquement. Les SMS et e-mails ne fixent pas le pourboire.|Só para reservas online. SMS e e-mail não fixam gorjetas.|Nur für Onlinebuchungen. SMS und E-Mails legen kein Trinkgeld fest.',
+ note:'El porcentaje usa la tarifa mostrada y fija el importe en dólares. Puedes añadir más después. Si cancelas, tu propina no se devuelve, incluso cuando la cancelación es gratuita. Si Dagmar cancela, se devuelve.|The percentage locks a dollar amount based on the fare shown. You can add more later. If you cancel, tips are nonrefundable even with free cancellation. Refunded if Dagmar cancels.|Le pourcentage fixe un montant en dollars sur le tarif affiché. Ajouts possibles. Pourboires non remboursés si vous annulez, même sans frais. Remboursés si Dagmar annule.|O percentual fixa um valor em dólares sobre a tarifa exibida. Você pode dar mais. Se cancelar, a gorjeta não será devolvida mesmo sem taxa. Devolução se Dagmar cancelar.|Der Prozentsatz legt den Dollarbetrag nach dem angezeigten Preis fest. Weitere Beträge möglich. Bei eigener Stornierung keine Erstattung, auch ohne Gebühr. Erstattung bei Absage durch Dagmar.',
+ confirm:'¿Confirmas esta propina? Una vez confirmada no podrás modificarla ni quitarla.|Confirm this tip? Once confirmed you cannot change or remove it.|Confirmer ce pourboire ? Vous ne pourrez plus le modifier ou le retirer.|Confirmar a gorjeta? Depois de confirmar, não poderá alterá-la nem removê-la.|Trinkgeld bestätigen? Danach kann es nicht geändert oder entfernt werden.',
+ fixed:'Propina confirmada|Tip locked in|Pourboire confirmé|Gorjeta confirmada|Trinkgeld bestätigt',
+ later:'Al finalizar el viaje podrás dejar una propina desde este enlace.|You can tip here once the trip is complete.|Vous pourrez laisser un pourboire ici après la course.|Você poderá dar uma gorjeta aqui depois da viagem.|Nach der Fahrt können Sie hier Trinkgeld geben.',
+ after:'Gracias por viajar conmigo. La propina es opcional y se paga por separado. Una vez confirmada no podrás modificarla ni quitarla.|Thanks for riding with me. Tips are optional and paid separately. Once confirmed you cannot change or remove a tip.|Merci pour ce trajet. Le pourboire est facultatif et payé séparément. Après confirmation, il ne peut être ni modifié ni retiré.|Obrigado pela viagem. A gorjeta é opcional e paga à parte. Depois de confirmar, não poderá alterá-la nem removê-la.|Danke für die Fahrt. Das Trinkgeld ist freiwillig und wird separat bezahlt. Nach Bestätigung kann es nicht geändert oder entfernt werden.',
+ send:'Pagar solo la propina|Pay tip only|Payer le pourboire seul|Pagar só a gorjeta|Nur Trinkgeld zahlen',
+ paid:'¡Gracias por tu propina!|Thanks for your tip!|Merci pour votre pourboire !|Obrigado pela gorjeta!|Danke für das Trinkgeld!',
+ invalid:'Escribe entre $1 y $500 con hasta 2 decimales.|Enter $1–500 with up to 2 decimal places.|Entrez de 1 à 500 $ avec 2 décimales maximum.|Digite de US$ 1 a US$ 500 com até 2 casas decimais.|1–500 $ mit höchstens zwei Nachkommastellen eingeben.'
+ }
+ const txt=(l,k)=>lines[k].split('|')[['es','en','fr','pt','de'].indexOf(l)]||''
+ const money=n=>'$'+(n/100).toFixed(2)
+ function widget(root,language){
+ const write=(tag,p,cls='')=>{const node=document.createElement(tag);node.className=cls;p.append(node);return node}
+ const t=k=>txt(language(),k)
+ const title=write('b',root),group=write('div',root,'tipGroup'),choices=[0,10,15,20,-1]
+ const buttons=choices.map((value,i)=>{
+ const b=write('button',group)
+ b.type='button';b.onclick=()=>{index=i;paint();if(value===-1)input.focus()};return b
+ })
+ const other=write('label',root,'tipOther'),label=write('span',other),input=write('input',other)
+ input.type='text';input.inputMode='decimal';input.placeholder='1.00 – 500.00';input.maxLength=6
+ const detail=write('div',root,'tipTotal'),note=write('small',root)
+ detail.setAttribute('aria-live','polite')
+ const aside=write('details',root,'fold45 tipDetails45'),caption=write('summary',aside)
+ aside.append(note)
+ let index=0,base=0,mode='request',onChange=()=>{}
+ function value(){
+ if(index===0)return 0
+ if(index!==4){const cents=Math.round(base*choices[index]/100);return cents>=100&&cents<=50000?cents:null}
+ const s=String(input.value||'').trim().replace(',','.')
+ const n=Math.round(Number(s)*100)
+ return /^\d{1,3}(\.\d{1,2})?$/.test(s)&&n>=100&&n<=50000?n:null
+ }
+ function paint(){
+ const n=value()
+ title.textContent=t('pick')+' · USD'
+ buttons.forEach((b,i)=>{b.textContent=i===0?t('none'):i===4?t('custom'):choices[i]+'%';b.disabled=i>0&&i<4&&(!base||Math.round(base*choices[i]/100)<100||Math.round(base*choices[i]/100)>50000);b.setAttribute('aria-pressed',String(i===index))})
+ other.hidden=index!==4;input.disabled=other.hidden
+ label.textContent=t('custom')+' · USD'
+ detail.textContent=n==null?t('invalid'):mode!=='after'&&base?t('fare')+' '+money(base)+'  +  '+t('tip')+' '+money(n)+'  ·  '+t(mode==='request'?'total':'full')+' '+money(base+n):t('tip')+' '+money(n)
+ detail.hidden=!index
+ caption.textContent=DagmarCompact.t('guide',language())
+ note.textContent=t('note')+(mode==='request'?' '+t('private'):'')
+ onChange(n)
+ }
+ input.oninput=paint
+ return {value,show(amount,phase='request',cb=()=>{}){if(phase!==mode)index=0;mode=phase;base=amount;onChange=cb;paint()},approve(){
+ const n=value()
+ if(n==null){input.focus();return false}
+ return !n||confirm(t('tip')+' '+money(n)+' USD'+(base&&mode!=='after'?' · '+t(mode==='request'?'total':'full')+' '+money(base+n):'')+'\n\n'+t('confirm')+'\n'+DagmarCompact.t('keep',language()))
+ }}
+ }
+ return {txt,money,widget}
+})()
+
+const demoTrip=true
+function demoStart(done=false){
+ $('demoBar').hidden=false
+ $('restart').onclick=()=>demoStart(false)
+ $('finish').onclick=()=>demoStart(true)
+ $('termsOK').checked=false;$('holdChoice').checked=false
+ $('refresh').onclick=()=>render()
+ const at=Date.now()-12*60000
+ const time=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Chicago',dateStyle:'short',timeStyle:'short'}).format(new Date(at))
+ data={tipPolicy:'T44',gifts:[],club:{member:'demo0044',balance:done?4:3},reference:'TEST0044',status:done?'confirmed':'awaiting_payment',grace:[5],schedule:[at],holdAllowance:done?0:1500,enabled:true,pickup:time.replace(' ','T'),back:'',stage:done?'done':'waiting',cents:4048,tip:0,payment:done?'paid':'due'}
+ data.outlook=RideOutlook.make({...data,route:['Houston','IAH'],minutes:36},[{travel:{minutes:36,delay:8,source:'historical',checked:Date.now()}}],[],[])
+ $('error').textContent='';$('runDemo').hidden=true
+ picker.show(0,'reset')
+ render()
+}
+function demoAction(pay,cancel,after,tip){
+ if(pay||after){
+ const held=pay?holdValue():0
+ data.tip=tip;data.tipKind=tip?after?'after':'booking':null
+ data.payment=data.tipPayment=held?'held':'paid'
+ if(pay)data.holdMax=held
+ data.holdAllowance=0;data.status='confirmed';data.stage=after?'done':'waiting'
+ $('termsOK').checked=false
+ if(pay){
+ const next=$('runDemo');next.hidden=false;next.textContent='Simular llegada y 12 minutos de espera'
+ next.onclick=()=>{
+ if(data.stage==='waiting'){
+ data.stage='arrived';data.arrival0=Date.now()-12*60000;data.schedule=[data.arrival0]
+ next.textContent='Simular embarque y fin del viaje';render();return
+ }
+ data.board0=Date.now()
+ const amount=RideWait.current(data,data.board0-1)?.mins||0
+ data.amount0=data.waitCents=amount*50
+ data.stage='done';data.payment=data.tipPayment='paid'
+ data.waitPayment=held?'paid':'due'
+ if(held)data.holdTarget=data.cents+data.tip+data.waitCents
+ next.hidden=true;render()
+ }
+ }
+ }
+ $('error').textContent=''
+ render()
+}
+
+const langs=['es','en','fr','pt','de']
+const words={
+ hold:'Autorizar ahora y pagar al finalizar|Authorize now and pay at completion|Autoriser puis payer en fin de course|Autorizar agora e pagar ao finalizar|Jetzt autorisieren, nach Fahrt zahlen',
+ maximum:'Retención máxima|Maximum hold|Autorisation maximale|Retenção máxima|Maximale Reservierung',
+ held:'Reserva garantizada · Fondos retenidos|Booking secured · Funds on hold|Réservation garantie · Montant réservé|Reserva garantida · Valor bloqueado|Buchung gesichert · Betrag reserviert',
+ authorize:'Autorizar con Stripe|Authorize with Stripe|Autoriser avec Stripe|Autorizar com Stripe|Mit Stripe autorisieren',
+ release:'Liberación|Release|Déblocage|Liberação|Freigabe',
+ released:'Fondos liberados|Funds released|Montant libéré|Valor liberado|Freigegeben',
+ captured:'Total cobrado|Total charged|Total prélevé|Total cobrado|Abgebuchter Betrag',
+ termsHold:'Se retiene la tarifa, la propina confirmada y hasta $15 por recogida. El banco debe autorizar la reserva. Al terminar se cobra la tarifa, la propina y la espera real. Se libera lo no usado. En caso de cancelación se aplica la política indicada.|We hold the fare, confirmed tip and up to $15 per pickup. Bank authorization is required. At completion we collect the fare, confirmed tip and actual waiting charge. The unused balance is released. Cancellation terms apply.|Le tarif, le pourboire et jusqu’à 15 $ par prise en charge sont réservés après autorisation. Seuls le tarif, le pourboire et l’attente réelle sont prélevés à la fin. Solde libéré. Conditions d’annulation applicables.|A autorização reserva tarifa, gorjeta e até US$ 15 por embarque. Ao final, cobramos tarifa, gorjeta e espera real. O saldo é liberado. Aplicam-se as condições de cancelamento.|Mit Bankfreigabe werden Fahrpreis, Trinkgeld und bis zu 15 $ pro Abholung reserviert. Am Ende werden Fahrpreis, Trinkgeld und tatsächliche Wartezeit abgebucht. Rest wird freigegeben. Stornobedingungen gelten.',
+ 
+ policy:'Cancelación por trayecto|Cancellation per leg|Annulation par trajet|Cancelamento por trecho|Storno je Fahrt',
+ rule:'Tiempo hasta la recogida. Gratis los primeros 5 min tras pagar, si cancela el conductor o si lleva más de 10 min de retraso. Solo tramos sin iniciar. El regreso se calcula por separado.|Time to pickup. Free within 5 min of payment, if the driver cancels or is over 10 min late. Unstarted legs only. Return calculated separately.|Avant le départ. Gratuit dans les 5 min du paiement, si le chauffeur annule ou a plus de 10 min de retard. Trajets non commencés uniquement. Retour séparé.|Antes da partida. Grátis até 5 min após pagar, se o motorista cancelar ou atrasar mais de 10 min. Apenas trechos não iniciados. Volta separada.|Zeit vor Abholung. Gratis bis 5 Min. nach Zahlung, bei Fahrerabsage oder über 10 Min. Verspätung. Nur vor Fahrtbeginn. Rückfahrt separat.',
+ past:'Ausencia confirmada|Confirmed no-show|Absence confirmée|Ausência confirmada|Bestätigtes Nichterscheinen',
+ noShow:'La tasa del 75 % continúa después de la hora prevista. El 100 % requiere que el conductor registre su llegada y confirme la ausencia tras esperar 10 min desde la hora acordada o su llegada, la que sea posterior. Antes de salir se devuelve la vuelta completa.|75% continues after pickup time. 100% only for a no-show confirmed after the driver records arrival and waits 10 minutes from scheduled pickup or arrival, whichever is later. Before departure the return is fully refunded.|75 % après l’heure prévue. 100 % pour absence confirmée après arrivée enregistrée et 10 min d’attente à partir du plus tardif entre départ prévu et arrivée. Retour remboursé avant départ.|75% após o horário. 100% por ausência confirmada após registrar a chegada e esperar 10 min desde o horário marcado ou a chegada, o que ocorrer depois. Volta reembolsada antes da ida.|75 % auch nach Abholzeit. 100 % bei bestätigtem Nichterscheinen nach dokumentierter Ankunft und 10 Minuten ab dem späteren Zeitpunkt von Ankunft und Termin. Vor Abfahrt Rückfahrt voll erstattet.',
+ agree:'Acepto la tarifa y estas condiciones|I accept the fare and these terms|J’accepte le prix et les conditions|Aceito o preço e as condições|Preis und Bedingungen akzeptieren',
+ now:'Si cancelas ahora|If you cancel now|En annulant maintenant|Se cancelar agora|Bei Stornierung jetzt',
+ fee:'Cargo|Fee|Frais|Taxa|Gebühr',
+ refund:'Devolución|Refund|Remboursement|Reembolso|Erstattung',
+ cancel:'Cancelar reserva|Cancel booking|Annuler la réservation|Cancelar reserva|Buchung stornieren',
+ closeError:'Verifica el correo de la reserva y actualiza los importes antes de reintentar.|Check the booking email and refresh the amounts before retrying.|Vérifiez votre e-mail et les montants.|Confira o e-mail da reserva e os valores.|E-Mail und Beträge prüfen.',
+ requested:'En trámite|In progress|En cours|Em andamento|In Bearbeitung',
+ succeeded:'Procesada|Processed|Traité|Processado|Bearbeitet',
+ review:'Contacta a Dagmar|Contact Dagmar|Contactez Dagmar|Fale com Dagmar|Dagmar kontaktieren',
+ 
+ pending:'Solicitud enviada|Request sent|Demande envoyée|Pedido enviado|Anfrage gesendet',
+ waiting:'Reserva confirmada|Booking confirmed|Réservation confirmée|Reserva confirmada|Buchung bestätigt',
+ cancelled:'Reserva cancelada|Booking cancelled|Réservation annulée|Reserva cancelada|Buchung storniert',
+ enroute:'Dagmar está en camino|Dagmar is on the way|Dagmar est en route|Dagmar está a caminho|Dagmar ist unterwegs',
+ arrived:'Dagmar ha llegado|Dagmar has arrived|Dagmar est arrivé|Dagmar chegou|Dagmar ist da',
+ riding:'Viaje en curso|Trip in progress|Trajet en cours|Viagem em andamento|Fahrt läuft',
+ return_wait:'Esperando el regreso|Awaiting return|Retour en attente|Aguardando a volta|Rückfahrt ausstehend',
+ done:'Viaje finalizado|Trip complete|Trajet terminé|Viagem concluída|Fahrt beendet',
+ back:'Regreso|Return|Retour|Volta|Rückfahrt',
+ paid:'Pago verificado|Payment verified|Paiement vérifié|Pagamento verificado|Zahlung bestätigt',
+ refunded:'Reembolsado|Refunded|Remboursé|Reembolsado|Erstattet',
+ partial:'Reembolso parcial|Partially refunded|Remboursement partiel|Reembolso parcial|Teilweise erstattet',
+ disputed:'En revisión|Under review|En cours de vérification|Em análise|In Prüfung',
+ due:'Pendiente de pago|Payment due|En attente de paiement|Pagamento pendente|Zahlung ausstehend',
+ pay:'Pagar con Stripe|Pay with Stripe|Payer avec Stripe|Pagar com Stripe|Mit Stripe bezahlen',
+ total:'Total de la reserva|Booking total|Total de la réservation|Total da reserva|Gesamtbetrag',
+ wait:'Dagmar revisará tu viaje y confirmará el importe. Vuelve a este enlace para pagar.|Dagmar will review your ride and confirm the price. Return to this link to pay.|Dagmar vérifiera le trajet et le prix. Revenez ici pour payer.|Dagmar confirmará o trajeto e o valor. Volte aqui para pagar.|Dagmar prüft Fahrt und Preis. Zum Bezahlen diesen Link erneut öffnen.',
+ private:'Guarda este enlace privado y no lo compartas.|Keep this private link. Do not share it.|Conservez ce lien privé sans le partager.|Guarde este link privado e não o compartilhe.|Diesen privaten Link aufbewahren und nicht weitergeben.',
+ error:'No se pudo verificar. Actualiza o llama a Dagmar antes de volver a pagar.|Unable to verify. Refresh or call Dagmar before paying again.|Vérification impossible. Actualisez ou appelez Dagmar avant de payer à nouveau.|Falha na verificação. Atualize ou ligue para Dagmar antes de pagar novamente.|Prüfung fehlgeschlagen. Vor erneuter Zahlung aktualisieren oder Dagmar anrufen.',
+ refresh:'Actualizar|Refresh|Actualiser|Atualizar|Aktualisieren',
+ off:'Contacta a Dagmar para pagar.|Contact Dagmar for payment.|Contactez Dagmar pour payer.|Fale com Dagmar para pagar.|Dagmar wegen Zahlung kontaktieren.'
+}
+const params=new URLSearchParams(location.search)
+let access=demoTrip?'':location.hash.slice(1),data,busy=false
+DagmarDevice.theme('customerTheme',$('tripTheme'))
+let lang=params.get('lang')||DagmarDevice.language()
+try{
+ if(!demoTrip&&!access&&params.has('return')){access=sessionStorage.getItem('trip')||'';lang=sessionStorage.getItem('lang')||lang}
+ if(access){sessionStorage.setItem('trip',access);history.replaceState(null,'','/trip#'+access)}
+}catch{}
+$('lang').value=langs.includes(lang)?lang:'es'
+const t=k=>words[k]?.split('|')[langs.indexOf($('lang').value)]||''
+const picker=DagmarTip.widget($('tipPick'),()=>$('lang').value)
+const tipText=k=>DagmarTip.txt($('lang').value,k)
+function holdValue(){
+ if(!data)return 0
+ if(data.holdMax)return data.holdMax
+ return data.holdAllowance&&$('holdChoice').checked?data.cents+(data.tip||picker.value()||0)+data.holdAllowance:0
+}
+function refreshChoice(){
+ if(!data||$('pay').hidden)return
+ const amount=holdValue()
+ const subtotal=data.cents+(data.tip||($('tipPick').hidden?0:picker.value()||0))
+ $('holdSummary').textContent=t('maximum')+' · '+money(amount||subtotal+(data.holdAllowance||0))+' USD'
+ $('pay').textContent=(amount?t('authorize'):t('pay'))+' · '+money(amount||subtotal)
+}
+$('holdChoice').onchange=()=>{refreshChoice();waitPaint()}
+let pendingGift='',sendingExtra=false
+async function roomPost(path,arg){
+ const res=await fetch('/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({access,...arg}),keepalive:!!arg.stop,signal:AbortSignal.timeout(11000)})
+ if(!res.ok)throw Error()
+ return res.json()
+}
+function paintRoom(d,due){
+ const lang=$('lang').value,word=k=>RideRoom.tr(lang,k)
+ const club=d.club||{}
+ const gifts=d.gifts||[];if(gifts.some(g=>g.id===pendingGift&&g.payment==='paid')){pendingGift='';picker.show(0,'reset');picker.show(d.cents,'after',n=>$('tipOnly').disabled=!n)}
+ const open=gifts.find(x=>['due','open','creating'].includes(x.payment))
+ $('wallet44').textContent=d.enabled&&d.status!=='cancelled'?word('wallet'):''
+ $('tipRule44').textContent=(d.status!=='cancelled'&&(d.tipPolicy==='T44'||gifts.length)?word('warning'):'')+(d.status==='confirmed'?' '+word('repeat'):'')
+ $('loyal45').hidden=!club.member
+ $('points45').textContent=club.member?club.balance+' '+word('points')+(club.discount?' · −'+money(club.discount):''):''
+ $('club44').textContent=club.member?'Dagmar Club · '+club.member.toUpperCase()+' · '+club.balance+' '+word('points')+'\n'+word('goal')+(club.discount?'\n'+word('deal')+' −'+money(club.discount):''):''
+ $('thanks44').textContent=club.dedication||''
+ $('gifts44').textContent=gifts.length?word('gifts')+'\n'+gifts.map(x=>money(x.cents)+' · '+(t(x.payment)||x.payment)+(x.returned?' −'+money(x.returned):'')).join('\n'):''
+ const pin=demoTrip?(d.demoPins||={list:[],leg:0},Object.assign(d.demoPins,{allowed:d.status==='confirmed'&&['waiting','arrived'].includes(d.stage)})):d.pin
+ RideRoom.location($('meet44'),{lang,api:x=>roomPost('near',x),id:d.reference,side:'passenger',demo:demoTrip},d.status==='confirmed'&&d.stage!=='done'?pin:null)
+ $('rating44').hidden=d.stage!=='done'||d.status!=='confirmed'
+ if(!$('rating44').hidden)RideRoom.rating($('rating44'),lang,false,club,async x=>{
+ if(!demoTrip)await roomPost('review',x)
+ club.passengerScore=x.stars;club.comment=x.text
+ })
+ $('resume44').hidden=!open||d.status!=='confirmed'
+ if(open){
+ $('tipOnly').hidden=$('tipPick').hidden=true
+ $('resume44').textContent=tipText('send')+' · '+money(open.cents)
+ $('resume44').onclick=()=>sendExtra(open)
+ }
+}
+async function sendExtra(open){
+ if(sendingExtra||busy)return
+ const tip=open?.cents||picker.value()
+ if(!tip||!open&&!picker.approve())return
+ if(open&&!confirm(money(tip)+' USD · '+RideRoom.tr($('lang').value,'warning')))return
+ if(demoTrip){
+ const g={cents:tip,payment:'paid'}
+ data.gifts.unshift(g);data.club.dedication='¡Gracias por tu generosidad! Fue un placer acompañarte.\n— Dagmar'
+ picker.show(0,'reset');render();return
+ }
+ sendingExtra=true;$('tipOnly').disabled=$('resume44').disabled=true
+ try{
+ pendingGift=open?.id||pendingGift||crypto.randomUUID()
+ const result=await roomPost('gift',{giftId:pendingGift,cents:data.cents,tip,tipConfirmed:true,tipPolicy:'T44'})
+ if(new URL(result.url).origin!=='https://checkout.stripe.com')throw Error()
+ try{sessionStorage.setItem('lang',$('lang').value)}catch{}
+ location.assign(result.url)
+ }catch{$('error').textContent=t('error');await action(false,true)}
+ finally{sendingExtra=false;$('resume44').disabled=false}
+}
+
+function paintTip(d,due){
+ const fixed=d.tip||0,bundled=d.tipKind==='booking'?fixed:0
+ const ended=d.status==='confirmed'&&d.stage==='done'&&d.payment==='paid'&&d.enabled
+ const legacy=d.tipKind==='after'&&['due','creating','open'].includes(d.tipPayment)
+ const separate=d.status==='confirmed'&&['held','paid'].includes(d.payment)&&d.enabled
+ const pick=separate?!legacy:!d.holdMax&&!fixed&&due&&d.payment==='due'&&d.enabled
+ $('tipPick').hidden=!pick
+ $('tipOnly').hidden=!separate
+ $('tipOnly').textContent=tipText('send')+(legacy?' · '+money(fixed):'')
+ $('invoiceTip').textContent=bundled?tipText('fare')+' '+money(d.cents)+' + '+tipText('tip')+' '+money(bundled):''
+ $('total').textContent=money((d.cents||0)+bundled)+' USD'
+ $('tipOnly').disabled=false
+ $('tipHint').textContent=fixed?tipText('fixed')+' · '+money(fixed)+' USD · '+(d.status==='cancelled'&&d.tipPolicy==='T44'&&!d.byDriver?t('cancelled'):d.status==='cancelled'?(d.refund? t('refund')+' · '+t(['pending','release'].includes(d.refundState)?'requested':d.refundState):t('cancelled')):d.tipPayment==='paid'?tipText('paid'):t(d.tipPayment)||t('due')):''
+ const label45=n=>{
+ $('picked45').textContent=n==null?'…':n?money(n):DagmarCompact.t('sets',$('lang').value)
+ $('keep45').hidden=!n||d.tipPolicy!=='T44'
+ }
+ if(pick)picker.show(d.cents,separate?'after':'checkout',n=>{
+ label45(n);$('tipOnly').disabled=!(n>0)
+ if(!separate){$('total').textContent=money(d.cents+(n||0))+' USD';$('pay').textContent=t('pay')+' · '+money(d.cents+(n||0))}
+ else $('tipOnly').textContent=tipText('send')+(n?' · '+money(n):'')
+ refreshChoice()
+ })
+ label45(pick?picker.value():0)
+ $('holdBox').hidden=!(due&&d.enabled&&(d.holdAllowance||d.holdMax))
+ $('holdChoice').disabled=!!d.holdMax
+ if(d.holdMax)$('holdChoice').checked=true
+ $('holdTitle').textContent=t('hold');$('holdText').textContent=t('termsHold')
+ refreshChoice()
+ if(d.payment==='held'){
+ $('state').textContent=d.stage==='waiting'?t('held'):$('state').textContent
+ $('paid').textContent=t('maximum')+' · '+money(d.holdMax)
+ }
+ if(d.payment==='review'){$('paid').textContent=t('review');$('state').textContent=t('disputed')}
+ if(d.holdMax&&d.holdTarget!=null&&['released','paid'].includes(d.payment)){
+ $('label').textContent=t('captured')
+ $('total').textContent=money(d.holdTarget)+' USD'
+ $('invoiceTip').textContent=t('release')+' · '+money(d.holdMax-d.holdTarget)
+ }
+}
+const splitPay={es:'Se paga aparte al finalizar si ya abonaste la tarifa.',en:'For prepaid fares, pay separately after the ride.',de:'Separate Zahlung nach der Fahrt.',fr:'Paiement séparé après la course.',pt:'Pago separadamente no final.'}
+const wt=k=>RideWait.text($('lang').value,k)
+let drift=0
+function waitPaint(){
+ if(!data)return
+ const w=RideWait.current(data,Date.now()+drift)
+ const ended=data.stage==='done'||data.status==='cancelled'
+ const n=data.waitCents||0
+ $('waitTerms').textContent=data.grace?wt('rule').replace(data.holdMax||$('holdChoice').checked?splitPay[$('lang').value]:'',''):''
+ $('waitPanel').hidden=!w&&!n
+ const summary=[data.amount0,data.amount1].map((v,i)=>v?(i?t('back')+' ':'')+money(v):'').filter(Boolean).join(' + ')
+ $('waitStats').textContent=wt('wait')+' · '+(summary||'')+(w&&!w.stopped?(n?' + ':'')+money(w.cents):'')+(n&&ended?' · '+(t(data.waitPayment)||t('due')):'')
+ $('liveWaiting').textContent=w?[wt('elapsed')+' '+RideWait.span(w.elapsed),w.early?wt('start')+' '+RideWait.span(w.early):w.left?wt('left')+' '+RideWait.span(w.left):wt('bill')+' '+w.mins].join(' · '):''
+ $('waitPay').hidden=!(ended&&n&&!data.holdMax&&data.enabled&&['due','creating','open'].includes(data.waitPayment))
+ $('waitPay').textContent=wt('due')+' · '+money(n)
+}
+$('waitPay').onclick=async()=>{
+ if(demoTrip){data.waitPayment='paid';render();return}
+ if(busy||!data.waitCents||!confirm(wt('due')+' · '+money(data.waitCents)+' USD?'))return
+ busy=true;$('waitPay').disabled=true
+ try{
+ const r=await fetch('/wait',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({access,cents:data.waitCents,accept:'W43'}),signal:AbortSignal.timeout(16000)})
+ if(!r.ok)throw Error()
+ const j=await r.json()
+ if(new URL(j.url).origin!=='https://checkout.stripe.com')throw Error()
+ try{sessionStorage.setItem('lang',$('lang').value)}catch{}
+ location.assign(j.url)
+ }catch{$('error').textContent=t('error')}
+ finally{busy=false;$('waitPay').disabled=false}
+}
+setInterval(()=>{if(!document.hidden&&data&&['arrived','return_arrived'].includes(data.stage))waitPaint()},1000)
+let lastLang45=''
+function render(){
+ if(lastLang45!==$('lang').value)DagmarCompact.refresh(lastLang45=$('lang').value)
+ document.documentElement.lang=$('lang').value
+ $('privacy').textContent=t('private');$('refresh').textContent='↻ '+t('refresh');$('pay').textContent=t('pay')
+ if(!data)return
+ const d=data
+ RideOutlook.render($('tripOutlook'),d.status==='cancelled'||d.stage==='done'?null:d.outlook,$('lang').value)
+ $('ref').textContent='DAGMAR RIDES   /   '+d.reference.toUpperCase()
+ $('state').textContent=d.status==='awaiting_payment'?wt('status'):d.status==='confirmed'?t(d.stage.replace(/^return_(?!wait)/,'')):t(d.status)
+ $('times').textContent=d.pickup.replace('T',' ')+' CT'+(d.back?'\n'+t('back')+' · '+d.back.replace('T',' ')+' CT':'')
+ $('label').textContent=t('total');$('invoice').hidden=!d.cents
+ $('total').textContent='$'+(d.cents/100).toFixed(2)+' USD'
+ const due=d.status==='awaiting_payment'&&['due','creating','open'].includes(d.payment)
+ $('paid').textContent=due?t('due'):d.status==='cancelled'?'':t(d.payment)
+ $('hint').textContent=d.status==='pending'?wt('first'):due?wt('pending')+(d.enabled?'':' '+t('off')):''
+ $('pay').hidden=$('accept').hidden=!(due&&d.enabled)
+ paintTip(d,due);paintRoom(d,due);waitPaint()
+ $('tipChoice45').hidden=$('tipPick').hidden
+ if($('tipPick').hidden)$('keep45').hidden=true
+ if(due&&d.tipPolicy==='T44'&&d.tipKind==='booking'&&d.tip)$('keep45').hidden=false
+ $('briefFees45').hidden=$('accept').hidden
+ $('paid').hidden=due
+ if(due&&d.enabled)$('hint').textContent=DagmarCompact.t('before',$('lang').value)
+ $('rules').hidden=d.status==='cancelled'
+ $('rule').textContent=t('rule')+' '+t('noShow');$('terms').textContent=t('policy');$('past').textContent=t('past');$('agree').textContent=t('agree')
+ const c=d.cancellation
+ $('cancelPanel').hidden=!c
+ $('legs').textContent=d.back&&d.cents&&c&&!c.back?'USD '+money(c.basis)+' · '+t('back')+' '+money(d.cents-c.basis):''
+ if(c){$('now').textContent=t('now')+(c.back?' · '+t('back'):'')
+ $('net').textContent=t('fee')+' '+money(c.fee)+' · '+(d.holdMax?t('release'):t('refund'))+' '+money(c.refund+(d.payment==='held'?d.holdMax-d.cents-(d.tipKind==='booking'?d.tip:0)-d.waitCents:0))+' USD'
+ $('cancel').textContent=t('cancel')}
+ if(d.arrival&&['arrived','return_arrived'].includes(d.stage)&&d.status==='confirmed')$('hint').textContent=t('arrived')+' · '+new Date(d.arrival).toLocaleTimeString($('lang').value,{timeZone:'America/Chicago'})+' CT'
+ if(d.status==='cancelled')$('refundStatus').textContent=(d.absent?t('past')+' · ':'')+t('fee')+' '+money(d.fee)+' · '+(d.holdMax?t('release'):t('refund'))+' '+money(d.holdMax&&d.holdTarget!=null?d.holdMax-d.holdTarget:d.refund)+' USD · '+(['pending','release'].includes(d.refundState)?t('requested'):t(d.refundState))
+ 
+}
+const money=c=>'$'+(c/100).toFixed(2)
+async function action(pay=false,recheck=false,cancel=false,after=false){
+ if(busy)return
+ if(pay&&!$('termsOK').checked){$('error').textContent=t('agree');return}
+ if(cancel&&(!$('email').value||!$('email').reportValidity())){$('email').focus();return}
+ if(cancel&&!confirm(t('cancel')+'? '+$('net').textContent))return
+ const tip=(pay||after)?data.tip||($('tipPick').hidden?0:picker.value()):0
+ if((pay||after)&&!data.tip&&!$('tipPick').hidden){if(picker.value()==null)$('tipChoice45').open=true;if(!picker.approve())return}
+ if(after&&!tip)return
+ const hold=pay?holdValue():0
+ if(hold&&!confirm(t('maximum')+' · '+money(hold)+' USD\n'+t('termsHold')))return
+ if(demoTrip){demoAction(pay,cancel,after,tip);return}
+ busy=true;$('pay').disabled=$('tipOnly').disabled=true
+ try{
+ const r=await fetch(after?'/tip':cancel?'/cancel':pay?'/checkout':'/track',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({access,recheck,...(pay||after?{cents:data.cents,total:data.cents+tip,hold,holdAccepted:!!hold,policy:data.policy,tip,tipConfirmed:tip>0}:{}),...(cancel?{email:$('email').value,fee:data.cancellation.fee,refund:data.cancellation.refund}:{})}),signal:AbortSignal.timeout(16000)})
+ if(!r.ok)throw Error()
+ const j=await r.json()
+ $('error').textContent=''
+ if(cancel){$('email').value='';$('cancelPanel').hidden=true;setTimeout(()=>action(false,true),60);return}
+ if(pay||after){if(new URL(j.url).origin!=='https://checkout.stripe.com')throw Error()
+ try{sessionStorage.setItem('lang',$('lang').value)}catch{}
+ location.assign(j.url);return}
+ data=j;drift=j.clock?j.clock-Date.now():0;render();$('pay').disabled=false
+ }catch{$('error').textContent=t(cancel?'closeError':'error');$('pay').hidden=$('tipOnly').hidden=true}
+ finally{busy=false}
+}
+$('tipOnly').onclick=()=>data.tipKind==='after'&&['due','creating','open'].includes(data.tipPayment)?action(false,false,false,true):sendExtra()
+$('cancel').onclick=()=>action(false,false,true);$('lang').onchange=render;$('refresh').onclick=()=>action(false,true);$('pay').onclick=()=>action(true)
+if(demoTrip)demoStart();else{render();action(false,true)}
+function checkUpdates(){if(!demoTrip&&!document.hidden&&access)action()}
+setInterval(checkUpdates,10000)
+if(!demoTrip){document.addEventListener('visibilitychange',checkUpdates);window.addEventListener('online',checkUpdates)}
+</script></body></html>

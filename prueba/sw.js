@@ -1,0 +1,9 @@
+const prefix='dagmar-'+self.registration.scope+'-'
+const cacheName=prefix+'v4-6-us-1'
+const shell='./ index.html style.css tips.css tips.js wait.js device.js compact.js compact.css ports.js outlook.css outlook.js places.js leaflet.js leaflet.css leaflet-license.txt config.js original.js pricing.js model.js app.js labels.txt translations.json eventos.json ride.webp houston.webp ride-day.webp houston-day.webp mark.svg driver.jpg 192.png 512.png manifest.webmanifest paypal.png zelle.png Dagmar_Espinosa_Diaz.vcf'.split(' ').map(s=>new URL(s,self.registration.scope).href)
+self.addEventListener('install',e=>e.waitUntil(caches.open(cacheName).then(c=>c.addAll(shell))))
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(names=>Promise.all(names.filter(x=>x.startsWith(prefix)&&x!==cacheName).map(x=>caches.delete(x))))))
+self.addEventListener('fetch',e=>{
+ if(e.request.method!=='GET'||!shell.includes(e.request.url))return
+ e.respondWith(fetch(e.request).then(async r=>{if(r.ok)await (await caches.open(cacheName)).put(e.request,r.clone());return r}).catch(()=>caches.open(cacheName).then(c=>c.match(e.request))))
+})

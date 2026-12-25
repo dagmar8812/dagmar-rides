@@ -1,0 +1,10 @@
+.tipBox{background:linear-gradient(115deg,#30c7b014,#4386bc0a);border:1px solid #38bfa94d;border-radius:18px;padding:16px;margin:18px 0;text-align:left}
+.tipBox b{font-size:16px;letter-spacing:-.02em}.tipBox small{color:var(--sub,#b9cbda);display:block;font-size:13px;line-height:1.55}
+.tipGroup{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:14px 0}
+.tipGroup button{box-sizing:border-box;font-weight:650;font-size:14px;color:inherit;background:var(--field,#0c1827);border:1px solid var(--line,#294052);border-radius:12px;width:100%;margin:0;padding:10px 4px;min-height:44px;text-align:center;white-space:normal}
+.tipGroup button[aria-pressed=true]{background:#56e4cb;border-color:#56e4cb;color:#092520}
+.tipGroup button:first-child,.tipGroup button:last-child{grid-column:span 3}
+.tipGroup button:first-child{grid-row:2}.tipGroup button:last-child{grid-row:3}
+.tipOther:not([hidden]){display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:14px}.tipOther input{min-width:0;flex:1;box-sizing:border-box;background:var(--field,#0c1827);color:inherit;padding:11px;border:1px solid #38bfa968;border-radius:10px;font:inherit;font-size:16px}
+.tipTotal{font-size:14px;color:var(--accent,#55e2c9);font-weight:bold;margin:12px 0;font-variant-numeric:tabular-nums}
+.tipBox[hidden],.tipOther[hidden]{display:none!important}
