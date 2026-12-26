@@ -24,7 +24,7 @@
 <form id="form"><div id="steps"></div>
 <fieldset id="first45">
 <div class="pair route45"><div><div id="addresses"></div>
-<div class="line45 mapBtns45"><button type="button" id="gps" data-c45="gps"></button><button type="button" id="add" data-t="add"></button><button type="button" class="hint45" data-help="mapHelp45" data-topic="airport" aria-label="Información"></button><span id="mapHelp45" hidden class="helpText45"><span data-t="25"></span><span data-t="pin43"></span><span data-t="googleHelp47"></span><span data-t="googlePrivate47"></span><span data-t="26"></span><span data-t="10"></span></span></div><small id="gpsmsg"></small>
+<div class="line45 mapBtns45"><button type="button" id="gps" data-c45="gps"></button><button type="button" id="add" data-t="add"></button><button type="button" class="hint45" data-help="mapHelp45" data-topic="airport" aria-label="Información"></button><span id="mapHelp45" hidden class="helpText45"><span data-t="25"></span><span data-t="pin43"></span><span data-t="googleHelp47"></span><span data-t="googlePrivate47"></span><span data-t="26"></span><span data-t="10"></span></span></div><small id="gpsmsg" role="status"></small>
 <label><span data-c45="km"></span><input type="datetime-local" required name="time"></label>
 <label><input type="checkbox" id="round"><span data-t="round"></span></label>
 <small hidden id="backHint" data-t="via"></small><label hidden id="back"><span data-t="return"></span><input type="datetime-local" name="returnAt"></label></div>
@@ -35,7 +35,7 @@
 </fieldset>
 <fieldset hidden id="quote45"><div id="quoteProof"></div><p id="estimateState" role="status"></p><div id="price" class="card" aria-live="polite"></div><div id="outlook" hidden class="outlook"></div><p class="small45" data-t="60"></p><details class="fold45" id="condition45"><summary><span data-c45="options"></span><span class="brief45" id="custom45"></span></summary><div id="factors" class="pair"></div><p data-t="dynamic"></p></details><details class="fold45" id="xl45"><summary><span data-c45="compare"></span><span class="brief45" id="change45"></span></summary><p data-t="marketTitle"></p><div class="pair"><label>UberXL<input id="compare" type="number" min="1" max="99999" step=".01" placeholder="USD"></label><label>Lyft XL<input id="lyft" type="number" min="1" max="99999" step=".01" placeholder="USD"></label></div></details><div class="weather45"><div id="forecast" class="glass"></div><button type="button" id="refresh" data-t="17"></button>
 </div></fieldset>
-<fieldset hidden id="final45"><div id="review" class="card"></div><div id="reviewOps" class="outlook" hidden></div><label><span data-t="5"></span><input name="client" autocomplete="name" maxlength="100" required></label>
+<fieldset hidden id="final45"><div class="draft47" id="draftActions47"><button type="button" id="editTrip47" data-t="edit47"></button><button type="button" id="resetDraft47" data-t="reset47" aria-haspopup="dialog"></button></div><div id="review" class="card"></div><div id="reviewOps" class="outlook" hidden></div><label><span data-t="5"></span><input name="client" autocomplete="name" maxlength="100" required></label>
 <div class="pair"><label><span data-t="6"></span><input name="phone" type="tel" autocomplete="tel" minlength="7" maxlength="30" required></label><label><span data-t="65"></span><input name="email" autocomplete="email" type="email" maxlength="150" required></label></div>
 <div class="pair counts45"><label><span data-t="party"></span><input name="passengers" type="number" min="1" max="6" step="1" value="1" required></label><label><span data-t="luggage"></span><input name="bags" type="number" min="0" max="30" step="1" value="0" required></label></div>
 <section class="comfort44">
@@ -78,6 +78,10 @@
 <h2 data-i="9"></h2><div class="contacts"><a href="https://wa.me/13464984822">WhatsApp ↗</a><a href="tel:+13464984822">+1 (346) 498-4822</a><a href="mailto:dagmar8812@gmail.com">dagmar8812@gmail.com</a><a class="primary" href="Dagmar_Espinosa_Diaz.vcf" download data-t="1"></a></div>
 <details class="fold45"><summary><span data-c45="app"></span></summary><p data-t="install"></p><p data-t="privacy"></p></details><small>Dagmar Rides 4.7 · Houston, Texas</small></section>
 </main><nav></nav>
+<dialog id="restartDialog47" class="guestModal44" aria-labelledby="restartTitle47" aria-describedby="restartNote47">
+<h2 id="restartTitle47" data-t="resetTitle47"></h2><p id="restartNote47" data-t="resetNote47"></p>
+<button type="button" id="keepDraft47" data-t="keep47" autofocus></button>
+<button type="button" id="discardDraft47" data-t="discard47"></button></dialog>
 <dialog id="guest44" class="guestModal44"><form id="guestForm44">
 <h2 data-t="guest44"></h2>
 <label><span data-t="gname44"></span><input id="person44" maxlength="90" autocomplete="off" required></label>

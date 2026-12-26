@@ -225,3 +225,12 @@ body :is(.openMaps47,.findMaps47) a:is(:hover,:focus-visible){text-decoration:un
 .txLinks47 a{text-decoration:underline;text-underline-offset:3px}
 #feed{display:block;line-height:1.6}
 #weather>div:last-child,#forecast>div:last-child{min-width:0;overflow-wrap:anywhere}
+.draft47{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap;margin:2px 0 12px}
+.draft47 button{flex:1 1 120px;min-height:44px;padding:9px 6px;line-height:1.2;font-size:.87rem;font-weight:650;overflow-wrap:anywhere}
+.draft47 button:first-child{color:var(--accent)}
+#resetDraft47{border-color:transparent;color:var(--sub);background:transparent}
+#resetDraft47:hover{border-color:var(--line)}
+#restartDialog47 h2{font-size:1.3rem;margin:0}
+#restartDialog47 p{color:var(--sub);font-size:.95rem}
+#restartDialog47 button{width:100%;display:block;margin-top:10px;min-height:46px;font-weight:650}
+#discardDraft47{background:#a33143;color:white;border-color:transparent}

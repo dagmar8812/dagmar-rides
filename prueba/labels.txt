@@ -131,3 +131,10 @@ hou47 Houston|Houston|Houston|Houston|Houston
 tx47 Otras ciudades de Texas|Elsewhere in Texas|Autres villes du Texas|Outras cidades do Texas|Weitere Städte in Texas
 usa47 Otros estados de EE. UU.|Other US states|Autres États des États-Unis|Outros estados dos EUA|Andere US-Bundesstaaten
 sources47 Calendarios oficiales|Official calendars|Calendriers officiels|Calendários oficiais|Offizielle Kalender
+edit47 Editar viaje|Edit trip|Modifier le trajet|Editar viagem|Fahrt bearbeiten
+reset47 Empezar de nuevo|Start over|Recommencer|Recomeçar|Neu beginnen
+resetTitle47 ¿Borrar este borrador?|Clear this draft?|Effacer ce brouillon ?|Apagar este rascunho?|Diesen Entwurf löschen?
+resetNote47 Se borrarán la ruta, el horario, los datos de los pasajeros y la propina de este borrador. Tus reservas enviadas y tus puntos se conservarán.|This clears the draft route, schedule, passenger details and tip. Submitted bookings and points are safe.|Le trajet, les horaires, les coordonnées des passagers et le pourboire de ce brouillon seront effacés. Les réservations envoyées et les points sont conservés.|O trajeto, os horários, os dados dos passageiros e a gorjeta deste rascunho serão apagados. As reservas enviadas e os pontos serão mantidos.|Route, Zeiten, Fahrgastdaten und Trinkgeld dieses Entwurfs werden gelöscht. Bereits gesendete Buchungen und Punkte bleiben erhalten.
+keep47 Conservar datos|Keep details|Conserver les données|Manter dados|Daten behalten
+discard47 Borrar y empezar de nuevo|Clear and start over|Effacer et recommencer|Apagar e recomeçar|Löschen und neu beginnen
+clear47 Borrador eliminado. Puedes iniciar otro viaje.|Draft cleared. Start a new trip.|Brouillon effacé. Vous pouvez saisir un nouveau trajet.|Rascunho apagado. Inicie uma nova viagem.|Entwurf gelöscht. Du kannst eine neue Fahrt planen.

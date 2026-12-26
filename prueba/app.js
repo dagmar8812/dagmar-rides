@@ -23,6 +23,7 @@ const presets=[['IAH','George Bush Intercontinental',-95.3414,29.987],['HOU','Wi
 let guest44=null
 const randomClub=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('')
 try{$('club44').value=localStorage.getItem('rides44.member')||randomClub()}catch{$('club44').value=randomClub()}
+const initialClub47=$('club44').value
 function displayGuest(){
  $('me44').setAttribute('aria-pressed',String(!guest44))
  $('other44').setAttribute('aria-pressed',String(!!guest44))
@@ -217,11 +218,11 @@ $('add').onclick=()=>{points.splice(-1,0,{value:''});addresses();points.at(-2).f
 async function pin(i,xy){
  chosen=i;const p=points[i];p.xy=xy;p.meta=null;p.value=xy.slice().reverse().map(x=>x.toFixed(6)).join(', ');addresses();changed();reveal(p)
  try{const d=await fetchJSON(config.search+'/reverse?lon='+xy[0]+'&lat='+xy[1]+'&limit=1')
- if(!step&&p.xy===xy&&d.features[0]){p.value=p.field.value=address(d.features[0])||p.value;draw()}}catch{}
+ if(!step&&points.includes(p)&&p.xy===xy&&d.features[0]){p.value=p.field.value=address(d.features[0])||p.value;draw()}}catch{}
 }
-$('gps').onclick=()=>{const failed=()=>$('gpsmsg').textContent=t(81);$('gpsmsg').textContent=t(82)
+$('gps').onclick=()=>{const id=requestId;const failed=()=>{if(id===requestId)$('gpsmsg').textContent=t(81)};$('gpsmsg').textContent=t(82)
  if(!navigator.geolocation)return failed()
- navigator.geolocation.getCurrentPosition(r=>{$('gpsmsg').textContent='';pin(0,[r.coords.longitude,r.coords.latitude])},failed,{timeout:12000})}
+ navigator.geolocation.getCurrentPosition(r=>{if(id!==requestId||step!==0)return;$('gpsmsg').textContent='';pin(0,[r.coords.longitude,r.coords.latitude])},failed,{timeout:12000})}
 let started=false
 function script(src,ready,fail){const s=make('script',document.head);s.onload=ready;s.onerror=fail;s.src=src}
 function initMap(){
@@ -456,6 +457,47 @@ function routeSnapshot(){
 }
 function payload(){return {id:requestId,tipPolicy:'T44',guest:guest44,preferences:pref44(),club:$('club44').value,waitPolicy:'W43',routePath:routeSnapshot(),passengers:+F.passengers.value,bags:+F.bags.value,flight:F.flight.value.trim(),notes:F.notes.value.trim(),market:marketRates(),name:F.client.value.trim(),phone:F.phone.value.trim(),email:F.email.value,route:points.map(p=>p.value),gps:points.map(p=>p.xy||null),pickup:F.time.value,back:F.returnAt.value,miles:+F.miles.value,minutes:minutes(),inputs:inputs(),policy:DR.policy,estimate:price(),details:$('price').textContent.slice(0,1600),consent:F.consent.checked}}
 let requestId=crypto.randomUUID?.()||''
+const draftDialog47=$('restartDialog47')
+$('editTrip47').onclick=()=>{if(!$('reserve').disabled)showStep(0)}
+$('resetDraft47').onclick=()=>{
+ if(step!==2||$('reserve').disabled)return
+ draftDialog47.showModal()
+ $('keepDraft47').focus()
+}
+$('keepDraft47').onclick=()=>draftDialog47.close()
+$('discardDraft47').onclick=()=>{
+ if(!draftDialog47.open||step!==2||$('reserve').disabled)return
+ draftDialog47.close()
+ // Invalidate old callbacks before rebuilding the draft. Never touch a submitted trip.
+ requestId=crypto.randomUUID?.()||randomClub()
+ clearTimeout(timer);version++;priceVersion++;weatherVersion++
+ for(const p of points)p.field?.stopSearch?.()
+ for(const widget of [estimateWidget,liveWidget,bookWidget]){
+ if(widget!=null)try{window.turnstile?.remove(widget)}catch{}
+ }
+ estimateWidget=liveWidget=bookWidget=null;liveToken=bookToken=''
+ verifiedPrice=null;periods=[];tripSkyKey47='';forecasts47.clear()
+ guest44=null;focused=null;chosen=0;routes=[];selected=-1
+ for(const form of [$('form'),$('guestForm44')]){
+ form.reset()
+ for(const field of form.querySelectorAll('input,select,textarea'))field.setCustomValidity('')
+ for(const section of form.querySelectorAll('details'))section.open=false
+ }
+ $('club44').value=initialClub47
+ $('round').checked=false;F.returnAt.required=false;$('back').hidden=$('backHint').hidden=true
+ $('manual45').open=!config.api
+ bookingTip.reset();$('bookingWarning45').hidden=true
+ for(const key of ['price','review','reviewOps','outlook','forecast','pinAddress','pinDetail','pinAlert45','pinTitle','estimateState','selectedTip45','result','pointNav','openMaps47','options'])$(key).replaceChildren()
+ $('outlook').hidden=$('reviewOps').hidden=$('mapInfo').hidden=true
+ $('pinLink').removeAttribute('href');$('editPoint').onclick=null
+ points=[{value:''},{value:''}]
+ displayGuest();addresses();showStep(0);changed()
+ map?.setView([29.76,-95.37],10,{animate:false})
+ $('gpsmsg').textContent=t('clear47')
+ points[0].field.focus({preventScroll:true})
+}
+$('form').addEventListener('input',()=>{if(!step)$('gpsmsg').textContent=''})
+
 function draft(sms){
  if(!valid())return
  const d=payload()
@@ -472,7 +514,7 @@ $('reserve').onclick=async()=>{
  const tip=$('bookingTip').hidden?0:bookingTip.value()
  if(!$('bookingTip').hidden&&bookingTip.value()==null)$('tipFold45').open=true
  if(!$('bookingTip').hidden&&!bookingTip.approve())return
- $('reserve').disabled=true;$('result').textContent='…'
+ $('draftActions47').hidden=true;$('prev').disabled=true;$('reserve').disabled=true;$('result').textContent='…'
  try{
  const res=await fetchJSON(config.api+'/book',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...payload(),tip,tipConfirmed:tip>0,token:bookToken}),signal:AbortSignal.timeout(32000)})
  $('result').textContent=t('ok')+' · '+res.id.slice(0,8)
@@ -482,8 +524,8 @@ $('reserve').onclick=async()=>{
  $('saveLink').hidden=false
  try{sessionStorage.setItem('myTrip',res.access)}catch{}}
  $('tipFold45').hidden=$('bookingWarning45').hidden=$('manual45').hidden=$('bookingTip').hidden=true;requestId=crypto.randomUUID();$('form').reset();points=[{value:''},{value:''}];addresses();changed();$('back').hidden=true;F.returnAt.required=false;$('review').textContent=''
- $('mail').hidden=$('sms').hidden=$('online').hidden=true; $('prev').textContent=t('home');$('prev').onclick=()=>{location.hash='home';location.reload()}
- }catch{$('result').textContent=t('fail');$('reserve').disabled=false}
+ $('mail').hidden=$('sms').hidden=$('online').hidden=true; $('prev').disabled=false;$('prev').textContent=t('home');$('prev').onclick=()=>{location.hash='home';location.reload()}
+ }catch{$('result').textContent=t('fail');$('draftActions47').hidden=false;$('prev').disabled=false;$('reserve').disabled=false}
  finally{bookToken='';turnstile.reset(bookWidget)}
 }
 function simulateCancel(){

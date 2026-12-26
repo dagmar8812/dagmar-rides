@@ -55,7 +55,7 @@ globalThis.DagmarTip=(()=>{
  onChange(n)
  }
  input.oninput=paint
- return {value,show(amount,phase='request',cb=()=>{}){if(phase!==mode)index=0;mode=phase;base=amount;onChange=cb;paint()},approve(){
+ return {value,reset(){index=0;input.value='';base=0;aside.open=false;paint()},show(amount,phase='request',cb=()=>{}){if(phase!==mode)index=0;mode=phase;base=amount;onChange=cb;paint()},approve(){
  const n=value()
  if(n==null){input.focus();return false}
  return !n||confirm(t('tip')+' '+money(n)+' USD'+(base&&mode!=='after'?' · '+t(mode==='request'?'total':'full')+' '+money(base+n):'')+'\n\n'+t('confirm')+'\n'+DagmarCompact.t('keep',language()))
