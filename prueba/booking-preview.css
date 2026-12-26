@@ -24,6 +24,68 @@ nav button.active svg{transform:translateY(-2px) scale(1.1)}
 @media(hover:hover){.row:hover,.day43:hover,.kpi:hover{transform:translateY(-2px);box-shadow:0 12px 26px #0002}}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+/* The banner is nonmodal so the driver can finish the current action. */
+.suite48 #alerts51{position:relative;isolation:isolate}
+.suite48 #alerts51::after{content:'';position:absolute;right:6px;top:5px;width:8px;height:8px;border-radius:100%;background:#f5b65e;border:1.5px solid #112739}
+.suite48 #alerts51[data-sound=on]::after{background:#39dcb4}
+.suite48 #alerts51[data-sound=off]::after{height:2px;background:currentColor;width:23px;transform:rotate(-44deg);top:50%;left:50%;margin-left:-12px;box-shadow:0 2px 0 #132537;border:none;border-radius:3px}
+.light.suite48 #alerts51[data-sound=off]::after{box-shadow:0 2px 0 #fff}
+@media(max-width:480px){
+ .suite48:is(.driver48,.pay48) header{gap:3px}
+ .suite48:is(.driver48,.pay48) header .tools48{gap:3px}
+ .suite48:is(.driver48,.pay48) header .tools48 button,.suite48 header :is(#driverTheme,#tripTheme){padding:6px;min-width:34px}
+ .suite48.driver48 header:has(#logout:not([hidden])) .brand span{display:none}
+}
+@media(max-width:362px){
+ .suite48:is(.driver48,.pay48) header .tools48 button,.suite48 header :is(#driverTheme,#tripTheme){min-width:30px;padding:4px}
+ .suite48.driver48 header #logout{font-size:10px;padding-inline:3px}
+}
+.ridePop51,.alertsSheet51{--tint51:#65eed1;--ink51:#f4fafc;--detail51:#c5d7e7;--wash51:#57dfc115;--stroke51:#bceaf033;--card51:#0d2336f5}
+.light :is(.ridePop51,.alertsSheet51){--tint51:#006356;--ink51:#0c2638;--detail51:#39576a;--wash51:#02766010;--stroke51:#44788538;--card51:#f9fffff5}
+body .ridePop51[hidden],body .ridePop51 [hidden]{display:none!important}
+body .ridePop51:not([hidden]){display:grid;grid-template-columns:46px minmax(0,1fr) 34px;align-items:start;gap:11px;position:fixed;z-index:9999;top:calc(env(safe-area-inset-top,0px) + 68px);right:max(16px,env(safe-area-inset-right,0px));width:min(401px,calc(100% - 32px));padding:16px 12px 14px 16px;box-sizing:border-box;background:linear-gradient(110deg,var(--wash51),transparent 67%),var(--card51);color:var(--ink51);border:1px solid var(--stroke51);border-radius:23px;box-shadow:0 14px 44px #03192840,0 3px 10px #00182718;text-align:left;backdrop-filter:blur(24px) saturate(1.2);-webkit-backdrop-filter:blur(24px) saturate(1.2);line-height:1.35;overflow-wrap:anywhere}
+body .ridePop51 .glyph51{color:var(--tint51);width:45px;height:45px;border-radius:16px;display:grid;place-items:center;border:1px solid var(--stroke51);background:var(--wash51)}
+body .ridePop51 .glyph51 svg{width:25px;height:25px}
+body .ridePop51 .text51{display:grid;gap:3px;align-content:start;justify-items:start}
+body .ridePop51 .text51 small{font-size:10px;letter-spacing:1.3px;font-weight:780;line-height:1.2;color:var(--tint51);margin:2px 0}
+body .ridePop51 .text51 strong{font-size:18px;font-weight:720;color:var(--ink51);letter-spacing:-.4px;line-height:1.24}
+body .ridePop51 .text51 span{font-size:13px;color:var(--detail51);font-weight:500}
+body .ridePop51 button,body .alertsSheet51 button{border-radius:14px;color:var(--ink51);background:var(--wash51);border:1px solid var(--stroke51);line-height:1.3;margin:0;padding:9px 12px;min-height:38px;font-size:14px;display:inline-flex;align-items:center;justify-content:center;width:auto;gap:9px;font-weight:670;cursor:pointer}
+body .ridePop51 .action51{color:var(--tint51);padding:6px 0 3px;min-height:33px;text-align:left;background:none;border:none}
+body .ridePop51 .dismiss51,body .alertsSheet51 .head48 button{min-height:36px;width:36px;padding:0;background:transparent;border:none;color:var(--detail51)}
+body .alertsSheet51{color:var(--ink51);background:var(--card51)}
+body .alertsSheet51 .head48{margin:0 0 15px;display:flex;align-items:center;justify-content:space-between}
+body .alertsSheet51 .head48 strong{font-size:20px;letter-spacing:-.4px;color:inherit}
+body .alertsSheet51 .channel51{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--wash51);padding:14px;border-radius:16px}
+body .alertsSheet51 .channel51 button{background:var(--ink51);color:var(--card51);max-width:55%}
+body .alertsSheet51 .channel51 small,body .alertsSheet51 .share51 small{font-size:13px;display:block;color:var(--tint51);margin-top:3px}
+body .alertsSheet51 p{font-size:13px;line-height:1.45;color:var(--detail51);margin:10px 1px 17px}
+body .alertsSheet51 .preview51{justify-content:start;text-align:left;min-height:44px;width:100%;display:flex;padding:12px;gap:10px;margin-top:9px}
+body .alertsSheet51 .preview51 span{color:var(--ink51);font-size:14px}
+body .alertsSheet51 .preview51 svg{width:19px;color:var(--tint51);flex:none}
+body .alertsSheet51 .share51{margin-top:17px;padding-top:15px;border-top:1px solid var(--stroke51)}
+body .alertsSheet51 .share51 p{margin:6px 1px}
+body .alertsSheet51 strong{font-size:15px;letter-spacing:0}
+body :is(.ridePop51,.alertsSheet51) button:not(.switch51):hover{background:var(--wash51)}
+body :is(.ridePop51,.alertsSheet51) button:focus-visible{outline:2px solid var(--tint51);outline-offset:3px}
+.live51{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+@media(max-width:580px){body .ridePop51:not([hidden]){top:calc(62px + env(safe-area-inset-top,0px));width:calc(100% - 24px);right:12px;padding:14px 9px 11px 13px;gap:9px;grid-template-columns:40px minmax(0,1fr) 36px}body .ridePop51 .glyph51{width:40px;height:40px}}
+@media(prefers-reduced-motion:no-preference){
+ body .ridePop51:not([hidden]){animation:enter51 .36s cubic-bezier(.19,.84,.18,1.08) both}
+ .ridePop51[data-kind=request] .glyph51 svg{animation:ring51 .66s ease-in-out .18s both;transform-origin:50% 21%}
+ .ridePop51:is([data-kind=approved],[data-kind=offer]) .glyph51 svg{animation:check51 .42s .1s ease-out both}
+}
+@keyframes enter51{from{opacity:0;transform:translate3d(0,-18px,0) scale(.965)}to{opacity:1;transform:none}}
+@keyframes ring51{0%,100%{transform:none}22%,66%{transform:rotate(-17deg)}44%,85%{transform:rotate(14deg)}}
+@keyframes check51{from{opacity:0;transform:scale(.5)}65%{opacity:1;transform:scale(1.09)}to{opacity:1;transform:none}}
+
+body dialog.alertsSheet51,body dialog.alertsSheet51 *,body .ridePop51 *{box-sizing:border-box}
+body dialog.alertsSheet51{width:min(390px,calc(100vw - 28px));max-width:calc(100vw - 28px)}
+body.suite48 .ridePop51 button.action51{background:transparent;color:var(--tint51);font-weight:720;padding:5px 0}
+body.suite48 .ridePop51 button.dismiss51{background:transparent;color:var(--detail51)}
+body.suite48 .ridePop51 .text51 small{color:var(--tint51);font-size:10px;letter-spacing:1.1px}
+body.suite48 .ridePop51 .text51 span{color:var(--detail51);font-size:12.5px}
+
 #journey50{position:relative;border-radius:22px;overflow:hidden;color:#fff;isolation:isolate;background:#0b1e2a;margin:14px 0 9px;padding:19px 18px 16px;box-shadow:0 14px 36px #0018271a}
 #journey50::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(88deg,#041320f5,#051523b0 54%,#06112224),linear-gradient(0deg,#061724e3,transparent 64%),url(ride.webp) 68% 62%/cover}
 .light #journey50::before{background:linear-gradient(88deg,#061522e6,#0c1e3097 52%,transparent),linear-gradient(0deg,#091828c9,transparent 62%),url(ride-day.webp) 68% 62%/cover}
