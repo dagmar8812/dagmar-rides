@@ -1,0 +1,256 @@
+{
+ "Houston": {
+  "checked": 1798245744624,
+  "events": [
+   {
+    "id": "tx-17c49e09c055822335b3",
+    "nombre": "Handel's Organ Concerto",
+    "recinto": "Wortham Center, 501 Texas Avenue",
+    "fecha": "2027-01-09",
+    "hora_inicio": "20:00"
+   },
+   {
+    "id": "tx-7ff52a41460fc423bdb1",
+    "nombre": "Handel's Organ Concerto",
+    "recinto": "Wortham Center, 501 Texas Avenue",
+    "fecha": "2027-01-10",
+    "hora_inicio": "14:30"
+   },
+   {
+    "id": "tx-d9a208037dcd519080ec",
+    "nombre": "Dog Man: The Musical",
+    "recinto": "Wortham Center, 501 Texas Avenue",
+    "fecha": "2027-01-14",
+    "hora_inicio": ""
+   },
+   {
+    "id": "tx-ebe8bfe8f1bae6ffcf79",
+    "nombre": "Viennese Dreamers",
+    "recinto": "Hobby Center, 800 Bagby Street",
+    "fecha": "2027-01-15",
+    "hora_inicio": "19:00"
+   },
+   {
+    "id": "tx-1c696b9035df6d7c8fdd",
+    "nombre": "An Evening with Audra McDonald",
+    "recinto": "Hobby Center, 800 Bagby Street",
+    "fecha": "2027-01-16",
+    "hora_inicio": "19:30"
+   },
+   {
+    "id": "tx-1db5229e4c25c64e413d",
+    "nombre": "STOMP",
+    "recinto": "Jones Hall, 615 Louisiana",
+    "fecha": "2027-01-19",
+    "hora_inicio": ""
+   },
+   {
+    "id": "tx-ff190e7d43cd59372356",
+    "nombre": "Angel Stanislav Wang, piano",
+    "recinto": "Wortham Center, 501 Texas Avenue",
+    "fecha": "2027-02-04",
+    "hora_inicio": "19:30"
+   },
+   {
+    "id": "tx-154a2d942d9845131465",
+    "nombre": "The King's Singers: Food, Glorious Food",
+    "recinto": "Wortham Center, 501 Texas Avenue",
+    "fecha": "2027-02-05",
+    "hora_inicio": "19:30"
+   },
+   {
+    "id": "tx-dd49c4eb91b707cdfff4",
+    "nombre": "Thomas Dunford Plays Vivaldi",
+    "recinto": "Wortham Center, 501 Texas Avenue",
+    "fecha": "2027-02-13",
+    "hora_inicio": "20:00"
+   },
+   {
+    "id": "tx-af50c67521777ab27d3b",
+    "nombre": "Thomas Dunford Plays Vivaldi",
+    "recinto": "Wortham Center, 501 Texas Avenue",
+    "fecha": "2027-02-14",
+    "hora_inicio": "14:30"
+   },
+   {
+    "id": "tx-e481be4ffbd5bb584805",
+    "nombre": "Marvel Studios’ Black Panther in Concert",
+    "recinto": "Hobby Center, 800 Bagby Street",
+    "fecha": "2027-02-15",
+    "hora_inicio": "19:30"
+   },
+   {
+    "id": "tx-921cbf7c5ee9e699ffdc",
+    "nombre": "Kodo",
+    "recinto": "Jones Hall, 615 Louisiana",
+    "fecha": "2027-02-25",
+    "hora_inicio": "19:30"
+   },
+   {
+    "id": "tx-0cb964ff8e3b50f8176f",
+    "nombre": "Aida Cuevas: 50 Years Singing to Mexico",
+    "recinto": "Jones Hall, 615 Louisiana",
+    "fecha": "2027-02-26",
+    "hora_inicio": "19:30"
+   },
+   {
+    "id": "tx-ef14516f10db5bab6c4b",
+    "nombre": "Chicka Chicka Boom Boom: The Musical",
+    "recinto": "Wortham Center, 501 Texas Avenue",
+    "fecha": "2027-03-07",
+    "hora_inicio": "13:00"
+   },
+   {
+    "id": "tx-cb30de09d6acd36fde13",
+    "nombre": "Chicka Chicka Boom Boom: The Musical",
+    "recinto": "Wortham Center, 501 Texas Avenue",
+    "fecha": "2027-03-07",
+    "hora_inicio": "16:00"
+   },
+   {
+    "id": "tx-7c10e89957dcaf1ecbd3",
+    "nombre": "Sam Green & Yo La Tengo: Trees",
+    "recinto": "Wortham Center, 501 Texas Avenue",
+    "fecha": "2027-03-10",
+    "hora_inicio": "19:30"
+   },
+   {
+    "id": "tx-4d4b2ca222c8548f3b49",
+    "nombre": "Avi Avital, mandolin & Ksenija Sidorova, accordion",
+    "recinto": "Wortham Center, 501 Texas Avenue",
+    "fecha": "2027-03-16",
+    "hora_inicio": "19:30"
+   },
+   {
+    "id": "tx-01333d624e63fd0aad01",
+    "nombre": "Broadway, My Way",
+    "recinto": "Hobby Center, 800 Bagby Street",
+    "fecha": "2027-03-20",
+    "hora_inicio": "19:30"
+   },
+   {
+    "id": "tx-ff9d3f51cb996f7b6151",
+    "nombre": "Hayato Sumino, piano",
+    "recinto": "Jones Hall, 615 Louisiana",
+    "fecha": "2027-03-22",
+    "hora_inicio": "19:30"
+   },
+   {
+    "id": "tx-02ee4a096111d2ee51bb",
+    "nombre": "Cirque Alice",
+    "recinto": "Jones Hall, 615 Louisiana",
+    "fecha": "2027-03-23",
+    "hora_inicio": ""
+   },
+   {
+    "id": "tx-77e96f994f69e42378b5",
+    "nombre": "Théotime Langlois de Swarte, violin with Justin Taylor, harpsichord",
+    "recinto": "Wortham Center, 501 Texas Avenue",
+    "fecha": "2027-03-23",
+    "hora_inicio": "19:30"
+   },
+   {
+    "id": "tx-45e25db89dd73b04b2bb",
+    "nombre": "Théo Ould, accordion",
+    "recinto": "Wortham Center, 501 Texas Avenue",
+    "fecha": "2027-04-08",
+    "hora_inicio": "19:30"
+   },
+   {
+    "id": "tx-496b6e81513a3d651869",
+    "nombre": "Alvin Ailey American Dance Theater",
+    "recinto": "Jones Hall, 615 Louisiana",
+    "fecha": "2027-04-16",
+    "hora_inicio": "19:30"
+   },
+   {
+    "id": "tx-4d693c69f904e35f5914",
+    "nombre": "Alvin Ailey American Dance Theater",
+    "recinto": "Jones Hall, 615 Louisiana",
+    "fecha": "2027-04-17",
+    "hora_inicio": "14:00"
+   },
+   {
+    "id": "tx-0b488eacda5b09ac2d3d",
+    "nombre": "Alvin Ailey American Dance Theater",
+    "recinto": "Jones Hall, 615 Louisiana",
+    "fecha": "2027-04-17",
+    "hora_inicio": "19:30"
+   },
+   {
+    "id": "tx-88275b30e277a500c3fc",
+    "nombre": "The Other Four Seasons",
+    "recinto": "Wortham Center, 501 Texas Avenue",
+    "fecha": "2027-04-17",
+    "hora_inicio": "20:00"
+   },
+   {
+    "id": "tx-aa6d310088e033c442bc",
+    "nombre": "The Other Four Seasons",
+    "recinto": "Wortham Center, 501 Texas Avenue",
+    "fecha": "2027-04-18",
+    "hora_inicio": "14:30"
+   },
+   {
+    "id": "tx-04eeac0b02f821c938ec",
+    "nombre": "Alvin Ailey American Dance Theater",
+    "recinto": "Jones Hall, 615 Louisiana",
+    "fecha": "2027-04-18",
+    "hora_inicio": "15:00"
+   },
+   {
+    "id": "tx-8e81e26a3df896705a2f",
+    "nombre": "Ukulele Orchestra of Great Britain",
+    "recinto": "Wortham Center, 501 Texas Avenue",
+    "fecha": "2027-04-20",
+    "hora_inicio": "19:30"
+   },
+   {
+    "id": "tx-c96d0c91b15de3956b48",
+    "nombre": "NoGravity Theatre: Divine Comedy Reloaded",
+    "recinto": "Wortham Center, 501 Texas Avenue",
+    "fecha": "2027-04-23",
+    "hora_inicio": "00:00"
+   },
+   {
+    "id": "tx-4496a900da51d7027292",
+    "nombre": "NoGravity Theatre: Divine Comedy Reloaded",
+    "recinto": "Wortham Center, 501 Texas Avenue",
+    "fecha": "2027-04-24",
+    "hora_inicio": "19:30"
+   },
+   {
+    "id": "tx-8287ef987f1c0eafb09b",
+    "nombre": "Monteverdi’s Vespers",
+    "recinto": "Wortham Center, 501 Texas Avenue",
+    "fecha": "2027-05-15",
+    "hora_inicio": "20:00"
+   },
+   {
+    "id": "tx-57bd09d5e2642cac2032",
+    "nombre": "MOMIX: Botanica",
+    "recinto": "Jones Hall, 615 Louisiana",
+    "fecha": "2027-06-18",
+    "hora_inicio": "19:30"
+   },
+   {
+    "id": "tx-a4e73c292b863fae801e",
+    "nombre": "MOMIX: Botanica",
+    "recinto": "Jones Hall, 615 Louisiana",
+    "fecha": "2027-06-19",
+    "hora_inicio": "19:30"
+   },
+   {
+    "id": "tx-97e593c02ae82e71c0cf",
+    "nombre": "Stories for a Saturday Night: An Evening with Ira Glass",
+    "recinto": "Jones Hall, 615 Louisiana",
+    "fecha": "2027-07-10",
+    "hora_inicio": "19:30"
+   }
+  ]
+ },
+ "Galveston": {
+  "checked": 1798245750438,
+  "events": []
+ }
+}

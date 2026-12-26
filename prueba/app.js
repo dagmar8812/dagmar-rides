@@ -53,10 +53,10 @@ function translate(){
  home.onfocus=home.oninput=()=>{}
  home.setAttribute('aria-label',t('quick43'));quick.setAttribute('aria-label',t('continue43'))
  const go=(name,xy,meta)=>{home.value='';home.dataset.chosen='';$('places-home').replaceChildren();destination(name,xy,undefined,meta)}
- const accept=DagmarPlaces.attach({field:home,list:$('places-home'),current:'home',labels:t,source:config.search,backend:config.places,events:()=>calendar.eventos,select:go})
+ const accept=DagmarPlaces.attach({field:home,list:$('places-home'),current:'home',labels:t,source:config.search,backend:config.places,events:()=>RideAgenda.rows(calendar.eventos,houston(Date.now()).slice(0,10)),select:go})
  home.placeholder=t('quick43')
  quick.onmousedown=e=>e.preventDefault()
- quick.onclick=()=>{if(home.value.trim()&&accept())return;if(home.value.trim())go(home.value.trim(),null);else location.hash='ride'}
+ quick.onclick=()=>{if(!home.checkValidity())return home.reportValidity();if(home.value.trim()&&accept())return;if(home.value.trim())go(home.value.trim(),null);else location.hash='ride'}
 
  $('payWait').textContent=$('waitCost').textContent=RideWait.text(current,'rule');$('reserveRule').textContent=RideWait.text(current,'first')
  document.querySelectorAll('[data-t]').forEach(n=>n.textContent=t(n.dataset.t))
@@ -109,7 +109,8 @@ async function syncEvents(){
 }
 function agenda(){
  $('filters').replaceChildren();$('dates').replaceChildren()
- $('feed').textContent=feedNote?'Ticketmaster · '+feedNote:t('local')
+ $('feed').textContent=RideAgenda.stamp(houston,t('stale'))+(feedNote?' · Ticketmaster · '+feedNote:'')
+ RideAgenda.links($('sources47'))
  $('portsStamp').textContent='Port of Galveston · '+(ops.port?.fresh?houston(ops.port.fresh).replace('T',' ')+' CT':'—')+(ops.port?.stale?' · '+t('local'):'')
  $('faaStamp').textContent=ops.faa&&!ops.faa.stale?'FAA · '+houston(ops.faa.at).replace('T',' ')+' CT · '+['IAH','HOU'].map(k=>k+' '+ops.faa.alerts[k].length).join(' / '):'FAA · —'
  $('discover').hidden=!onlineTM||filter==='ships'
@@ -119,7 +120,7 @@ function agenda(){
  const query=$('lookup').value.toLowerCase().trim(),city=$('city').value,day=$('eventDay').value,today=houston(Date.now()).slice(0,10)
  const norm=DagmarPlaces.simplify
  const matches=a=>foundEvents.some(b=>a.id===b.id||a.fecha===b.fecha&&a.hora_inicio===b.hora_inicio&&norm(a.recinto)===norm(b.recinto))
- const rows=[...foundEvents.filter(a=>!a.oculto),...calendar.eventos.filter(a=>!matches(a)),...calendar.cruceros.escalas].filter(a=>{
+ const rows=[...foundEvents.filter(a=>!a.oculto),...RideAgenda.rows(calendar.eventos,today).filter(a=>!matches(a)),...calendar.cruceros.escalas].filter(a=>{
  const place=a.ciudad||'Galveston'
  return (filter==='all'||!!a.buques===(filter==='ships'))&&(!city||city===place)&&(day?a.fecha===day:a.fecha>=today)&&(foundEvents.includes(a)||norm(query).split(' ').every(w=>norm([a.nombre,a.buques,a.recinto,place,a.categoria].join(' ')).includes(w)))
  }).sort((a,b)=>(a.fecha+(a.hora_inicio||'')).localeCompare(b.fecha+(b.hora_inicio||'')))
@@ -189,7 +190,7 @@ function valid(){
 $('form').onsubmit=e=>{e.preventDefault();if(step===2||!valid())return
  if(!(instant(F.time.value)>Date.now())||($('round').checked&&!(instant(F.returnAt.value)>instant(F.time.value)))){showStep(0);$('routeMsg').textContent=t('invalid');return}
  showStep(step+1)}
-$('round').onchange=()=>{$('backHint').hidden=$('back').hidden=!$('round').checked;F.returnAt.required=$('round').checked;if(!F.returnAt.required)F.returnAt.value=''}
+$('round').onchange=()=>{draw();$('backHint').hidden=$('back').hidden=!$('round').checked;F.returnAt.required=$('round').checked;if(!F.returnAt.required)F.returnAt.value=''}
 function addresses(){
  $("live").hidden=points.length>2||!config.traffic
  for(const p of points)p.field?.stopSearch?.()
@@ -205,7 +206,7 @@ function addresses(){
  const list=make('div',$('addresses'));list.className='suggest'
  field.onfocus=()=>chosen=$('target').selectedIndex=i
  field.oninput=()=>{p.xy=null;p.meta=null;p.value=field.value;changed()}
- DagmarPlaces.attach({field,list,current:i,labels:t,source:config.search,backend:config.places,events:()=>calendar.eventos,select:(name,xy,meta)=>{
+ DagmarPlaces.attach({field,list,current:i,labels:t,source:config.search,backend:config.places,events:()=>RideAgenda.rows(calendar.eventos,houston(Date.now()).slice(0,10)),select:(name,xy,meta)=>{
  p.value=field.value=name;p.xy=xy;p.meta=meta;chosen=$('target').selectedIndex=i;changed();reveal(p)
  }})
  })
@@ -252,6 +253,18 @@ function draw(){
  if(!points.includes(focused)||!focused?.xy)focused=null
  const shown=focused||points.find(p=>p.xy)
  const label=i=>i===0?t(8):i===points.length-1?t(9):t('stop')+' '+i
+ const google=$('openMaps47')
+ google.replaceChildren()
+ if(focused)RideMaps.anchor(google,'Google Maps · '+t('googlePoint47'),RideMaps.query(focused.xy),'pin47')
+ if(points.length>=2&&points.every(p=>RideMaps.valid(p.xy))){
+ for(const back of ($('round').checked?[false,true]:[false])){
+ const parts=RideMaps.sections(points,back)
+ parts.forEach(({url},i)=>{
+ const action=(back?t('return'):t('googlePath47'))+(parts.length>1?' · '+t('googleLeg47')+' '+(i+1):'')
+ RideMaps.anchor(google,(!focused&&!back&&!i?'Google Maps · ':'')+action,url,'path47')
+ })
+ }
+ }
  $('mapInfo').hidden=!shown
  $('mapAll').hidden=points.filter(p=>p.xy).length<2
  $('pointNav').replaceChildren()
@@ -298,6 +311,7 @@ F.time.onchange=()=>{if(routes.some(r=>r.live))changed()}
 F.miles.oninput=()=>{version++;clearTimeout(timer);selected=-1;draw();$('options').querySelectorAll('button').forEach(b=>b.classList.remove('active'))}
 async function route(live){
  if(!points.every(p=>p.xy)){$('routeMsg').textContent=t('manual');return}
+ if(live&&(!config.traffic||points.length!==2))return
  if(live&&!liveToken){$('routeMsg').textContent=t(67);return}
  clearTimeout(timer);const id=++version,coords=points.map(p=>p.xy);$('routeMsg').textContent='…'
  try{
@@ -325,31 +339,55 @@ function renderSky(el,place,p){
  el.replaceChildren();const desc=p?.shortForecast||''
  const sky=make('div',el);sky.className='sky '+(!p?'':/rain|storm|shower|snow/i.test(desc)?'rain':/cloud|fog/i.test(desc)||!p.isDaytime?'cloud':'sun')
  make('i',sky);make('b',sky);const data=make('div',el);make('b',data,place+(p?' · '+p.temperature+'°'+p.temperatureUnit:''))
- make('small',data,p?desc+' · '+p.windSpeed:t(71));const a=make('a',make('small',data),'NOAA / NWS ↗');a.href='https://www.weather.gov/hgx/';a.target='_blank';a.rel='noopener'
+ make('small',data,p?[RideWeather.summary(desc,current),RideWeather.wind(p.windSpeed,current)].filter(Boolean).join(' · '):t(71))
+ const stamp=RideWeather.stamp(p?.updated,current)
+ const a=make('a',make('small',data),(stamp?stamp+' · ':'')+'NOAA / NWS ↗');a.href='https://www.weather.gov/hgx/';a.target='_blank';a.rel='noopener'
 }
-async function nws([x,y]){
+const forecasts47=new Map()
+async function nws([x,y],force=false){
+ const key=x.toFixed(4)+','+y.toFixed(4)
+ const stored=forecasts47.get(key)
+ if(!force&&stored&&Date.now()-stored.at<900000)return stored.data
+ const data=(async()=>{
  const d=await fetchJSON('https://api.weather.gov/points/'+y.toFixed(4)+','+x.toFixed(4))
- return (await fetchJSON(d.properties.forecastHourly)).properties.periods
+ const url=new URL(d.properties.forecastHourly)
+ if(url.origin!=='https://api.weather.gov')throw Error('NWS')
+ const {properties}=await fetchJSON(url.href)
+ return properties.periods.map(p=>({...p,updated:properties.updateTime||properties.generatedAt}))
+ })()
+ if(forecasts47.size>12)forecasts47.delete(forecasts47.keys().next().value)
+ forecasts47.set(key,{data,at:Date.now()})
+ try{return await data}catch(e){if(forecasts47.get(key)?.data===data)forecasts47.delete(key);throw e}
 }
 const periodAt=(ps,ms)=>ps.find(p=>Date.parse(p.startTime)<=ms&&ms<Date.parse(p.endTime))
+let homeSky47,homeVersion47=0,tripSkyKey47=''
 async function weather(){
- renderSky($('weather'),'Houston, TX')
- try{renderSky($('weather'),'Houston, TX',periodAt(await nws([-95.3698,29.7604]),Date.now()))}catch{}
+ const v=++homeVersion47
+ const show=()=>renderSky($('weather'),'Houston, TX',homeSky47)
+ if(homeSky47&&Date.parse(homeSky47.endTime)<=Date.now())homeSky47=null
+ show()
+ try{
+ const data=await nws([-95.3698,29.7604])
+ if(v===homeVersion47){homeSky47=periodAt(data,Date.now());show()}
+ }catch{}
 }
-async function forecast(){
- const v=++weatherVersion;periods=[];renderSky($('forecast'),t(68));requestEstimate()
+async function forecast(force=false){
+ const key=JSON.stringify([points[0].xy,F.time.value,points.at(-1).xy,F.returnAt.value])
+ if(tripSkyKey47!==key)periods=[]
+ tripSkyKey47=key
+ const v=++weatherVersion;renderSky($('forecast'),t(68),periods[0]);requestEstimate()
  if(!points[0].xy)return
- const fetchLeg=async(p,s)=>{try{return periodAt(await nws(p.xy),instant(s))}catch{return null}}
+ const fetchLeg=async(p,s)=>{try{return periodAt(await nws(p.xy,force),instant(s))}catch{return null}}
  const results=await Promise.all([fetchLeg(points[0],F.time.value),F.returnAt.value?fetchLeg(points.at(-1),F.returnAt.value):null])
  if(v!==weatherVersion||step!==1)return
  periods=results;renderSky($('forecast'),t(68),periods[0]);if(verifiedPrice||!config.api||!window.turnstile)price()
 }
-$('refresh').onclick=forecast
+$('refresh').onclick=()=>forecast(true)
 function conditions(time,i){
  const p=periods[i],desc=p?.shortForecast||''
  const weather=F.weather.value==='auto'?!p?'unknown':/thunder|storm|tornado|hail|ice|freezing|snow|blizzard|hurricane|flood|severe/i.test(desc)||parseInt(p?.windSpeed)>=55?'severe':/rain|shower|drizzle/i.test(desc)||p?.probabilityOfPrecipitation?.value>=55?'rain':'clear':F.weather.value
  const day=time.slice(0,10),road=points.map(p=>p.value).join(' ').toLowerCase()
- const ev=calendar.eventos.find(a=>a.fecha===day&&a.hora_inicio&&points.some(p=>p.value.toLowerCase().includes(a.recinto.toLowerCase())||p.xy&&a.gps&&Math.hypot((p.xy[0]-a.gps[0])*.87,p.xy[1]-a.gps[1])<.009)&&Math.abs(Date.parse(a.fecha+'T'+a.hora_inicio+'Z')-Date.parse(time+'Z'))<=10800000)
+ const ev=localEvents.find(a=>a.fecha===day&&a.hora_inicio&&points.some(p=>p.value.toLowerCase().includes(a.recinto.toLowerCase())||p.xy&&a.gps&&Math.hypot((p.xy[0]-a.gps[0])*.87,p.xy[1]-a.gps[1])<.009)&&Math.abs(Date.parse(a.fecha+'T'+a.hora_inicio+'Z')-Date.parse(time+'Z'))<=10800000)
  const cruise=/galveston|cruise|crucero/.test(road)&&calendar.cruceros.escalas.some(a=>a.fecha===day)
  return {traffic:F.traffic.value,period:F.period.value,weather,event:!!ev||cruise||F.event.value!=='none',eventName:ev?.nombre||(cruise?t('ships'):''),live:!i&&!!routes[selected]?.live,holiday:!!dagmarHolidayInfo(new Date(day+'T12:00'))}
 }
@@ -381,7 +419,7 @@ function requestEstimate(){
 function refreshBanner(q=verifiedPrice){
  if(!step)return
  const data=quoteData()
- const shown=RideOutlook.make({...data,routePath:routeSnapshot()},q?.legs,[...foundEvents.filter(a=>!a.oculto),...calendar.eventos],calendar.cruceros.escalas,{...ops,trafficAt:q?.at})
+ const shown=RideOutlook.make({...data,routePath:routeSnapshot()},q?.legs,[...foundEvents.filter(a=>!a.oculto),...RideAgenda.rows(calendar.eventos,houston(Date.now()).slice(0,10))],calendar.cruceros.escalas,{...ops,trafficAt:q?.at})
  RideOutlook.render($('outlook'),shown,current);RideOutlook.render($('reviewOps'),shown,current)
 }
 function price(){
@@ -468,8 +506,14 @@ async function boot(){
  [dict,calendar]=await Promise.all(['translations.json','eventos.json'].map(u=>fetchJSON(u)))
  const lines=await (await fetch('labels.txt')).text()
  labels=Object.fromEntries(lines.trim().split('\n').map(line=>[line.split(' ')[0],line.slice(line.indexOf(' ')+1).split('|')]))
+ // Keep the original translation archive intact. Show only the chosen language.
+ Object.assign(dict.es,{11:'🌦️ Pronóstico para la hora del viaje',47:'☀️ Seco',48:'🌧️ Lluvia',49:'⛈️ Adverso'})
  localEvents=calendar.eventos.slice();originalShips=calendar.cruceros.escalas;calendar.cruceros.escalas=RideOutlook.mergeShips(originalShips,ops.port)
  points=[{value:''},{value:''}];translate()
+ const reload47=()=>{if(!document.hidden)RideAgenda.load(false,agenda).catch(()=>{})}
+ reload47()
+ if(typeof setInterval==='function')setInterval(reload47,1800000)
+ document.addEventListener('visibilitychange',reload47)
  if(typeof setInterval==='function')setInterval(()=>{if(!document.hidden)weather()},900000)
  if(config.api){
  syncEvents();setInterval(syncEvents,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncEvents()})

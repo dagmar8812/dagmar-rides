@@ -1,0 +1,42 @@
+name: Agenda municipal de Dagmar Rides
+on:
+  schedule:
+    - cron: "27 12 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/agenda-dagmar-prueba.yml"
+      - "prueba/agenda_tx.py"
+permissions:
+  contents: write
+concurrency:
+  group: agenda-dagmar-prueba
+  cancel-in-progress: false
+jobs:
+  sincronizar:
+    if: github.event.repository.private == false && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            prueba/agenda_tx.py
+            prueba/agenda-tx.json
+          sparse-checkout-cone-mode: false
+      - name: Leer los dos calendarios públicos
+        run: python3 prueba/agenda_tx.py
+      - name: Actualizar solo la copia de prueba
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          file=prueba/agenda-tx.json
+          if git diff --quiet -- "$file"; then exit 0; fi
+          git rev-parse "HEAD:$file" > "$RUNNER_TEMP/prev"
+          base64 -w0 "$file" > "$RUNNER_TEMP/b64"
+          jq -n --rawfile content "$RUNNER_TEMP/b64" --arg sha "$(cat "$RUNNER_TEMP/prev")" \
+            '{message:"Actualizar agenda municipal de prueba",branch:"main",content:$content,sha:$sha}' \
+            | gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/$file" --input - --silent

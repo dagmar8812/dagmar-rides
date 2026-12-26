@@ -21,5 +21,10 @@ globalThis.RideWait=(()=>{
  const mins=Math.min(30,Math.max(0,Math.floor((at-end)/60000)))
  return {grace,base,end,elapsed:Math.max(0,at-arrival),early:Math.max(0,base-at),left:Math.max(0,end-Math.max(base,at)),mins,cents:board?r['amount'+index]:50*mins,stopped:!!board}
  }
- return {text,span,current}
+ function canCancel(r,now=Date.now()){
+ if(r.status!=='confirmed'||!['arrived','return_arrived'].includes(r.stage)||!['paid','held'].includes(r.payment))return false
+ const w=current(r,now)
+ return !!w&&!w.stopped&&Number.isFinite(w.end)&&now>=w.end
+ }
+ return {text,span,current,canCancel}
 })()

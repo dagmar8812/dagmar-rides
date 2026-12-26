@@ -230,6 +230,31 @@ body.focus #detail #close{display:block!important;margin:0;min-height:44px;paddi
  #content .wait43 b{font-size:31px}
 }
 @media(prefers-reduced-motion:no-preference){.pane46:not([hidden]){animation:fadeSheet .22s ease both}}
+
+#content .journey47{padding:10px 12px;display:grid;gap:11px}
+.journey47 .tripBar47,.journey47 .stop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tripBar47>b{color:var(--a);font-size:13px;letter-spacing:.01em}
+.journey47 .stop>div{min-width:0;overflow-wrap:anywhere}
+.journey47 .stop small{margin:0 0 2px}.journey47 .stop b{line-height:1.26}
+.tripButtons47,.switch47{display:flex;align-items:stretch;gap:6px;flex-wrap:wrap}
+.tripButtons47 a,.switch47 button,.leg47{display:inline-flex;justify-content:center;align-items:center;text-align:center;font:650 13px/1.2 system-ui;min-height:42px;padding:9px 8px;border-radius:12px;text-decoration:none;white-space:normal}
+.leg47{flex-shrink:0;color:var(--a);min-width:44px}
+.tripButtons47 a{flex:1 1 auto}
+.tripButtons47 a.preview47{color:var(--a);background:transparent;border:1px solid var(--stroke)}
+.switch47 button{font-size:12px;min-height:36px;padding:6px 9px;border-radius:18px}
+.switch47 button[aria-pressed=true]{color:#062720;background:#55e2c9}
+.light .switch47 button[aria-pressed=true]{background:#056358;color:#fff}
+.journey47 a:hover{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:420px){.tripButtons47 a{font-size:12px;padding:9px 6px;min-height:44px}.tripButtons47 a.preview47{flex-basis:100%}.tripButtons47 a.preview47:has(+.preview47),.tripButtons47 a.preview47+.preview47{flex-basis:43%}}
+
+#waiting47{width:min(92vw,408px);max-height:86dvh;overflow:auto;padding:22px;border-radius:22px;border:1px solid var(--stroke);color:var(--fg);background:var(--card);box-shadow:0 14px 80px #0005}
+#waiting47::backdrop{background:#04101b88;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#waiting47 h2{margin:9px 0;font-size:21px}#waiting47 p,#absent47 label{font-size:14px;line-height:1.55;overflow-wrap:anywhere}#waiting47 button{display:block;width:100%;min-height:44px;margin-top:10px}
+#absent47{margin-top:16px;border-top:1px solid var(--stroke);padding-top:12px}#absent47 input{width:18px;height:18px;vertical-align:middle;accent-color:var(--a)}
+#absent47 button:disabled{opacity:.55;cursor:not-allowed}
+.wait43 button.end47{grid-column:1/-1;min-height:44px;margin-top:6px;border:1px solid #ee826b80;background:transparent;color:#ffc3b3;font-size:14px}
+.light .wait43 button.end47{color:#942f20;border-color:#b94f398a}
+@media(prefers-reduced-motion:no-preference){.wait43 button.end47:not([hidden]),#waiting47[open]{animation:fadeSheet .23s ease-out}}
 </style></head><body>
 <header><div class="brand"><svg width="33" height="33" viewBox="0 0 64 64"><rect width="64" height="64" rx="17" fill="#55e2c9"/><path d="M13 15H38C62 15 55 49 32 49H9L14 40H32C43 40 48 24 36 24H9ZM7 28H33L28 36H3Z" fill="#081522"/></svg>Dagmar<span>Driver</span></div><div class="flex"><button id="driverTheme" aria-label="Modo claro u oscuro" type="button">☀</button><span id="mode" class="badge good">Privado</span><button id="logout" hidden>Salir</button></div></header>
 <form class="panel" id="login"><small>ACCESO DEL CONDUCTOR</small><h1>Hola, Dagmar</h1><p>Consulta tus solicitudes y organiza los viajes de Houston y Galveston.</p><label>Clave privada<input type="password" id="key" required autocomplete="current-password"></label><button class="primary">Entrar</button><small>La sesión se cierra tras 15 minutos de inactividad.</small><details id="iphoneHelp"><summary>Instalar en mi iPhone</summary><p>Desde Safari, toca Compartir, Agregar a pantalla de inicio y Abrir como app web. Toca Agregar y abre el icono Dagmar Driver.</p><small>Usa tu clave de administrador. Las reservas se consultan en línea.</small></details></form>
@@ -263,12 +288,96 @@ body.focus #detail #close{display:block!important;margin:0;min-height:44px;paddi
 <article id="detail" aria-label="Detalle de la reserva" hidden>
 <div id="detailTop46"><button id="close" type="button">← Volver a viajes</button><small id="ref46"></small></div>
 <div id="content" class="panel"></div></article></section>
-<section id="events" hidden><div class="bar"><h2>Houston y Galveston</h2><button id="refresh">Sincronizar agenda</button></div><details class="fold45"><summary id="feedSummary45" aria-live="polite">Estado de la agenda</summary><p id="feedInfo"></p></details><input id="find" class="filter" placeholder="Buscar artista, recinto o ciudad" aria-label="Buscar eventos"><div id="shows"></div></section>
+<section id="events" hidden><div class="bar"><h2>Houston y Galveston</h2><button id="refresh">Sincronizar agenda</button></div><details class="fold45"><summary id="feedSummary45" aria-live="polite">Estado de la agenda</summary><p id="feedInfo"></p><div class="flex" id="sources47"></div></details><input id="find" class="filter" placeholder="Buscar artista, recinto o ciudad" aria-label="Buscar eventos"><div id="shows"></div></section>
 <details class="fold45" id="services45"><summary>Estado de servicios</summary><div class="flex" id="integrations"></div></details>
 <nav id="nav"></nav></main><div id="notice" role="status"></div>
+<dialog id="waiting47" aria-labelledby="waitTitle47" aria-describedby="waitNote47">
+<small id="waitName47"></small><h2 id="waitTitle47">¿Cancelar la reserva?</h2>
+<p id="waitNote47"></p>
+<button type="button" id="stay47" class="primary" autofocus>Seguir esperando</button>
+<button type="button" id="confirmWait47" class="warn">Cancelar sin penalizar al cliente</button>
+<div id="absent47" hidden><label><input type="checkbox" id="attest47"> Intenté contactar al pasajero y no se presentó.</label>
+<button type="button" id="noShow47" disabled>Registrar ausencia</button></div>
+</dialog>
 <dialog id="costDialog"><div class="bar"><h2>Mis costos</h2><button id="dismissCosts">Cerrar</button></div><div id="costBody"></div></dialog>
 <script>
 'use strict'
+// Google Maps URLs only. Build a link locally. Never fetch Maps, redirect pasted links or send booking data.
+globalThis.RideMaps=(()=>{
+ const maps='https://www.google.com/maps/'
+ const external=s=>/(?:https?:\/\/|www\.|maps\.app\.goo\.gl|goo\.gl\/maps|(?:^|\s)\w+:\/\/)/i.test(String(s||''))
+ const valid=a=>Array.isArray(a)&&a.length===2&&a.every(Number.isFinite)&&Math.abs(a[0])<=180&&Math.abs(a[1])<=85
+ const coord=a=>valid(a)?a.slice().reverse().map(n=>n.toFixed(6)).join(','):''
+ const tidy=s=>String(s||'').replace(/(?:,?\s+(?:apartment|apt\.?|suite|ste\.?|unit|apto\.?|apartamento|piso|floor|fl\.)\s*#?\s*[\w-]+|\s+#\s*[\w-]+)/ig,'').replace(/\s+/g,' ').trim().slice(0,190)
+ function point(raw){
+ let s=String(raw||'').trim()
+ if(s.length>4096)return
+ if(external(s)){
+ let u
+ try{u=new URL(s)}catch{return}
+ if(u.protocol!=='https:'||!['google.com','www.google.com','maps.google.com'].includes(u.hostname)||u.port||u.username||u.password)return
+ if(!/^\/maps(?:\/|$)/.test(u.pathname)&&!(u.hostname==='maps.google.com'&&u.pathname==='/'))return
+ // The @ pair is a camera center, never a destination.
+ s=u.searchParams.get('query')||u.searchParams.get('q')||u.searchParams.get('destination')||''
+ if(!s){
+ let path
+ try{path=decodeURIComponent(u.pathname)}catch{return}
+ if(!/^\/maps\/place\//.test(path))return
+ const hits=Array.from(path.matchAll(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)(?=!|\/|$)/g))
+ s=hits.length===1?hits[0][1]+','+hits[0][2]:path.split('/')[3]
+ }
+ }
+ const m=s?.match(/^([+-]?\d{1,2}(?:\.\d+)?)\s*,\s*([+-]?\d{1,3}(?:\.\d+)?)$/)
+ if(!m)return
+ const pair=[Number(m[2]),Number(m[1])]
+ // Continental US, Alaska (including the Aleutians), Hawaii and US Caribbean.
+ const [x,y]=pair
+ if(!valid(pair)||!(x>=-125.5&&x<=-66&&y>=24&&y<=50||Math.abs(x)>=129&&y>=50&&y<=72||x>=-161&&x<=-154&&y>=18&&y<=23||x>=-68.5&&x<=-64&&y>=17&&y<=19.5))return
+ return pair
+ }
+ function query(value){
+ const q=valid(value)?coord(value):external(value)?'':tidy(value)
+ return q?maps+'search/?api=1&query='+encodeURIComponent(q):''
+ }
+ function target(p){
+ if(valid(p?.xy))return coord(p.xy)
+ const text=tidy(p?.value||p?.name)
+ return text&&!external(text)&&!text.includes('|')?text:''
+ }
+ function directions(items,start=false){
+ const way=items.map(target)
+ if(!way.length||way.some(x=>!x)||way.length>(start?4:5)||(!start&&way.length<2))return ''
+ const dest=way.pop(),origin=start?'':way.shift()
+ const parts=[['destination',dest],['travelmode','driving']]
+ if(origin)parts.push(['origin',origin])
+ if(way.length)parts.push(['waypoints',way.join('|')])
+ if(start)parts.push(['dir_action','navigate'])
+ const url=maps+'dir/?api=1&'+parts.map(([k,v])=>k+'='+encodeURIComponent(v)).join('&')
+ return url.length<=2048?url:''
+ }
+ // Mobile web supports at most three intermediate stops. Overlap the end and start of sections.
+ function sections(points,back=false){
+ const all=back?[...points].reverse():points
+ const out=[]
+ for(let i=0;i<all.length-1;){
+ let end=Math.min(i+4,all.length-1),url=''
+ while(end>i&&!(url=directions(all.slice(i,end+1))))end--
+ if(!url)return []
+ out.push({url,from:i,to:end})
+ i=end
+ }
+ return out
+ }
+ function anchor(root,name,url,css=''){
+ if(!url)return
+ const a=document.createElement('a')
+ a.className=css;a.href=url;a.textContent=name+' ↗︎'
+ a.target='_blank';a.rel='noopener noreferrer';a.referrerPolicy='no-referrer'
+ root.append(a);return a
+ }
+ return {valid,coord,query,tidy,point,external,directions,sections,anchor}
+})()
+;
 globalThis.DagmarDevice=(()=>{
  const root=document.documentElement
  function setSize(){
@@ -637,7 +746,7 @@ globalThis.RideRoom=(()=>{
  const [x,y]=coords[i],marker=node(map,'b',t(p.side)[0],'marker44 '+p.side)
  marker.style.left='calc(50% + '+Math.round((x-cx)*256)+'px)';marker.style.top='calc(50% + '+Math.round((y-cy)*256)+'px)'
  if(demo){node(box,'small',t(p.side)+' · ±'+p.accuracy+' m');return}
- const a=node(box,'a',t(p.side)+' · ±'+p.accuracy+' m ↗');a.href='https://www.google.com/maps/search/?api=1&query='+p.y+','+p.x;a.target='_blank';a.rel='noreferrer'
+ const a=node(box,'a',t(p.side)+' · ±'+p.accuracy+' m ↗');a.href=RideMaps.query([p.x,p.y]);a.target='_blank';a.rel='noopener noreferrer'
  })
  if(demo){map.classList.add('mock44');return}
  const credit=node(map,'a','© OpenStreetMap');credit.href='https://www.openstreetmap.org/copyright';credit.target='_blank';credit.rel='noreferrer'
@@ -888,6 +997,428 @@ function hourAt(q,cents){
 return {config,defaults,bounds,costs,point,ct,instant,traffic,fallback,weather,zones,fare,hourAt}
 })()
 ;
+globalThis.baseEvents47=[{"id":"toyota-2026-12-27-1","nombre":"Houston Rockets vs Oklahoma City Thunder","categoria":"deportivo","fecha":"2026-12-27","hora_inicio":"14:30","zona_horaria":"America/Chicago","recinto":"Toyota Center","ciudad":"Houston","estado":"TX","estado_verificacion":"confirmado_en_calendario_oficial","fuente":"https://www.toyotacenter.com/events/detail/houston-rockets-vs-oklahoma-city-thunder-12","recargo_sugerido_porcentaje":20},{"id":"toyota-2027-01-01-2","nombre":"Houston Rockets vs Dallas Mavericks","categoria":"deportivo","fecha":"2027-01-01","hora_inicio":"19:30","zona_horaria":"America/Chicago","recinto":"Toyota Center","ciudad":"Houston","estado":"TX","estado_verificacion":"confirmado_en_calendario_oficial","fuente":"https://www.toyotacenter.com/events/detail/houston-rockets-v-dallas-mavericks","recargo_sugerido_porcentaje":20},{"id":"toyota-2027-01-03-3","nombre":"Houston Rockets vs Cleveland Cavaliers","categoria":"deportivo","fecha":"2027-01-03","hora_inicio":"18:00","zona_horaria":"America/Chicago","recinto":"Toyota Center","ciudad":"Houston","estado":"TX","estado_verificacion":"confirmado_en_calendario_oficial","fuente":"https://www.toyotacenter.com/events/detail/houston-rockets-v-cleveland-cavaliers","recargo_sugerido_porcentaje":20},{"id":"toyota-2027-01-05-4","nombre":"Houston Rockets vs Minnesota Timberwolves","categoria":"deportivo","fecha":"2027-01-05","hora_inicio":"19:00","zona_horaria":"America/Chicago","recinto":"Toyota Center","ciudad":"Houston","estado":"TX","estado_verificacion":"confirmado_en_calendario_oficial","fuente":"https://www.toyotacenter.com/events/detail/houston-rockets-v-minnesota-timberwolves","recargo_sugerido_porcentaje":20},{"id":"toyota-2027-01-09-5","nombre":"Harlem Globetrotters: Rivalry Tour","categoria":"deportivo","fecha":"2027-01-09","hora_inicio":"14:00","zona_horaria":"America/Chicago","recinto":"Toyota Center","ciudad":"Houston","estado":"TX","estado_verificacion":"confirmado_en_calendario_oficial","fuente":"https://www.toyotacenter.com/events/detail/harlem-globetrotters-2027","recargo_sugerido_porcentaje":20},{"id":"toyota-2027-02-07-6","nombre":"Andrea Bocelli: Romanza 30th Anniversary World Tour","categoria":"musical","fecha":"2027-02-07","hora_inicio":"20:00","zona_horaria":"America/Chicago","recinto":"Toyota Center","ciudad":"Houston","estado":"TX","estado_verificacion":"confirmado_en_calendario_oficial","fuente":"https://www.toyotacenter.com/events/detail/andrea-bocelli-2026","recargo_sugerido_porcentaje":20}];globalThis.txSchedule={
+ "Houston": {
+  "checked": 1798245744624,
+  "events": [
+   {
+    "id": "tx-17c49e09c055822335b3",
+    "nombre": "Handel's Organ Concerto",
+    "recinto": "Wortham Center, 501 Texas Avenue",
+    "fecha": "2027-01-09",
+    "hora_inicio": "20:00"
+   },
+   {
+    "id": "tx-7ff52a41460fc423bdb1",
+    "nombre": "Handel's Organ Concerto",
+    "recinto": "Wortham Center, 501 Texas Avenue",
+    "fecha": "2027-01-10",
+    "hora_inicio": "14:30"
+   },
+   {
+    "id": "tx-d9a208037dcd519080ec",
+    "nombre": "Dog Man: The Musical",
+    "recinto": "Wortham Center, 501 Texas Avenue",
+    "fecha": "2027-01-14",
+    "hora_inicio": ""
+   },
+   {
+    "id": "tx-ebe8bfe8f1bae6ffcf79",
+    "nombre": "Viennese Dreamers",
+    "recinto": "Hobby Center, 800 Bagby Street",
+    "fecha": "2027-01-15",
+    "hora_inicio": "19:00"
+   },
+   {
+    "id": "tx-1c696b9035df6d7c8fdd",
+    "nombre": "An Evening with Audra McDonald",
+    "recinto": "Hobby Center, 800 Bagby Street",
+    "fecha": "2027-01-16",
+    "hora_inicio": "19:30"
+   },
+   {
+    "id": "tx-1db5229e4c25c64e413d",
+    "nombre": "STOMP",
+    "recinto": "Jones Hall, 615 Louisiana",
+    "fecha": "2027-01-19",
+    "hora_inicio": ""
+   },
+   {
+    "id": "tx-ff190e7d43cd59372356",
+    "nombre": "Angel Stanislav Wang, piano",
+    "recinto": "Wortham Center, 501 Texas Avenue",
+    "fecha": "2027-02-04",
+    "hora_inicio": "19:30"
+   },
+   {
+    "id": "tx-154a2d942d9845131465",
+    "nombre": "The King's Singers: Food, Glorious Food",
+    "recinto": "Wortham Center, 501 Texas Avenue",
+    "fecha": "2027-02-05",
+    "hora_inicio": "19:30"
+   },
+   {
+    "id": "tx-dd49c4eb91b707cdfff4",
+    "nombre": "Thomas Dunford Plays Vivaldi",
+    "recinto": "Wortham Center, 501 Texas Avenue",
+    "fecha": "2027-02-13",
+    "hora_inicio": "20:00"
+   },
+   {
+    "id": "tx-af50c67521777ab27d3b",
+    "nombre": "Thomas Dunford Plays Vivaldi",
+    "recinto": "Wortham Center, 501 Texas Avenue",
+    "fecha": "2027-02-14",
+    "hora_inicio": "14:30"
+   },
+   {
+    "id": "tx-e481be4ffbd5bb584805",
+    "nombre": "Marvel Studios’ Black Panther in Concert",
+    "recinto": "Hobby Center, 800 Bagby Street",
+    "fecha": "2027-02-15",
+    "hora_inicio": "19:30"
+   },
+   {
+    "id": "tx-921cbf7c5ee9e699ffdc",
+    "nombre": "Kodo",
+    "recinto": "Jones Hall, 615 Louisiana",
+    "fecha": "2027-02-25",
+    "hora_inicio": "19:30"
+   },
+   {
+    "id": "tx-0cb964ff8e3b50f8176f",
+    "nombre": "Aida Cuevas: 50 Years Singing to Mexico",
+    "recinto": "Jones Hall, 615 Louisiana",
+    "fecha": "2027-02-26",
+    "hora_inicio": "19:30"
+   },
+   {
+    "id": "tx-ef14516f10db5bab6c4b",
+    "nombre": "Chicka Chicka Boom Boom: The Musical",
+    "recinto": "Wortham Center, 501 Texas Avenue",
+    "fecha": "2027-03-07",
+    "hora_inicio": "13:00"
+   },
+   {
+    "id": "tx-cb30de09d6acd36fde13",
+    "nombre": "Chicka Chicka Boom Boom: The Musical",
+    "recinto": "Wortham Center, 501 Texas Avenue",
+    "fecha": "2027-03-07",
+    "hora_inicio": "16:00"
+   },
+   {
+    "id": "tx-7c10e89957dcaf1ecbd3",
+    "nombre": "Sam Green & Yo La Tengo: Trees",
+    "recinto": "Wortham Center, 501 Texas Avenue",
+    "fecha": "2027-03-10",
+    "hora_inicio": "19:30"
+   },
+   {
+    "id": "tx-4d4b2ca222c8548f3b49",
+    "nombre": "Avi Avital, mandolin & Ksenija Sidorova, accordion",
+    "recinto": "Wortham Center, 501 Texas Avenue",
+    "fecha": "2027-03-16",
+    "hora_inicio": "19:30"
+   },
+   {
+    "id": "tx-01333d624e63fd0aad01",
+    "nombre": "Broadway, My Way",
+    "recinto": "Hobby Center, 800 Bagby Street",
+    "fecha": "2027-03-20",
+    "hora_inicio": "19:30"
+   },
+   {
+    "id": "tx-ff9d3f51cb996f7b6151",
+    "nombre": "Hayato Sumino, piano",
+    "recinto": "Jones Hall, 615 Louisiana",
+    "fecha": "2027-03-22",
+    "hora_inicio": "19:30"
+   },
+   {
+    "id": "tx-02ee4a096111d2ee51bb",
+    "nombre": "Cirque Alice",
+    "recinto": "Jones Hall, 615 Louisiana",
+    "fecha": "2027-03-23",
+    "hora_inicio": ""
+   },
+   {
+    "id": "tx-77e96f994f69e42378b5",
+    "nombre": "Théotime Langlois de Swarte, violin with Justin Taylor, harpsichord",
+    "recinto": "Wortham Center, 501 Texas Avenue",
+    "fecha": "2027-03-23",
+    "hora_inicio": "19:30"
+   },
+   {
+    "id": "tx-45e25db89dd73b04b2bb",
+    "nombre": "Théo Ould, accordion",
+    "recinto": "Wortham Center, 501 Texas Avenue",
+    "fecha": "2027-04-08",
+    "hora_inicio": "19:30"
+   },
+   {
+    "id": "tx-496b6e81513a3d651869",
+    "nombre": "Alvin Ailey American Dance Theater",
+    "recinto": "Jones Hall, 615 Louisiana",
+    "fecha": "2027-04-16",
+    "hora_inicio": "19:30"
+   },
+   {
+    "id": "tx-4d693c69f904e35f5914",
+    "nombre": "Alvin Ailey American Dance Theater",
+    "recinto": "Jones Hall, 615 Louisiana",
+    "fecha": "2027-04-17",
+    "hora_inicio": "14:00"
+   },
+   {
+    "id": "tx-0b488eacda5b09ac2d3d",
+    "nombre": "Alvin Ailey American Dance Theater",
+    "recinto": "Jones Hall, 615 Louisiana",
+    "fecha": "2027-04-17",
+    "hora_inicio": "19:30"
+   },
+   {
+    "id": "tx-88275b30e277a500c3fc",
+    "nombre": "The Other Four Seasons",
+    "recinto": "Wortham Center, 501 Texas Avenue",
+    "fecha": "2027-04-17",
+    "hora_inicio": "20:00"
+   },
+   {
+    "id": "tx-aa6d310088e033c442bc",
+    "nombre": "The Other Four Seasons",
+    "recinto": "Wortham Center, 501 Texas Avenue",
+    "fecha": "2027-04-18",
+    "hora_inicio": "14:30"
+   },
+   {
+    "id": "tx-04eeac0b02f821c938ec",
+    "nombre": "Alvin Ailey American Dance Theater",
+    "recinto": "Jones Hall, 615 Louisiana",
+    "fecha": "2027-04-18",
+    "hora_inicio": "15:00"
+   },
+   {
+    "id": "tx-8e81e26a3df896705a2f",
+    "nombre": "Ukulele Orchestra of Great Britain",
+    "recinto": "Wortham Center, 501 Texas Avenue",
+    "fecha": "2027-04-20",
+    "hora_inicio": "19:30"
+   },
+   {
+    "id": "tx-c96d0c91b15de3956b48",
+    "nombre": "NoGravity Theatre: Divine Comedy Reloaded",
+    "recinto": "Wortham Center, 501 Texas Avenue",
+    "fecha": "2027-04-23",
+    "hora_inicio": "00:00"
+   },
+   {
+    "id": "tx-4496a900da51d7027292",
+    "nombre": "NoGravity Theatre: Divine Comedy Reloaded",
+    "recinto": "Wortham Center, 501 Texas Avenue",
+    "fecha": "2027-04-24",
+    "hora_inicio": "19:30"
+   },
+   {
+    "id": "tx-8287ef987f1c0eafb09b",
+    "nombre": "Monteverdi’s Vespers",
+    "recinto": "Wortham Center, 501 Texas Avenue",
+    "fecha": "2027-05-15",
+    "hora_inicio": "20:00"
+   },
+   {
+    "id": "tx-57bd09d5e2642cac2032",
+    "nombre": "MOMIX: Botanica",
+    "recinto": "Jones Hall, 615 Louisiana",
+    "fecha": "2027-06-18",
+    "hora_inicio": "19:30"
+   },
+   {
+    "id": "tx-a4e73c292b863fae801e",
+    "nombre": "MOMIX: Botanica",
+    "recinto": "Jones Hall, 615 Louisiana",
+    "fecha": "2027-06-19",
+    "hora_inicio": "19:30"
+   },
+   {
+    "id": "tx-97e593c02ae82e71c0cf",
+    "nombre": "Stories for a Saturday Night: An Evening with Ira Glass",
+    "recinto": "Jones Hall, 615 Louisiana",
+    "fecha": "2027-07-10",
+    "hora_inicio": "19:30"
+   }
+  ]
+ },
+ "Galveston": {
+  "checked": 1798245750438,
+  "events": []
+ }
+}
+;
+// Descripciones breves de NOAA / NWS. Las condiciones originales se conservan para el cálculo.
+globalThis.RideWeather=(()=>{
+ const languages=['es','en','fr','pt','de']
+ const words={
+ clear:'Despejado|Clear|Ciel dégagé|Céu limpo|Klar',
+ sunny:'Soleado|Sunny|Ensoleillé|Ensolarado|Sonnig',
+ mostlySunny:'Mayormente soleado|Mostly sunny|Généralement ensoleillé|Predominantemente ensolarado|Überwiegend sonnig',
+ mostlyClear:'Mayormente despejado|Mostly clear|Plutôt dégagé|Céu quase limpo|Überwiegend klar',
+ part:'Parcialmente nublado|Partly cloudy|Partiellement nuageux|Parcialmente nublado|Teilweise bewölkt',
+ partSun:'Parcialmente soleado|Partly sunny|Éclaircies|Parcialmente ensolarado|Teils sonnig',
+ cloud:'Nublado|Cloudy|Nuageux|Nublado|Bewölkt',
+ overcast:'Cubierto|Overcast|Ciel couvert|Céu encoberto|Bedeckt',
+ mostlyCloudy:'Mayormente nublado|Mostly cloudy|Très nuageux|Predominantemente nublado|Überwiegend bewölkt',
+ fog:'Niebla|Fog|Brouillard|Nevoeiro|Nebel',
+ freezingFog:'Niebla helada|Freezing fog|Brouillard givrant|Nevoeiro congelante|Gefrierender Nebel',
+ mist:'Neblina|Mist|Brume|Névoa|Dunst',
+ haze:'Calima|Haze|Brume sèche|Névoa seca|Dunst',
+ drizzle:'Llovizna|Drizzle|Bruine|Garoa|Nieselregen',
+ freezingDrizzle:'Llovizna helada|Freezing drizzle|Bruine verglaçante|Garoa congelante|Gefrierender Nieselregen',
+ freezingRain:'Lluvia helada|Freezing rain|Pluie verglaçante|Chuva congelante|Gefrierender Regen',
+ rain:'Lluvia|Rain|Pluie|Chuva|Regen',
+ shower:'Chubascos|Showers|Averses|Pancadas de chuva|Regenschauer',
+ storms:'Tormentas eléctricas|Thunderstorms|Orages|Trovoadas|Gewitter',
+ thunder:'Tormentas fuertes|Severe thunderstorms|Orages violents|Tempestades fortes|Schwere Gewitter',
+ tropical:'Tormenta tropical|Tropical storm|Tempête tropicale|Tempestade tropical|Tropensturm',
+ hurricane:'Huracán|Hurricane|Ouragan|Furacão|Hurrikan',
+ tornado:'Tornado|Tornado|Tornade|Tornado|Tornado',
+ floods:'Inundaciones|Flooding|Inondations|Inundações|Überschwemmungen',
+ snow:'Nieve|Snow|Neige|Neve|Schnee',
+ flurry:'Ráfagas de nieve|Flurries|Averses de neige|Rajadas de neve|Schneeschauer',
+ blizzard:'Ventisca|Blizzard|Tempête de neige|Nevasca|Schneesturm',
+ sleet:'Aguanieve|Sleet|Grésil|Aguaneve|Schneeregen',
+ mix:'Precipitación invernal mixta|Wintry mix|Précipitations mixtes|Precipitação mista|Winterlicher Niederschlagsmix',
+ ice:'Hielo|Ice|Verglas|Gelo|Glatteis',
+ hail:'Granizo|Hail|Grêle|Granizo|Hagel',
+ frost:'Escarcha|Frost|Gelée|Geada|Frost',
+ dust:'Polvo en suspensión|Blowing dust|Poussière en suspension|Poeira no ar|Staub',
+ smoke:'Humo|Smoke|Fumée|Fumaça|Rauch',
+ windy:'Viento fuerte|Windy|Venteux|Vento forte|Windig',
+ breeze:'Brisa|Breezy|Brise|Brisa|Leichter Wind',
+ hot:'Calor|Hot|Chaleur|Calor|Heiß',
+ cold:'Frío|Cold|Froid|Frio|Kalt',
+ low:'Baja probabilidad|Slight chance|Faible probabilité|Baixa probabilidade|Geringe Wahrscheinlichkeit',
+ chance:'Posibilidad|Chance|Risque|Possibilidade|Möglich',
+ likely:'Probable|Likely|Probable|Provável|Wahrscheinlich',
+ patchy:'Por zonas|Patchy|Par endroits|Em algumas áreas|Stellenweise',
+ widespread:'Generalizado|Widespread|Généralisé|Generalizado|Verbreitet',
+ isolated:'Aislado|Isolated|Localisé|Isolado|Vereinzelt',
+ scattered:'Disperso|Scattered|Épars|Disperso|Örtlich',
+ light:'Intensidad leve|Light|Faible intensité|Intensidade baixa|Leicht',
+ heavy:'Intensidad fuerte|Heavy|Forte intensité|Intensidade alta|Stark',
+ dense:'Visibilidad reducida|Dense|Visibilité réduite|Visibilidade reduzida|Dicht',
+ then:'después|then|puis|depois|danach',
+ or:'o|or|ou|ou|oder',
+ and:'y|and|et|e|und',
+ none:'Consulta el pronóstico de NWS|See the NWS forecast|Consultez les prévisions du NWS|Consulte a previsão do NWS|Siehe NWS-Prognose',
+ wind:'Viento|Wind|Vent|Vento|Wind',
+ calm:'En calma|Calm|Vent calme|Calmaria|Windstill',
+ gusts:'Ráfagas|Gusts|Rafales|Rajadas|Böen',
+ updated:'Actualizado|Updated|Mise à jour|Atualizado|Aktualisiert',
+ }
+ function t(key,lang){return words[key].split('|')[Math.max(0,languages.indexOf(lang))]}
+ const conditions=[
+ [/tornado/,'tornado'],[/hurricane/,'hurricane'],[/tropical storm/,'tropical'],[/flood/,'floods'],
+ [/severe (?:thunder|t-?storm)|strong thunder/,'thunder'],[/thunder|t-?storm/,'storms'],
+ [/freezing fog/,'freezingFog'],[/freezing drizzle/,'freezingDrizzle'],[/freezing rain/,'freezingRain'],
+ [/hail/,'hail'],[/wintry mix|winter mix/,'mix'],[/blizzard/,'blizzard'],[/sleet|ice pellets/,'sleet'],
+ [/flurr/,'flurry'],[/snow/,'snow'],[/ice|icy/,'ice'],[/drizzle/,'drizzle'],[/shower/,'shower'],[/rain/,'rain'],
+ [/fog/,'fog'],[/mist/,'mist'],[/haze|hazy/,'haze'],[/smoke/,'smoke'],[/dust|sand/,'dust'],[/frost/,'frost'],
+ [/mostly sunny/,'mostlySunny'],[/mostly clear/,'mostlyClear'],[/partly sunny/,'partSun'],[/mostly cloudy/,'mostlyCloudy'],
+ [/partly cloud|few cloud|scattered cloud/,'part'],[/overcast/,'overcast'],[/cloud/,'cloud'],[/sunny/,'sunny'],
+ [/clear|fair/,'clear'],[/windy|gusty/,'windy'],[/breezy/,'breeze'],[/hot/,'hot'],[/cold/,'cold']
+ ]
+ const modifiers=[[/slight chance/,'low'],[/chance|possible/,'chance'],[/likely/,'likely'],[/patchy|areas of/,'patchy'],[/widespread/,'widespread'],[/isolated/,'isolated'],[/scattered(?! cloud)/,'scattered'],[/light/,'light'],[/heavy/,'heavy'],[/dense/,'dense']]
+ function summary(text,lang){
+ const raw=String(text||'').trim()
+ if(lang==='en'&&raw)return raw
+ return raw.toLowerCase().split(/\s+(then|and|or|&)\s+/).map((s,i)=>{
+ if(i%2)return t(s==='&'?'and':s,lang)
+ const key=conditions.find(([re])=>re.test(s))?.[1]
+ if(!key)return t('none',lang)
+ const extras=modifiers.filter(([re])=>re.test(s)).map(([,k])=>t(k,lang).toLocaleLowerCase(lang))
+ return t(key,lang)+(extras.length?' ('+extras.join(', ')+')':'')
+ }).join(' ')
+ }
+ function wind(text,lang){
+ if(/calm/i.test(text))return t('calm',lang)
+ const groups=String(text||'').split(/gusts?/i)
+ const pieces=groups.map((s,i)=>{
+ const numbers=s.match(/\d+(?:\.\d+)?/g)
+ if(!numbers)return ''
+ const unit=s.match(/mph|km\/h|m\/s|kt/i)?.[0]||''
+ return t(i?'gusts':'wind',lang)+' '+numbers.slice(0,2).join('–')+' '+unit
+ })
+ return pieces.filter(Boolean).join(' · ')
+ }
+ function stamp(date,lang){
+ if(!date||!Number.isFinite(Date.parse(date)))return ''
+ const time=new Intl.DateTimeFormat(lang,{timeZone:'America/Chicago',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).format(new Date(date))
+ return t('updated',lang)+' '+time+' CT'
+ }
+ return {summary,wind,stamp}
+})()
+;
+// Agenda de acceso público. Las URL de salida y las coordenadas no proceden del texto iCalendar.
+globalThis.RideAgenda=(()=>{
+ const pages={Houston:'https://www.houstontx.gov/events',Galveston:'https://www.galvestontx.gov/calendar.aspx?CID=26'}
+ // Puntos de referencia de COH SiteAddresses, municipio Houston, TX 77002.
+ const sites={
+ 'Wortham Center, 501 Texas Avenue':[-95.365680,29.763563],
+ 'Hobby Center, 800 Bagby Street':[-95.369399,29.761674],
+ 'Jones Hall, 615 Louisiana':[-95.365080,29.760942]
+ }
+ const url='https://raw.githubusercontent.com/dagmar8812/dagmar-rides/main/prueba/agenda-tx.json'
+ const data={}
+ function merge(json){
+ for(const [ciudad,fuente] of Object.entries(pages)){
+ const item=json?.[ciudad],checked=item?.checked
+ if(!Number.isSafeInteger(checked)||checked<1||checked>Date.now()+86400000||checked<=(data[ciudad]?.checked||0)||!Array.isArray(item.events))continue
+ const events=item.events.slice(0,700).filter(e=>e&&/^tx-[a-f0-9]{20}$/.test(e.id)&&/^\d{4}-\d{2}-\d{2}$/.test(e.fecha)&&/^(?:\d{2}:\d{2})?$/.test(e.hora_inicio)&&[e.nombre,e.recinto].every(v=>typeof v==='string'&&v.length>0&&v.length<=160)).map(({id,nombre,recinto,fecha,hora_inicio})=>({
+ id,nombre,recinto,fecha,hora_inicio,ciudad,fuente,origen:'City of '+ciudad,gps:ciudad==='Houston'&&Object.hasOwn(sites,recinto)?sites[recinto]:null
+ }))
+ if(item.events.length===events.length)data[ciudad]={checked,events}
+ }
+ }
+ merge(globalThis.txSchedule)
+ function rows(base,today){
+ const all=[...base],normalize=s=>s.toLowerCase().split(',')[0].replace(/[^a-z0-9]/g,'')
+ for(const feed of Object.values(data))for(const a of feed.events){
+ if(a.fecha<today||all.some(b=>b.fecha===a.fecha&&b.hora_inicio===a.hora_inicio&&normalize(b.nombre||'')===normalize(a.nombre)&&normalize(b.recinto||'')===normalize(a.recinto)))continue
+ all.push(a)
+ }
+ return all
+ }
+ function stamp(ct,stale){
+ return Object.keys(pages).map(k=>{
+ const at=data[k]?.checked
+ return [k,at?ct(at).replace('T',' ')+' CT':'',!at||Date.now()-at>36*36e5?stale:''].filter(Boolean).join(' · ')
+ }).join(' / ')
+ }
+ let last=0
+ async function load(refresh,notify,privatePanel=false){
+ if(!refresh&&last&&Date.now()-last<1800000)return
+ last=Date.now()
+ const get=async path=>{
+ try{
+ const res=await fetch(path,{referrerPolicy:'no-referrer',credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(5800)})
+ if(!res.ok)return
+ merge(await res.json())
+ }catch{return}
+ notify?.()
+ }
+ if(location.protocol==='file:')return
+ if(privatePanel)return get('/agenda-tx.json')
+ await Promise.all([get('./agenda-tx.json'),...(location.hostname==='dagmar8812.github.io'?[get(url)]:[])])
+ }
+ function links(el){
+ el.replaceChildren()
+ for(const [name,url] of Object.entries({...pages,Ticketmaster:'https://www.ticketmaster.com/discover/houston'}))RideMaps.anchor(el,name,url)
+ }
+ return {load,rows,stamp,links}
+})()
+;
+globalThis.portSnapshot={"fresh":1798192299000,"days":[{"fecha":"2026-12-03","buques":["Liberty of the Seas · Terminal 10","Miracle · Terminal 25"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-04","buques":["Magic · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-05","buques":["Viva · Terminal 16","Breeze · Terminal 25","Dream · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-06","buques":["Symphony of the Seas · Terminal 10","Seascape · Terminal 16","Jubilee · Terminal 25"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-07","buques":["Liberty of the Seas · Terminal 10","Miracle · Terminal 25"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-09","buques":["Magic · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-10","buques":["Breeze · Terminal 25"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-11","buques":["7 Seas Splendor · Terminal 16"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-12","buques":["Liberty of the Seas · Terminal 10","Viva · Terminal 16","Jubilee · Terminal 25","Dream · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-13","buques":["Symphony of the Seas · Terminal 10","Seascape · Terminal 16","Magic · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-14","buques":["Breeze · Terminal 25"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-17","buques":["Liberty of the Seas · Terminal 10","Miracle · Terminal 25","Magic · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-18","buques":["Jubilee · Terminal 25"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-19","buques":["Viva · Terminal 16","Breeze · Terminal 25","Dream · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-20","buques":["Symphony of the Seas · Terminal 10","Seascape · Terminal 16"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-21","buques":["Liberty of the Seas · Terminal 10","Miracle · Terminal 25"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-22","buques":["Magic · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-23","buques":["Breeze · Terminal 25"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-26","buques":["Liberty of the Seas · Terminal 10","Viva · Terminal 16","Jubilee · Terminal 25","Miracle · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-27","buques":["Symphony of the Seas · Terminal 10","Seascape · Terminal 16","Dream · Terminal 25","Magic · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-28","buques":["7 Seas Splendor · Terminal 16","Breeze · Terminal 25"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-30","buques":["Miracle · Terminal 25"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-31","buques":["Liberty of the Seas · Terminal 10"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-02","buques":["Viva · Terminal 16","Breeze · Terminal 25","Dream · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-03","buques":["Magic · Terminal 28","Jubilee · Terminal 25","Symphony of the Seas · Terminal 10","Seascape · Terminal 16"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-04","buques":["Miracle · Terminal 25","Liberty of the Seas · Terminal 10"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-07","buques":["Magic · Terminal 28","Breeze · Terminal 25"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-09","buques":["Viva · Terminal 16","Jubilee · Terminal 25","Liberty of the Seas · Terminal 10"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-10","buques":["Symphony of the Seas · Terminal 10","Seascape · Terminal 16"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-11","buques":["Magic · Terminal 28","Breeze · Terminal 25"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-14","buques":["Miracle · Terminal 25","Liberty of the Seas · Terminal 10"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-15","buques":["Magic · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-16","buques":["Viva · Terminal 16","Breeze · Terminal 25","Dream · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-17","buques":["Jubilee · Terminal 25","Symphony of the Seas · Terminal 10","Seascape · Terminal 16"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-18","buques":["Miracle · Terminal 25","Liberty of the Seas · Terminal 10"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-20","buques":["Magic · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-21","buques":["Breeze · Terminal 25"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-23","buques":["Viva · Terminal 16","Jubilee · Terminal 25","Liberty of the Seas · Terminal 10"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-24","buques":["Magic · Terminal 28","Symphony of the Seas · Terminal 10","Seascape · Terminal 16"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-25","buques":["Breeze · Terminal 25"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-28","buques":["Miracle · Terminal 25","Liberty of the Seas · Terminal 10"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-30","buques":["Viva · Terminal 16","Breeze · Terminal 25","Dream · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-31","buques":["Magic · Terminal 28","Jubilee · Terminal 25","Symphony of the Seas · Terminal 10","Seascape · Terminal 16"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-02-01","buques":["Miracle · Terminal 25","Liberty of the Seas · Terminal 10"],"horarios_confirmados":false,"origen":"Port of Galveston"}],"stale":true};
+;
 globalThis.RideWait=(()=>{
  const lines={
  rule:'Espera por recogida. Los primeros 5 min son gratis, o 15 min en aeropuertos y puertos de cruceros. Después se suman $0.50 por minuto completo hasta $15. Cuenta desde la hora reservada o la llegada registrada, la que ocurra más tarde. Se paga aparte al finalizar si ya abonaste la tarifa. No se cobra en una recogida cancelada o por ausencia. No se declara ausencia antes de terminar la cortesía.|Each pickup includes 5 free minutes, or 15 at airports and cruise ports. Then $0.50 per full minute up to $15. Time starts at the later of scheduled pickup and recorded arrival. For prepaid fares, pay separately after the ride. No waiting charge for a cancelled pickup or no-show. A no-show cannot be declared during the free period.|5 min gratuites par prise en charge, 15 aux aéroports et ports de croisière. Puis 0,50 $ par minute entière, plafond de 15 $. Début à la plus tardive des deux heures, réservation ou arrivée enregistrée. Paiement séparé après la course. Aucun frais d’attente si annulation ou absence. Pas de constat d’absence pendant la période gratuite.|5 min grátis por embarque, 15 em aeroportos e portos de cruzeiros. Depois, US$ 0,50 por minuto completo até US$ 15. Começa no horário marcado ou na chegada registrada, o que vier depois. Pago separadamente no final. Sem cobrança de espera em cancelamentos ou ausências. Ausência só após a tolerância.|Je Abholung 5 Minuten frei, am Flughafen oder Kreuzfahrthafen 15. Danach 0,50 $ pro voller Minute bis 15 $. Beginn zum späteren Zeitpunkt von Termin und erfasster Ankunft. Separate Zahlung nach der Fahrt. Keine Wartekosten bei Stornierung oder Nichterscheinen. Nichterscheinen erst nach der kostenlosen Wartezeit melden.',
@@ -911,7 +1442,12 @@ globalThis.RideWait=(()=>{
  const mins=Math.min(30,Math.max(0,Math.floor((at-end)/60000)))
  return {grace,base,end,elapsed:Math.max(0,at-arrival),early:Math.max(0,base-at),left:Math.max(0,end-Math.max(base,at)),mins,cents:board?r['amount'+index]:50*mins,stopped:!!board}
  }
- return {text,span,current}
+ function canCancel(r,now=Date.now()){
+ if(r.status!=='confirmed'||!['arrived','return_arrived'].includes(r.stage)||!['paid','held'].includes(r.payment))return false
+ const w=current(r,now)
+ return !!w&&!w.stopped&&Number.isFinite(w.end)&&now>=w.end
+ }
+ return {text,span,current,canCancel}
 })()
 ;
 /* Amounts are in USD cents. Attribute each leg to the scheduled date in Houston. */
@@ -997,7 +1533,7 @@ globalThis.Ledger=(()=>{
 ;
 // Map tiles receive only their map square and the site origin. No external scripts.
 const routeCache=new Map()
-function rideMap(parent,r){
+function rideMap(parent,r,chooseTrip){
  const box=el(parent,'section',null,'mapWrap')
  const line=el(box,'div',null,'bar')
  el(line,'b','Mapa del trayecto')
@@ -1092,6 +1628,7 @@ function rideMap(parent,r){
  }
  async function loadLine(reverse,reload=false){
  const ticket=++sequence,key=r.id+'-'+Number(reverse)
+ if(back!==reverse)chooseTrip?.(reverse)
  back=reverse;buttons.forEach((b,i)=>b.className=+reverse===i?'chosenMap':'')
  foot.textContent='Calculando recorrido…';legend.textContent='';tileError=false
  geo=null;svg.replaceChildren();tiles.replaceChildren()
@@ -1119,6 +1656,7 @@ function rideMap(parent,r){
  }
  if(demo||innerWidth>800||document.body.classList.contains('focus'))launch.onclick()
  else foot.textContent='Abre la reserva para ver el mapa.'
+ return reverse=>{launch.hidden=true;stage.hidden=false;loadLine(reverse)}
 }
 ;
 let reportItems=[],waitTimer,selectedWindow='Todo'
@@ -1232,18 +1770,55 @@ function download43(detail){
  a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(href),2000)
  $('personalCSV').checked=false
 }
+function waitDialog47(id){
+ const current=()=>rows.find(x=>x.id===id&&x.id===selected)
+ const r=current()
+ if(demo&&r)Object.assign(r,demoCancellation47(r))
+ if(!r||!r.cancellation||!RideWait.canCancel(r,waitNow47(r)))return toast('Actualiza el viaje y revisa el tiempo de espera.')
+ const dialog=$('waiting47'),refund=r.cancellation.refund,absent=r.absence
+ const hold=r.payment==='held',back=returning(r)
+ $('waitName47').textContent=r.d.name+' · '+(back?'Regreso':'Ida')+' · '+r.d.grace[back?1:0]+' min de cortesía'
+ $('waitTitle47').textContent=back?'¿Cancelar el regreso?':'¿Cancelar la reserva?'
+ const effect=hold?'Se descontarán '+usd(refund)+' del importe a capturar.':'Se solicitará devolver '+usd(refund)+'.'
+ $('waitNote47').textContent=(demo?'Simulación. ':'')+'Si cancelas como conductor no habrá penalización ni cargo de espera por esta recogida. '+effect+(back?' Se conserva la ida realizada.':r.d.back?' Se cancela también el regreso.':'')+' Avisa al pasajero.'
+ $('stay47').onclick=()=>dialog.close()
+ $('absent47').hidden=!absent
+ const check=$('attest47'),mark=$('noShow47')
+ mark.disabled=true;check.checked=false
+ check.onchange=()=>{mark.disabled=!check.checked}
+ if(absent)mark.textContent='Registrar ausencia · Retener '+usd(absent.fee)
+ function submit(noShow){
+ if(!dialog.open||noShow&&(!check.checked||!absent))return
+ const latest=current()
+ if(!latest||latest.stage!==r.stage||latest.payment!==r.payment||!RideWait.canCancel(latest,waitNow47(latest))||latest.cancellation?.refund!==refund||noShow&&(latest.absence?.fee!==absent.fee||latest.absence?.refund!==absent.refund)){
+ dialog.close();return toast('Cambió la reserva. Revisa los importes antes de continuar.')
+ }
+ if(noShow&&!confirm('¿Registrar ausencia y retener '+usd(absent.fee)+' por esta recogida? No se cobra la espera.'))return
+ dialog.close()
+ if(noShow)act('absence',latest,{attested:true,fee:absent.fee,refund:absent.refund})
+ else act('cancelWait',latest,{stage:r.stage,confirmed:true,fee:0,refund})
+ }
+ $('confirmWait47').onclick=()=>submit(false)
+ mark.onclick=()=>submit(true)
+ dialog.showModal()
+}
+function waitNow47(r){return Date.now()+(r.clock&&r.received?r.clock-r.received:0)}
 function showWait(p,r){
  clearInterval(waitTimer)
- const offset=r.clock?r.clock-r.received:0
- const read=()=>RideWait.current(r,Date.now()+offset)
+ const latest=()=>rows.find(item=>item.id===r.id)||r
+ const read=()=>RideWait.current(latest(),waitNow47(latest()))
  if(!read()||read().stopped)return
  const box=el(p,'div',null,'wait43')
  el(box,'small','ESPERANDO AL PASAJERO · MIN : SEG')
  const watch=el(box,'b'),sub=el(box,'small'),price=el(box,'strong')
+ const end=btn(box,returning(r)?'Cancelar regreso':'Cancelar reserva',()=>waitDialog47(r.id),'end47')
+ end.type='button';end.hidden=true;end.setAttribute('aria-haspopup','dialog')
  const tick=()=>{
- const w=read();if(!w)return
+ const row=latest(),w=read()
+ end.hidden=!w||!row.cancellation||!RideWait.canCancel(row,waitNow47(row))
+ if(!w||w.stopped)return
  watch.textContent=RideWait.span(w.elapsed)
- sub.textContent=w.early?'Llegaste antes · El conteo comienza en '+RideWait.span(w.early):w.left?'Tiempo gratis restante · '+RideWait.span(w.left):w.mins===30?'Máximo alcanzado':w.mins+' min facturables'
+ sub.textContent=w.early?'Llegaste antes · El conteo comienza en '+RideWait.span(Math.ceil(w.early/1000)*1000):w.left?'Tiempo gratis restante · '+RideWait.span(Math.ceil(w.left/1000)*1000):w.mins===30?'Máximo alcanzado':w.mins?w.mins+' min facturables':'Cortesía terminada'
  price.textContent=money42(w.cents)+' · $0.50/min · máximo $15'
  }
  tick();waitTimer=setInterval(tick,1000)
@@ -1475,9 +2050,17 @@ for(const item of samples){
  const d=JSON.parse(item.body)
  d.schedule=[d.pickup,d.back].filter(Boolean).map(RideModel.instant);d.grace=d.schedule.map((_,i)=>{const z=RideModel.zones(i?d.route.at(-1):d.route[0]);return z.airport||z.port?15:5});d.waitPolicy='W43';item.body=JSON.stringify(d)
 }
-function sampleEvents(){return {feeds:[{events:['Concierto de verano','Noche de baloncesto','Festival del puerto'].map((nombre,i)=>({nombre,ciudad:i===2?'Galveston':'Houston',fecha:central(Date.now()+86400000*i).slice(0,10),hora_inicio:'19:00',recinto:['Downtown','Toyota Center','The Strand'][i]}))}]}}
+function demoCancellation47(r){
+ const d=JSON.parse(r.body)
+ if(!RideWait.current({...r,d})||r.status!=='confirmed'||!['arrived','return_arrived'].includes(r.stage))return {}
+ const q=r.pricing||examplePlan(r),idx=returning(r)?1:0
+ const opts={total:r.cents,returnCents:d.back?Math.round(r.cents*q.legs[1].cents/q.cents):0,first:d.schedule[0],second:d.schedule[1],paidAt:r.paid,stage:r.stage,arrivedAt:r['arrival'+idx],now:Date.now()}
+ const cancellation=DR.cancel({...opts,driver:true})
+ if(cancellation&&r.tipKind==='booking')cancellation.refund+=r.tipCents||0
+ return {cancellation,absence:RideWait.canCancel({...r,d})?DR.noShow(opts):null}
+}
 function simulate(action,d){
- if(action==='list')return samples.map(x=>({...x,pricing:x.pricing||examplePlan(x)}))
+ if(action==='list')return samples.map(x=>({...x,...demoCancellation47(x),pricing:x.pricing||examplePlan(x)}))
  if(action==='profile')return {profile:exampleProfile}
  if(action==='saveProfile'){exampleProfile=d.profile;return {}}
  if(action==='gps')return {}
@@ -1496,6 +2079,11 @@ function simulate(action,d){
  }
  }
  if(action==='advance')r.stage=({waiting:'enroute',enroute:'arrived',arrived:'riding',riding:JSON.parse(r.body).back?'return_wait':'done',return_wait:'return_enroute',return_enroute:'return_arrived',return_arrived:'return_riding',return_riding:'done'})[r.stage]
+ if(action==='cancelWait'||action==='absence'){
+ const absence=action==='absence',proposal=demoCancellation47(r)[absence?'absence':'cancellation']
+ if(!proposal||proposal.refund!==d.refund||proposal.fee!==d.fee||!RideWait.canCancel({...r,d:JSON.parse(r.body)})||(absence?!d.attested:!d.confirmed||d.stage!==r.stage))throw Error('Actualiza la reserva.')
+ Object.assign(r,{status:'cancelled',payment:!d.refund?'paid':d.refund<r.cents?'partial':'refunded',who:absence?'absence':'driver',fee:d.fee,refund:d.refund,refundState:d.refund?'succeeded':'none'})
+ }
  if(action==='cancelled'){r.status='cancelled';if(r.payment==='paid')Object.assign(r,{payment:'refunded',who:'driver',fee:0,refund:r.cents+(r.tipCents||0),refundState:'succeeded'})}
  if(action==='delete')samples.splice(samples.indexOf(r),1)
  return {}
@@ -1541,7 +2129,7 @@ async function load(quiet=false){
  if(v!==revision)return
  rows=Array.from(new Map(data.map(a=>[a.id,{...a,received:Date.now(),d:JSON.parse(a.body)}])).values())
  $('app').hidden=false;$('login').hidden=true;$('logout').hidden=demo
- $('sync').textContent=demo?'Datos ficticios · sin cobros ni envíos':'Actualizado a las '+central().slice(11)+' CT · cada 10 s'
+ $('sync').textContent=demo?'Reservas de ejemplo · sin cobros ni envíos':'Actualizado a las '+central().slice(11)+' CT · cada 10 s'
  draw(quiet)
  }catch(e){if(quiet)$('sync').textContent='Sin conexión · datos anteriores';else toast(e.message)}
  finally{loading=false}
@@ -1558,6 +2146,7 @@ function openRide46(r){
  scrollTo(0,0);$('close').focus({preventScroll:true})
 }
 function leaveRide46(){
+ if($('waiting47').open)$('waiting47').close()
  if(!open46)return
  open46=false
  const prev=previous46
@@ -1642,7 +2231,7 @@ function renderList(quiet=false){
  }
  const r=open46&&rows.find(r=>r.id===selected)
  $('detail').hidden=!r
- if(r&&(!quiet||$('content').dataset.id!==r.id||$('content').dataset.status!==[r.status,r.stage,r.payment,r.waitPayment,r.tipPayment,r.cents,r.tipCents,r.waitCents,r.additional,r.giftCount].join('/')))detail(r)
+ if(r&&(!quiet||$('content').dataset.id!==r.id||$('content').dataset.status!==[r.status,r.stage,r.payment,r.waitPayment,r.tipPayment,r.cents,r.tipCents,r.waitCents,r.additional,r.giftCount,r.cancellation?.refund].join('/')))detail(r)
 }
 async function act(action,r,extra={}){
  if(busy||loading)return toast('Espera a que termine la actualización.')
@@ -1815,7 +2404,7 @@ function renderPlan(p,r){
  if(l.reposition.miles)label('Regreso vacío',line(l.reposition))
  label('Tiempo total',l.totalMins+' min')
  label('Clima',({clear:'Normal',rain:'Lluvia',unknown:'Sin datos',severe:'Adverso'})[l.weather])
- for(const [i,a] of (l.weatherData||[]).entries())if(a.summary)el(box,'small',(i?'Destino':'Recogida')+' · '+a.source+' · '+a.summary)
+ for(const [i,a] of (l.weatherData||[]).entries())if(a.summary)el(box,'small',(i?'Destino':'Recogida')+' · '+(a.source==='station'?'Estación':a.source)+' · '+RideWeather.summary(a.summary,'es'))
  if(l.event)el(box,'small','Evento · '+l.event)
  label('Ajustes sobre la ruta','+'+l.percent+'%')
  const names={night:'Noche',weekend:'Fin de semana',holiday:'Festivo',urgent:'Poca antelación',event:'Evento',weather:'Clima'}
@@ -1876,8 +2465,9 @@ function refreshOutlook(){
  }).catch(()=>{if(selected===r.id&&$('rideOutlook')){$('rideOutlook').hidden=false;$('rideOutlook').textContent='Previsión no disponible.'}})
 }
 function detail(r){
+ if($('waiting47').open)$('waiting47').close()
  let p=$('content');const root=p,d=r.d
- p.dataset.id=r.id;p.dataset.status=[r.status,r.stage,r.payment,r.waitPayment,r.tipPayment,r.cents,r.tipCents,r.waitCents,r.additional,r.giftCount].join('/')
+ p.dataset.id=r.id;p.dataset.status=[r.status,r.stage,r.payment,r.waitPayment,r.tipPayment,r.cents,r.tipCents,r.waitCents,r.additional,r.giftCount,r.cancellation?.refund].join('/')
  p.replaceChildren()
  $('ref46').textContent='Ref. '+r.id.slice(0,8)
  const bar=el(root,'div',null,'bar head46'),summary46=el(bar,'div')
@@ -1918,25 +2508,49 @@ function detail(r){
  if(d.notes)el(guest,'p',d.notes)
  showComfort(guest,d)
 
- const route=el(p,'div',null,'route'),way=d.route.map((name,i)=>({name,xy:d.gps?.[i]}))
- if(returning(r))way.reverse()
- way.forEach(({name,xy},i)=>{const point=el(route,'div',null,'stop')
- el(point,'small',!i?'Recogida':i===way.length-1?'Destino':'Parada '+i)
- el(point,'b',name)})
+ const route=el(p,'section',null,'route journey47')
+ const heading=el(route,'div',null,'tripBar47')
+ el(heading,'b','Google Maps')
+ const titles=el(heading,'div',null,'switch47'),path=el(route,'div',null,'pathList47')
+ const controls=el(route,'div',null,'tripButtons47')
  const actionsRow=el(p,'div',null,'flex nav45')
- const coords=way.map(x=>x.xy?[x.xy[1],x.xy[0]].join(','):x.name)
- const maps='https://www.google.com/maps/dir/?'
- link(actionsRow,'Ir a recoger ↗',maps+new URLSearchParams({api:1,destination:coords[0],travelmode:'driving'}),'primary')
- link(actionsRow,'Ruta ↗',maps+new URLSearchParams({api:1,origin:coords[0],destination:coords.at(-1),travelmode:'driving',...(coords.length>2?{waypoints:coords.slice(1,-1).join('|')}:{})}))
  const phone=d.phone.replace(/[^0-9+]/g,'')
  link(actionsRow,'Llamar','tel:'+phone)
  link(actionsRow,'SMS','sms:'+phone)
  const mapFold=DagmarCompact.fold(p,'Mapa del trayecto')
- rideMap(mapFold,r)
- if(way.some(x=>x.xy)){
  const gps=DagmarCompact.fold(mapFold,'Coordenadas')
- way.forEach(({name,xy})=>{if(xy)el(gps,'small',name+' · '+xy[1].toFixed(5)+', '+xy[0].toFixed(5))})
+ function drawDirections(reverse){
+ const way=d.route.map((name,i)=>({name,xy:d.gps?.[i]}))
+ if(reverse)way.reverse()
+ toggles.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===Number(reverse))))
+ path.replaceChildren();controls.replaceChildren()
+ gps.hidden=!way.some(x=>RideMaps.valid(x.xy))
+ for(const n of Array.from(gps.children).slice(1))n.remove()
+ way.forEach(({name,xy},i)=>{
+ const point=el(path,'div',null,'stop')
+ const label=!i?'Recogida':i===way.length-1?'Destino':'Parada '+i
+ const text=el(point,'div')
+ el(text,'small',label)
+ el(text,'b',name)
+ if(i>0&&i<way.length-1){
+ const go=RideMaps.anchor(point,'Ir',RideMaps.directions([way[i]],true),'leg47')
+ go?.setAttribute('aria-label','Navegar a la parada '+i+' en Google Maps')
  }
+ if(RideMaps.valid(xy))el(gps,'small',name+' · '+RideMaps.coord(xy))
+ })
+ const riding=!!r.stage?.endsWith('riding')&&reverse===!!returning(r)
+ const pickup=RideMaps.anchor(controls,'Ir a recoger',RideMaps.directions([way[0]],true),riding?'':'primary')
+ pickup?.setAttribute('aria-label','Navegar hasta la recogida en Google Maps')
+ const dest=RideMaps.anchor(controls,'Ir al destino',RideMaps.directions([way.at(-1)],true),riding&&way.length===2?'primary':'')
+ dest?.setAttribute('aria-label','Navegar directamente al destino en Google Maps')
+ const parts=RideMaps.sections(way)
+ parts.forEach(({url},i)=>RideMaps.anchor(controls,parts.length>1?'Tramo '+(i+1):'Ver ruta',url,'preview47'))
+ if(!parts.length)el(controls,'small','Revisa la dirección antes de salir.')
+ }
+ const toggles=d.back?['Ida','Regreso'].map((label,i)=>btn(titles,label,()=>changeMap(!!i))):[]
+ drawDirections(!!returning(r))
+ const changeMap=rideMap(mapFold,r,drawDirections)
+ if(mapFold.lastElementChild)mapFold.append(gps)
  prepareRoom(p,r,panels[2],timeline)
  if(r.status==='pending'||r.status==='awaiting_payment'||r.waitPayment==='due'){
  const quick=btn(p,r.status==='pending'?'Revisar tarifa y aprobar →':r.status==='awaiting_payment'?'Ver enlace de pago →':'Revisar saldo →',()=>{tab46=1;select46();tabs.children[1].focus();tabs.scrollIntoView?.({block:'nearest'})},'primary')
@@ -2006,11 +2620,14 @@ function detail(r){
  if(r.refund_id)el(p,'small',r.refund_id)}
  if(r.arrived)el(p,'small','Llegada registrada · '+central(r.arrived).replace('T',' ')+' CT')
  if(r.absence)btn(p,'Registrar ausencia',()=>{
- if(confirm('Confirmo que llegué al punto, esperé al menos '+Math.max(10,r.d.grace?.[returning(r)?1:0]||0)+' minutos desde la hora prevista o mi llegada (la posterior), intenté contactar al pasajero y no se presentó. Se retendrán '+usd(r.absence.fee)+' y se devolverán '+usd(r.absence.refund)+'. ¿Continuar?'))act('absence',r,{attested:true,fee:r.absence.fee,refund:r.absence.refund})
+ const latest=rows.find(x=>x.id===r.id)
+ if(!latest?.absence)return toast('Actualiza el viaje antes de continuar.')
+ if(confirm('Confirmo que llegué al punto, esperé al menos '+Math.max(10,latest.d.grace?.[returning(latest)?1:0]||0)+' minutos desde la hora prevista o mi llegada (la posterior), intenté contactar al pasajero y no se presentó. Se retendrán '+usd(latest.absence.fee)+' y se devolverán '+usd(latest.absence.refund)+'. ¿Continuar?'))act('absence',latest,{attested:true,fee:latest.absence.fee,refund:latest.absence.refund})
  },'warn')
  p=panels[0]
  const ops=el(p,'div',null,'flex ops46')
  if(r.status!=='cancelled'&&r.stage!=='done'&&r.payment!=='review'){
+ if(RideWait.current(r)?.stopped===false&&['arrived','return_arrived'].includes(r.stage))return
  if(!demo&&!r.cancellation&&r.access)el(p,'small','Viaje iniciado o pago en revisión. Comprueba el caso antes de modificarlo.')
  else btn(ops,r.status==='pending'?'Rechazar solicitud':'Cancelar viaje',()=>{const refund=r.cancellation?.refund||0;if(confirm('¿Cancelar la reserva? Se devolverán '+usd(refund)+' al pasajero por los tramos no iniciados. Avisa al pasajero.'))act('cancelled',r,{fee:0,refund})},'warn')
  }else if(r.status==='cancelled')btn(ops,'Eliminar datos',()=>{if(confirm('¿Eliminar definitivamente esta reserva?'))act('delete',r)},'warn')
@@ -2019,10 +2636,15 @@ async function feed(manual){
  eventsChecked=Date.now()
  $('feedSummary45').textContent=$('feedInfo').textContent='Consultando agenda…'
  try{
- const data=demo?sampleEvents():manual?await api('refresh'):await (await fetch('/events',{cache:'no-store'})).json()
- $('feedInfo').textContent=demo?'Eventos ficticios para probar la agenda.':!data.configured?'Configura Ticketmaster en el servidor.':data.feeds.map(f=>f.city+' · '+(f.fresh?central(f.fresh).replace('T',' '):'sin datos')+(f.stale?' · revisar conexión':'')).join(' / ')||'Esperando primera sincronización'
- events=data.feeds.flatMap(f=>f.events).filter(e=>!e.oculto).sort((a,b)=>(a.fecha+a.hora_inicio).localeCompare(b.fecha+b.hora_inicio))
- if(!demo){
+ const fallback={feeds:[],ops:{port:globalThis.portSnapshot}}
+ const additional=async()=>demo?fallback:manual?await api('refresh'):await (await fetch('/events',{cache:'no-store'})).json()
+ const [data]=await Promise.all([additional().catch(()=>({...fallback,error:true})),RideAgenda.load(manual,null,!demo)])
+ const stamp=RideAgenda.stamp(central,'actualización pendiente')
+ RideAgenda.links($('sources47'))
+ $('feedInfo').textContent=stamp+(data.error?' · Conexión pendiente':data.configured?' · Ticketmaster · '+data.feeds.map(f=>f.city+' '+(f.fresh?central(f.fresh).replace('T',' '):'sin datos')+(f.stale?' · revisar conexión':'')).join(' / '):'')
+ const today=central().slice(0,10)
+ events=RideAgenda.rows([...(globalThis.baseEvents47||[]),...data.feeds.flatMap(f=>f.events)].filter(e=>!e.oculto&&e.fecha>=today),today)
+ {
  const ops=data.ops||{}
  const port=ops.port
  if(port)for(const row of port.days)if(row.fecha>=central().slice(0,10))events.push({...row,nombre:row.buques.join(' / '),hora_inicio:'',ciudad:'Galveston',recinto:'Port of Galveston'})
@@ -2032,18 +2654,18 @@ async function feed(manual){
  if(ops.faa&&!ops.faa.stale)for(const name of ['IAH','HOU'])$('feedInfo').textContent+=' · FAA '+name+' '+central(ops.faa.at).slice(11)+' · '+(ops.faa.alerts[name].join(' / ')||'sin aviso general')
  }
  const alerts=['IAH','HOU'].filter(k=>data.ops?.faa?.alerts?.[k]?.length)
- $('feedSummary45').textContent=demo?'Agenda de muestra':alerts.length?'Avisos FAA · '+alerts.join(' y '):!data.configured?'Ticketmaster sin activar':data.feeds.some(f=>f.stale)?'Hay datos anteriores':'Horarios y sincronización'
+ $('feedSummary45').textContent=alerts.length?'Avisos FAA · '+alerts.join(' y '):!data.configured?'Calendarios municipales y puerto':data.feeds.some(f=>f.stale)?'Hay datos anteriores':'Horarios y sincronización'
  renderEvents()
  }catch{$('feedSummary45').textContent=$('feedInfo').textContent='No se pudo actualizar.'}
 }
 let cap45=6
 function renderEvents(){
  const box=$('shows'),q=$('find').value.toLowerCase();box.replaceChildren()
- const result=events.filter(e=>[e.ciudad,e.recinto,e.nombre].join(' ').toLowerCase().includes(q))
+ const result=events.filter(e=>[e.ciudad,e.recinto,e.nombre,e.fecha].join(' ').toLowerCase().includes(q))
  for(const e of result.slice(0,cap45)){
  const a=el(box,'div',null,'row'),d=el(a,'div')
- el(d,'small',e.fecha+' · '+(e.hora_inicio||'Hora por confirmar')+' CT','green');el(d,'b',e.nombre);el(d,'small',e.recinto+' · '+e.ciudad)
- link(a,'Mapa ↗','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(e.recinto+', '+e.ciudad+', TX'))
+ el(d,'small',e.fecha+' · '+(e.hora_inicio||'Hora por confirmar')+' CT','green');el(d,'b',e.nombre);el(d,'small',[e.recinto,e.ciudad,e.origen].filter(Boolean).join(' · '))
+ RideMaps.anchor(a,'Google Maps',RideMaps.query(e.recinto+', '+e.ciudad+', TX'))
  }
  if(result.length>cap45)btn(box,'Ver más ('+(result.length-cap45)+')',()=>{cap45+=6;renderEvents()})
  if(!box.children.length)el(box,'p','Sin eventos disponibles para esta búsqueda.')
