@@ -27,12 +27,12 @@ globalThis.RideSuite=(()=>{
  let prompt
  globalThis.addEventListener?.('beforeinstallprompt',e=>{e.preventDefault();prompt=e})
  globalThis.addEventListener?.('appinstalled',()=>{prompt=null})
- function el(p,tag,txt,fn,cls=''){
- const b=document.createElement(tag);if(txt)b.textContent=txt
- if(tag==='button'){b.type='button';b.onclick=fn}
+ function el(p            ,tag       ,txt        ,fn                 ,cls=''){
+ const b=document.createElement(tag)           ;if(txt)b.textContent=txt
+ if(tag==='button'){b.type='button';b.onclick=typeof fn==="function"?()=>fn():null}
  b.className=cls;p.append(b);return b
  }
- function init(sel,role,api){
+ function init(sel        ,role       ,api       ){
  const header=document.querySelector('header'),index=()=>Math.max(0,langs.indexOf(sel.value)),tr=k=>lines[k].split('|')[index()]
  document.body.classList.add('suite48',role+'48')
  const tools=el(header,'div','','','tools48')
@@ -44,7 +44,7 @@ globalThis.RideSuite=(()=>{
  modal.showModal();return modal
  }
  modal.onclick=e=>{if(e.target===modal&&e.clientX<modal.getBoundingClientRect().x)modal.close()}
- function tool(text,fn,path){
+ function tool(text       ,fn            ,path        ){
  const b=el(tools,'button',text,fn)
  if(path)b.innerHTML='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>'
  return b
@@ -81,7 +81,7 @@ globalThis.RideSuite=(()=>{
  },'M4 7h16M4 12h12M4 17h16')
  function refresh(){
  language.innerHTML=flag(index())+' '+langs[index()].toUpperCase()
- for(const [b,k] of [[language,'language'],[install,'install'],[nav,'menu']])b.setAttribute('aria-label',b.title=tr(k))
+ for(const [b,k] of [[language,'language'],[install,'install'],[nav,'menu']]                      )b.setAttribute('aria-label',b.title=tr(k))
  }
  sel.addEventListener('change',()=>{if(role!=='driver')try{localStorage.setItem('dagmar_lang',sel.value)}catch{}refresh()});refresh()
  if(!api&&role!=='ride'&&'serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{})

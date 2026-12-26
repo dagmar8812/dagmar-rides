@@ -56,3 +56,7 @@ body.focus #today48{display:none!important}
 #terms48 strong{font-size:15px;display:block}
 #terms48 small{font-size:13px;line-height:1.45}
 @media(min-width:370px){.driver48 header .brand span{display:inline}}
+#appearance51 .item48{display:block;width:100%;text-align:left;min-height:46px;line-height:1.35}
+#appearance51 small{display:block;margin-top:4px;color:inherit;opacity:.82;font-weight:400}
+#appearance51 button:focus-visible{outline:3px solid #168b94;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){dialog#appearance51[open]{animation:none}}

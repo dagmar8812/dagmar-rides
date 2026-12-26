@@ -1,4 +1,4 @@
-const config = {
+const config                                                                      = {
  api: '',
  places: '',
  siteKey: '0x4AAAAAAG510FTJnKZiyteD',

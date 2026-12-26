@@ -2,10 +2,10 @@
 globalThis.RideMaps=(()=>{
  const maps='https://www.google.com/maps/'
  const external=s=>/(?:https?:\/\/|www\.|maps\.app\.goo\.gl|goo\.gl\/maps|(?:^|\s)\w+:\/\/)/i.test(String(s||''))
- const valid=a=>Array.isArray(a)&&a.length===2&&a.every(Number.isFinite)&&Math.abs(a[0])<=180&&Math.abs(a[1])<=85
+ const valid=(a        )                     =>Array.isArray(a)&&a.length===2&&a.every(Number.isFinite)&&Math.abs(a[0])<=180&&Math.abs(a[1])<=85
  const coord=a=>valid(a)?a.slice().reverse().map(n=>n.toFixed(6)).join(','):''
  const tidy=s=>String(s||'').replace(/(?:,?\s+(?:apartment|apt\.?|suite|ste\.?|unit|apto\.?|apartamento|piso|floor|fl\.)\s*#?\s*[\w-]+|\s+#\s*[\w-]+)/ig,'').replace(/\s+/g,' ').trim().slice(0,190)
- function point(raw){
+ function point(raw        ){
  let s=String(raw||'').trim()
  if(s.length>4096)return
  if(external(s)){

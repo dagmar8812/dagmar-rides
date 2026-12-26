@@ -295,6 +295,10 @@ body.focus #today48{display:none!important}
 #terms48 strong{font-size:15px;display:block}
 #terms48 small{font-size:13px;line-height:1.45}
 @media(min-width:370px){.driver48 header .brand span{display:inline}}
+#appearance51 .item48{display:block;width:100%;text-align:left;min-height:46px;line-height:1.35}
+#appearance51 small{display:block;margin-top:4px;color:inherit;opacity:.82;font-weight:400}
+#appearance51 button:focus-visible{outline:3px solid #168b94;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){dialog#appearance51[open]{animation:none}}
 
 html.light{color-scheme:light;--bg:#eff6fa;--card:#fff;--stroke:#d6e2ec;--fg:#102a40;--muted:#4d6576;--a:#006c60;--gold:#9a5911;--field:#edf5f9}
 html.light body{background:linear-gradient(#e4f6f5,#f3f6fa 375px) fixed;color:var(--fg)}
@@ -461,3 +465,12 @@ body.focus #detail #close{display:block!important;margin:0;min-height:44px;paddi
 .wait43 button.end47{grid-column:1/-1;min-height:44px;margin-top:6px;border:1px solid #ee826b80;background:transparent;color:#ffc3b3;font-size:14px}
 .light .wait43 button.end47{color:#942f20;border-color:#b94f398a}
 @media(prefers-reduced-motion:no-preference){.wait43 button.end47:not([hidden]),#waiting47[open]{animation:fadeSheet .23s ease-out}}
+
+#login{max-width:470px;margin:clamp(24px,8vh,90px) auto}
+#login button,#devices51 button{width:100%;margin-top:12px}
+#login input,#devices51 input{font-size:16px}
+#login small,#devices51 small{display:block;line-height:1.5}
+#accessStatus,#keyNote{margin-top:12px;color:inherit;line-height:1.45}
+#devices51{max-width:min(440px,93vw);max-height:88dvh;overflow:auto}
+.keyRow{margin-top:14px;overflow-wrap:anywhere;border-top:1px solid var(--stroke);padding-top:12px}
+#security51{margin-top:8px;font-size:13px}

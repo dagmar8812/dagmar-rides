@@ -286,6 +286,10 @@ body.focus #today48{display:none!important}
 #terms48 strong{font-size:15px;display:block}
 #terms48 small{font-size:13px;line-height:1.45}
 @media(min-width:370px){.driver48 header .brand span{display:inline}}
+#appearance51 .item48{display:block;width:100%;text-align:left;min-height:46px;line-height:1.35}
+#appearance51 small{display:block;margin-top:4px;color:inherit;opacity:.82;font-weight:400}
+#appearance51 button:focus-visible{outline:3px solid #168b94;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){dialog#appearance51[open]{animation:none}}
 .mapWrap{background:#0a1825;padding:12px;border-radius:18px;border:1px solid var(--stroke);margin:16px 0}
 .mapWrap .bar{margin-bottom:10px}.mapWrap button{padding:7px 11px;font-size:13px}.mapWrap .chosenMap{color:#062622;background:#55e2c9}.mapWrap small{margin-top:8px}
 .rideMap{height:clamp(260px,36vh,355px);overflow:hidden;position:relative;isolation:isolate;border-radius:13px;touch-action:none;cursor:grab;background:linear-gradient(30deg,#1b3746 1px,transparent 1px),linear-gradient(120deg,#1b3746 1px,transparent 1px),#0f2534;background-size:23px 23px}

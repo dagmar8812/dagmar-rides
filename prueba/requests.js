@@ -4,7 +4,7 @@ globalThis.RidePreview=(()=>{
  let channel
  const list=()=>{try{return JSON.parse(sessionStorage.getItem(key)||'[]').filter(x=>Date.now()-x.created<86400000)}catch{return []}}
  const get=id=>list().find(r=>r.id===id)
- const watch=new Set()
+ const watch=new Set                                    ()
  function write(r,broadcast=true){
   const all=list().filter(x=>x.id!==r.id)
   if(!r.deleted)all.unshift(r)

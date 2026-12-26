@@ -34,7 +34,7 @@ globalThis.DagmarTip=(()=>{
  detail.setAttribute('aria-live','polite')
  const aside=write('details',root,'fold45 tipDetails45'),caption=write('summary',aside)
  aside.append(note)
- let index=0,base=0,mode='request',onChange=()=>{}
+ let index=0,base=0,mode='request',onChange                    =()=>{}
  function value(){
  if(index===0)return 0
  if(index!==4){const cents=Math.round(base*choices[index]/100);return cents>=100&&cents<=50000?cents:null}
@@ -55,7 +55,7 @@ globalThis.DagmarTip=(()=>{
  onChange(n)
  }
  input.oninput=paint
- return {value,reset(){index=0;input.value='';base=0;aside.open=false;paint()},show(amount,phase='request',cb=()=>{}){if(phase!==mode)index=0;mode=phase;base=amount;onChange=cb;paint()},approve(){
+ return {value,reset(){index=0;input.value='';base=0;aside.open=false;paint()},show(amount,phase='request',cb                    =()=>{}){if(phase!==mode)index=0;mode=phase;base=amount;onChange=cb;paint()},approve(){
  const n=value()
  if(n==null){input.focus();return false}
  return !n||confirm(t('tip')+' '+money(n)+' USD'+(base&&mode!=='after'?' · '+t(mode==='request'?'total':'full')+' '+money(base+n):'')+'\n\n'+t('confirm')+'\n'+DagmarCompact.t('keep',language()))

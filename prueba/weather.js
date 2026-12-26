@@ -60,7 +60,7 @@ globalThis.RideWeather=(()=>{
  updated:'Actualizado|Updated|Mise à jour|Atualizado|Aktualisiert',
  }
  function t(key,lang){return words[key].split('|')[Math.max(0,languages.indexOf(lang))]}
- const conditions=[
+ const conditions                  =[
  [/tornado/,'tornado'],[/hurricane/,'hurricane'],[/tropical storm/,'tropical'],[/flood/,'floods'],
  [/severe (?:thunder|t-?storm)|strong thunder/,'thunder'],[/thunder|t-?storm/,'storms'],
  [/freezing fog/,'freezingFog'],[/freezing drizzle/,'freezingDrizzle'],[/freezing rain/,'freezingRain'],
@@ -71,8 +71,8 @@ globalThis.RideWeather=(()=>{
  [/partly cloud|few cloud|scattered cloud/,'part'],[/overcast/,'overcast'],[/cloud/,'cloud'],[/sunny/,'sunny'],
  [/clear|fair/,'clear'],[/windy|gusty/,'windy'],[/breezy/,'breeze'],[/hot/,'hot'],[/cold/,'cold']
  ]
- const modifiers=[[/slight chance/,'low'],[/chance|possible/,'chance'],[/likely/,'likely'],[/patchy|areas of/,'patchy'],[/widespread/,'widespread'],[/isolated/,'isolated'],[/scattered(?! cloud)/,'scattered'],[/light/,'light'],[/heavy/,'heavy'],[/dense/,'dense']]
- function summary(text,lang){
+ const modifiers                  =[[/slight chance/,'low'],[/chance|possible/,'chance'],[/likely/,'likely'],[/patchy|areas of/,'patchy'],[/widespread/,'widespread'],[/isolated/,'isolated'],[/scattered(?! cloud)/,'scattered'],[/light/,'light'],[/heavy/,'heavy'],[/dense/,'dense']]
+ function summary(text       ,lang       ){
  const raw=String(text||'').trim()
  if(lang==='en'&&raw)return raw
  return raw.toLowerCase().split(/\s+(then|and|or|&)\s+/).map((s,i)=>{

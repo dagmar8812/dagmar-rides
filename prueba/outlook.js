@@ -12,7 +12,7 @@ globalThis.RideOutlook=(()=>{
  }
  function mergeShips(local,port){
  const days=port?.days||[]
- const map=new Map((local||[]).filter(x=>!port?.start||x.fecha<port.start||x.fecha>=port.end).map(x=>[x.fecha,x]))
+ const map=new Map                                       ((local||[]).filter(x=>!port?.start||x.fecha<port.start||x.fecha>=port.end).map(x=>[x.fecha,x]))
  for(const row of days)map.set(row.fecha,row)
  return Array.from(map.values()).sort((a,b)=>a.fecha.localeCompare(b.fecha))
  }
@@ -28,7 +28,7 @@ globalThis.RideOutlook=(()=>{
  }
  return fraction
  }
- function make(d,models,events,ships,ops={},now=Date.now()){
+ function make(d,models,events,ships,ops         ={},now=Date.now()){
  const legs=[]
  for(const [i,time] of [d.pickup,d.back].filter(Boolean).entries()){
  const start=parse(time)

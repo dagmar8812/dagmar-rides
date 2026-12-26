@@ -9,7 +9,7 @@ const defaults={
 }
 const bounds={change:[0,24],perMile:[.05,10],gas:[.1,25],mpg:[1,150],maintenance:[0,5],tires:[0,5],depreciation:[0,10],insurance:[0,30000],fixed:[0,30000],monthlyMiles:[1,50000],minimumHourly:[25,300],hourly:[25,300],startup:[0,150],prep:[0,120],boarding:[0,120],stop:[0,120],airport:[0,120],port:[0,120],fallbackMiles:[0,500],fallbackMins:[0,720],standby:[0,360],minimum:[1,500],base:[0,200],mileRate:[0,20],minuteRate:[0,10],cardPct:[0,15],cardFixed:[0,5],discount:[0,25],emptyAfter:[0,100]}
 const point=p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&Math.abs(p[0])<=180&&Math.abs(p[1])<=90
-function config(v={}){
+function config(v                         ={}){
  const p={...defaults}
  for(const [k,[min,max]] of Object.entries(bounds)){
  const n=v[k]??p[k]
@@ -30,7 +30,7 @@ function costs(p){
 }
 const fmt=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Chicago',dateStyle:'short',timeStyle:'short',hourCycle:'h23'})
 const ct=ms=>fmt.format(ms).replace(' ','T')
-function instant(s){
+function instant(s       )                 {
  if(!s)return
  return [5,6].map(h=>Date.parse(s+'Z')+h*3600000).find(ms=>Number.isFinite(ms)&&ct(ms)===s)
 }
@@ -56,7 +56,7 @@ function zones(text){
  return {airport:/\b(iah|hou|airport|aeropuerto|intercontinental|george bush)\b/i.test(text),
  port:/cruise|crucero|port of galveston|puerto de galveston|terminal (10|16|25|28)/i.test(text)}
 }
-function fare(d,models=[],settings={},now=Date.now()){
+function fare(d            ,models                     =[],settings                         ={},now=Date.now()){
  const p=config(settings),{unit}=costs(p),hr=p.hourly/60
  const legs=[]
  for(const [i,time] of [d.pickup,d.back].filter(Boolean).entries()){
@@ -160,11 +160,11 @@ function fare(d,models=[],settings={},now=Date.now()){
  const trim=Math.ceil(gap*(1-p.cardPct/100)/perMinute)
  return {v:42,at:now,processing,costWithStripe:sum("operating")+processing,legs,cents,floor,aim,viable,ceiling,benchmark,historical:!provided.length&&!!historical,market:d.market||{},discount:p.discount,trim,gap,thresholdHour,suggestedHour,minimumHourly:p.minimumHourly,hourly:p.hourly,operating:sum('operating'),pct:p.cardPct,fixed:p.cardFixed,net,margin:sum('margin'),miles:sum('miles'),minutes}
 }
-function fee(q,cents){
+function fee(q                            ,cents       ){
  if(!cents)return 0
  return Math.round(cents*(q.pct??2.9)/100+1e-8)+Math.round(100*(q.fixed??.30))
 }
-function hourAt(q,cents){
+function hourAt(q                                                          ,cents       ){
  const net=cents-fee(q,cents)-q.operating
  return Math.round(net*60/Math.max(1,q.minutes))/100
 }

@@ -1,5 +1,5 @@
 
-const $=id=>document.getElementById(id)
+const $=(id       )=>document.getElementById(id)           
 globalThis.RideSuite=(()=>{
  const langs=['es','en','fr','pt','de'],names=['Español','English','Français','Português','Deutsch']
  const flags=['🇪🇸','🇺🇸','🇫🇷','🇧🇷','🇩🇪']
@@ -29,12 +29,12 @@ globalThis.RideSuite=(()=>{
  let prompt
  globalThis.addEventListener?.('beforeinstallprompt',e=>{e.preventDefault();prompt=e})
  globalThis.addEventListener?.('appinstalled',()=>{prompt=null})
- function el(p,tag,txt,fn,cls=''){
- const b=document.createElement(tag);if(txt)b.textContent=txt
- if(tag==='button'){b.type='button';b.onclick=fn}
+ function el(p            ,tag       ,txt        ,fn                 ,cls=''){
+ const b=document.createElement(tag)           ;if(txt)b.textContent=txt
+ if(tag==='button'){b.type='button';b.onclick=typeof fn==="function"?()=>fn():null}
  b.className=cls;p.append(b);return b
  }
- function init(sel,role,api){
+ function init(sel        ,role       ,api       ){
  const header=document.querySelector('header'),index=()=>Math.max(0,langs.indexOf(sel.value)),tr=k=>lines[k].split('|')[index()]
  document.body.classList.add('suite48',role+'48')
  const tools=el(header,'div','','','tools48')
@@ -46,7 +46,7 @@ globalThis.RideSuite=(()=>{
  modal.showModal();return modal
  }
  modal.onclick=e=>{if(e.target===modal&&e.clientX<modal.getBoundingClientRect().x)modal.close()}
- function tool(text,fn,path){
+ function tool(text       ,fn            ,path        ){
  const b=el(tools,'button',text,fn)
  if(path)b.innerHTML='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>'
  return b
@@ -83,7 +83,7 @@ globalThis.RideSuite=(()=>{
  },'M4 7h16M4 12h12M4 17h16')
  function refresh(){
  language.innerHTML=flag(index())+' '+langs[index()].toUpperCase()
- for(const [b,k] of [[language,'language'],[install,'install'],[nav,'menu']])b.setAttribute('aria-label',b.title=tr(k))
+ for(const [b,k] of [[language,'language'],[install,'install'],[nav,'menu']]                      )b.setAttribute('aria-label',b.title=tr(k))
  }
  sel.addEventListener('change',()=>{if(role!=='driver')try{localStorage.setItem('dagmar_lang',sel.value)}catch{}refresh()});refresh()
  if(!api&&role!=='ride'&&'serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{})
@@ -135,7 +135,7 @@ globalThis.RideAlerts=(()=>{
   let muted=false,ctx,failed=false,active=null,timer,queue=[],seen=[]
   try{muted=localStorage.getItem(pref)==='off'}catch{}
   try{const keys=JSON.parse(sessionStorage.getItem(viewed)||'[]');if(Array.isArray(keys))seen=keys.slice(-80)}catch{}
-  const tools=document.querySelector('.tools48')
+  const tools=document.querySelector             ('.tools48')
   const trigger=el(tools,'button','',settings);trigger.id='alerts51';trigger.innerHTML=bell;trigger.setAttribute('aria-haspopup','dialog');tools.prepend(trigger)
   const modal=el(document.body,'dialog','',null,'sheet48 alertsSheet51');modal.id='alertSettings51'
   const card=el(document.body,'aside','',null,'ridePop51');card.id='ridePop51';card.hidden=true
@@ -171,7 +171,7 @@ globalThis.RideAlerts=(()=>{
   // Resume inside a trusted gesture, never on page load or during background polling.
   const unlock=e=>{if(e.isTrusted&&!muted&&ctx?.state!=='running')arm()}
   for(const key of ['click','touchend','keydown'])document.addEventListener(key,unlock,{capture:true,passive:true})
-  function chime(kind){
+  function chime(kind       ){
    if(muted||!ctx||ctx.state!=='running')return false
    const tones=kind==='request'||kind==='sent'?[659.26,880]:[523.25,659.26,783.99]
    try{
@@ -191,7 +191,7 @@ globalThis.RideAlerts=(()=>{
     return true
    }catch{failed=true;state();return false}
   }
-  function setMuted(value){
+  function setMuted(value        ){
    muted=value;failed=false
    try{localStorage.setItem(pref,muted?'off':'on')}catch{}
    if(!muted)arm()
@@ -316,10 +316,10 @@ globalThis.RideAlerts=(()=>{
 globalThis.RideMaps=(()=>{
  const maps='https://www.google.com/maps/'
  const external=s=>/(?:https?:\/\/|www\.|maps\.app\.goo\.gl|goo\.gl\/maps|(?:^|\s)\w+:\/\/)/i.test(String(s||''))
- const valid=a=>Array.isArray(a)&&a.length===2&&a.every(Number.isFinite)&&Math.abs(a[0])<=180&&Math.abs(a[1])<=85
+ const valid=(a        )                     =>Array.isArray(a)&&a.length===2&&a.every(Number.isFinite)&&Math.abs(a[0])<=180&&Math.abs(a[1])<=85
  const coord=a=>valid(a)?a.slice().reverse().map(n=>n.toFixed(6)).join(','):''
  const tidy=s=>String(s||'').replace(/(?:,?\s+(?:apartment|apt\.?|suite|ste\.?|unit|apto\.?|apartamento|piso|floor|fl\.)\s*#?\s*[\w-]+|\s+#\s*[\w-]+)/ig,'').replace(/\s+/g,' ').trim().slice(0,190)
- function point(raw){
+ function point(raw        ){
  let s=String(raw||'').trim()
  if(s.length>4096)return
  if(external(s)){
@@ -400,21 +400,84 @@ globalThis.DagmarDevice=(()=>{
  const list=navigator.languages?.length?navigator.languages:[navigator.language||'es']
  return list.map(s=>s.toLowerCase().split(/[-_]/)[0]).find(s=>['es','en','pt','de','fr'].includes(s))||'es'
  }
- function theme(key,button,paint){
- const media=globalThis.matchMedia?.('(prefers-color-scheme: light)')
- let saved
- try{saved=localStorage.getItem(key)}catch{}
- const apply=light=>{
- root.classList.toggle('light',light)
- const meta=document.querySelector?.('meta[name="theme-color"]')
- if(meta)meta.content=light?'#f2f6fa':'#08131f'
- button.setAttribute('aria-pressed',String(light))
- if(paint)paint(light);else button.textContent=light?'☾':'☀'
+                                
+ const labels                                 ={
+  es:['Apariencia','Automático','Claro','Oscuro','Seguir el sistema','Cerrar'],
+  en:['Appearance','Automatic','Light','Dark','Follow system settings','Close'],
+  fr:['Apparence','Automatique','Clair','Sombre','Suivre le système','Fermer'],
+  pt:['Aparência','Automático','Claro','Escuro','Seguir o sistema','Fechar'],
+  de:['Darstellung','Automatisch','Hell','Dunkel','Systemeinstellung verwenden','Schließen']
  }
- function follow(){if(!saved)apply(!!media?.matches)}
- media?.addEventListener?.('change',follow)
- apply(saved?saved==='light':!!media?.matches)
- button.onclick=()=>{saved=root.classList.contains('light')?'dark':'light';const change=()=>apply(saved==='light');if(document.startViewTransition&&!globalThis.matchMedia?.('(prefers-reduced-motion:reduce)').matches)document.startViewTransition(change);else change();try{localStorage.setItem(key,saved)}catch{}}
+ function theme(key       ,button            ,paint                       ){
+  const media=globalThis.matchMedia?.('(prefers-color-scheme: light)')
+  const modes       =['auto','light','dark']
+  const valid=(v        )     =>v==='dark'||v==='light'?v:'auto'
+  let saved     ='auto'
+  try{saved=valid(localStorage.getItem(key))}catch{}
+  const lang=document.getElementById(button.id==='driverTheme'?'driverLang48':button.id==='tripTheme'?'lang':'language')                     
+  const words=()=>labels[lang?.value]||labels[root.lang]||labels[language()]||labels.es
+  const apply=()=>{
+   const light=saved==='auto'?!!media?.matches:saved==='light'
+   root.classList.toggle('light',light)
+   root.setAttribute('data-theme',saved)
+   if(root.style)root.style.colorScheme=light?'light':'dark'
+   const meta=document.querySelector?.                 ('meta[name="theme-color"]')
+   if(meta)meta.content=light?'#f2f6fa':'#08131f'
+   const t=words()
+   button.setAttribute('aria-label',button.title=t[0]+' · '+t[1+modes.indexOf(saved)])
+   button.setAttribute('aria-haspopup','dialog')
+   if(paint)paint(!light)
+   else button.textContent=light?'☀':'☾'
+  }
+  const follow=()=>{if(saved==='auto')apply()}
+  if(media?.addEventListener)media.addEventListener('change',follow)
+  else media?.addListener?.(follow)
+  globalThis.addEventListener?.('storage',e=>{if(e.key===key||e.key===null){saved=valid(e.newValue);apply()}})
+  lang?.addEventListener?.('change',apply)
+  apply()
+  button.onclick=()=>{
+   const t=words()
+   const dialog=document.createElement('dialog')
+   dialog.id='appearance51'
+   dialog.className='sheet48'
+   dialog.setAttribute('aria-label',t[0])
+   const head=document.createElement('div')
+   head.className='head48'
+   const title=document.createElement('strong')
+   title.textContent=t[0]
+   const close=document.createElement('button')
+   close.type='button'
+   close.textContent='×'
+   close.setAttribute('aria-label',t[5])
+   close.onclick=()=>dialog.close()
+   head.append(title,close)
+   dialog.append(head)
+   modes.forEach((mode,i)=>{
+    const option=document.createElement('button')
+    option.type='button'
+    option.dataset.mode=mode
+    option.className='item48'+(saved===mode?' chosen48':'')
+    option.setAttribute('aria-pressed',String(saved===mode))
+    option.textContent=t[i+1]+(saved===mode?'   ✓':'')
+    if(!i){
+     const hint=document.createElement('small')
+     hint.textContent=t[4]
+     option.append(hint)
+    }
+    option.onclick=()=>{
+     saved=mode
+     try{localStorage.setItem(key,mode)}catch{}
+     apply()
+     dialog.close()
+    }
+    dialog.append(option)
+   })
+   document.body.append(dialog)
+   dialog.onclose=()=>{dialog.remove();button.focus({preventScroll:true})}
+   dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
+   dialog.showModal()
+   dialog.querySelector                   ('[aria-pressed=true]')?.focus()
+  }
  }
  return {theme,language}
 })()
@@ -453,7 +516,7 @@ globalThis.DagmarCompact=(()=>{
  back:'Ida y vuelta|Round trip|Aller-retour|Ida e volta|Hin und zurück',
  before:'La reserva se confirma al pagar.|Payment confirms your booking.|Le paiement confirme la réservation.|O pagamento confirma sua reserva.|Zahlung bestätigt die Buchung.'
  }
- const t=(key,l)=>choose(words[key],l)
+ const t=(key       ,l        )=>choose(words[key],l)
  let active,layer,pinned=false,timer
  function close(){
  clearTimeout(timer)
@@ -488,8 +551,8 @@ globalThis.DagmarCompact=(()=>{
  }
  function refresh(l=lang()){
  close()
- document.querySelectorAll?.('[data-c45]').forEach(n=>n.textContent=t(n.dataset.c45,l))
- document.querySelectorAll?.('button[data-help]').forEach(b=>{
+ document.querySelectorAll?.             ('[data-c45]').forEach(n=>n.textContent=t(n.dataset.c45,l))
+ document.querySelectorAll?.             ('button[data-help]').forEach(b=>{
  b.setAttribute('aria-label',t('help',l)+' · '+(b.dataset.topic?t(b.dataset.topic,l):b.dataset.label||'Dagmar Rides'))
  b.setAttribute('aria-describedby',b.dataset.help)
  b.setAttribute('aria-expanded','false')
@@ -518,7 +581,7 @@ globalThis.DagmarCompact=(()=>{
  })
  document.addEventListener?.('keydown',e=>{if(e.key==='Escape'&&active){e.preventDefault();close()}},true)
  document.addEventListener?.('invalid',e=>{
- for(let p=e.target.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true
+ for(let p=(e.target           ).parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')(p                      ).open=true
  },true)
  document.addEventListener?.('scroll',()=>{if(active)position()},true)
  globalThis.addEventListener?.('resize',()=>{if(active)position()})
@@ -540,7 +603,7 @@ globalThis.RideOutlook=(()=>{
  }
  function mergeShips(local,port){
  const days=port?.days||[]
- const map=new Map((local||[]).filter(x=>!port?.start||x.fecha<port.start||x.fecha>=port.end).map(x=>[x.fecha,x]))
+ const map=new Map                                       ((local||[]).filter(x=>!port?.start||x.fecha<port.start||x.fecha>=port.end).map(x=>[x.fecha,x]))
  for(const row of days)map.set(row.fecha,row)
  return Array.from(map.values()).sort((a,b)=>a.fecha.localeCompare(b.fecha))
  }
@@ -556,7 +619,7 @@ globalThis.RideOutlook=(()=>{
  }
  return fraction
  }
- function make(d,models,events,ships,ops={},now=Date.now()){
+ function make(d,models,events,ships,ops         ={},now=Date.now()){
  const legs=[]
  for(const [i,time] of [d.pickup,d.back].filter(Boolean).entries()){
  const start=parse(time)
@@ -655,7 +718,7 @@ globalThis.RideOutlook=(()=>{
 ;
 // All trip tools use the authenticated, same-origin API. No third-party JS is loaded.
 globalThis.RideRoom=(()=>{
- const msg={
+ const msg                      ={
  share:'Compartir mi ubicación|Share my location|Partager ma position|Compartilhar localização|Standort teilen',
  stop:'Dejar de compartir|Stop sharing|Arrêter le partage|Parar de compartilhar|Freigabe beenden',
  where:'Ubicación en el mapa|Location on map|Position sur la carte|Localização no mapa|Standort auf der Karte',
@@ -681,8 +744,8 @@ globalThis.RideRoom=(()=>{
  repeat:'Puedes volver a dejar propina antes y después del viaje.|You may tip again before and after the ride.|Vous pouvez laisser plusieurs pourboires avant et après la course.|Pode dar gorjetas antes e depois da viagem.|Weitere Trinkgelder vor und nach der Fahrt möglich.'
  }
  const tr=(lang,k)=>msg[k]?.split('|')[Math.max(0,['es','en','fr','pt','de'].indexOf(lang))]||k
- function node(parent,tag,title,cls){
- const e=document.createElement(tag)
+ function node(parent            ,tag       ,title        ,cls        ){
+ const e=document.createElement(tag)           
  if(title!=null)e.textContent=title
  if(cls)e.className=cls
  if(tag==='button')e.type='button'
@@ -716,7 +779,7 @@ globalThis.RideRoom=(()=>{
  const note=node(root,'small',demo?t('demo'):'')
  const button=node(root,'button',t(demo?'local':'share'),'share44')
  const targets=node(root,'div')
- const room={sid,id,button,note,t,api,demo,work:Promise.resolve(),key:sid+lang,targets}
+ const room={clear:undefined                        ,watch:undefined                    ,timer:undefined                                            ,sid,id,button,note,t,api,demo,work:Promise.resolve(),key:sid+lang,targets}
  root.room=room;room.clear=()=>{if(root.room===room)show([])}
  button.onclick=()=>{
  if(session?.sid===sid){stop();return}
@@ -800,15 +863,15 @@ globalThis.RideWait=(()=>{
  bill:'Minutos cobrados|Billed minutes|Minutes facturées|Minutos cobrados|Berechnete Minuten'
  }
  const text=(lang,key)=>lines[key].split('|')[['es','en','fr','pt','de'].indexOf(lang)]||''
- const span=n=>[Math.floor(Math.max(0,n)/60000),Math.floor(Math.max(0,n)/1000)%60].map(x=>String(x).padStart(2,'0')).join(':')
- function current(r,now=Date.now(),index=r.stage?.startsWith('return_')?1:0){
+ const span=(n       )=>[Math.floor(Math.max(0,n)/60000),Math.floor(Math.max(0,n)/1000)%60].map(x=>String(x).padStart(2,'0')).join(':')
+ function current(r           ,now=Date.now(),index=r.stage?.startsWith('return_')?1:0){
  const d=r.d||r,start=d.schedule?.[index],grace=d.grace?.[index],arrival=r['arrival'+index],board=r['board'+index]
  if(!start||!arrival||!grace||!board&&(r.status!=='confirmed'||r.stage!==['arrived','return_arrived'][index]))return null
  const at=board||now,base=Math.max(start,arrival),end=base+grace*60000
  const mins=Math.min(30,Math.max(0,Math.floor((at-end)/60000)))
  return {grace,base,end,elapsed:Math.max(0,at-arrival),early:Math.max(0,base-at),left:Math.max(0,end-Math.max(base,at)),mins,cents:board?r['amount'+index]:50*mins,stopped:!!board}
  }
- function canCancel(r,now=Date.now()){
+ function canCancel(r           ,now=Date.now()){
  if(r.status!=='confirmed'||!['arrived','return_arrived'].includes(r.stage)||!['paid','held'].includes(r.payment))return false
  const w=current(r,now)
  return !!w&&!w.stopped&&Number.isFinite(w.end)&&now>=w.end
@@ -852,7 +915,7 @@ globalThis.DagmarTip=(()=>{
  detail.setAttribute('aria-live','polite')
  const aside=write('details',root,'fold45 tipDetails45'),caption=write('summary',aside)
  aside.append(note)
- let index=0,base=0,mode='request',onChange=()=>{}
+ let index=0,base=0,mode='request',onChange                    =()=>{}
  function value(){
  if(index===0)return 0
  if(index!==4){const cents=Math.round(base*choices[index]/100);return cents>=100&&cents<=50000?cents:null}
@@ -873,7 +936,7 @@ globalThis.DagmarTip=(()=>{
  onChange(n)
  }
  input.oninput=paint
- return {value,reset(){index=0;input.value='';base=0;aside.open=false;paint()},show(amount,phase='request',cb=()=>{}){if(phase!==mode)index=0;mode=phase;base=amount;onChange=cb;paint()},approve(){
+ return {value,reset(){index=0;input.value='';base=0;aside.open=false;paint()},show(amount,phase='request',cb                    =()=>{}){if(phase!==mode)index=0;mode=phase;base=amount;onChange=cb;paint()},approve(){
  const n=value()
  if(n==null){input.focus();return false}
  return !n||confirm(t('tip')+' '+money(n)+' USD'+(base&&mode!=='after'?' · '+t(mode==='request'?'total':'full')+' '+money(base+n):'')+'\n\n'+t('confirm')+'\n'+DagmarCompact.t('keep',language()))
@@ -885,7 +948,7 @@ globalThis.DagmarTip=(()=>{
 const lx48=s=>s.split('|')[langs.indexOf($('lang').value)]||s.split('|')[0]
 const events48=new Set()
 let demoChannel48
-async function signal48(kind,extra={}){
+async function signal48(kind       ,extra                       ={}){
  if(!data||document.hidden||!data.cents&&kind!=='change')return
  const id=kind+data.reference+data.cents
  if(kind!=='change'&&events48.has(id))return
@@ -1011,7 +1074,7 @@ const flow50=(()=>{
   const target=listing().find(r=>r.reference===ref&&r.status==='awaiting_payment')
   if(target)location.assign(url(target))
  }
- function directory(change){
+ function directory(change                                           ){
   if(demoTrip&&change?.status==='awaiting_payment'){
    const ref=change.id.slice(0,8)
    RideAlerts.post({kind:'offer',id:ref,ref,cents:change.cents})
@@ -1062,7 +1125,7 @@ const flow50=(()=>{
    const route=[...d.route]
    if(d.newDestination)route[route.length-1]=d.newDestination
    const link=el(detail,'a',L('Abrir ruta|Open route|Ouvrir le trajet|Abrir rota|Route öffnen')+' ↗')
-   const q=new URLSearchParams({api:1,origin:route[0],destination:route.at(-1),travelmode:'driving'})
+   const q=new URLSearchParams({api:'1',origin:route[0],destination:route.at(-1),travelmode:'driving'})
    if(route.length>2)q.set('waypoints',route.slice(1,-1).join('|'))
    link.href='https://www.google.com/maps/dir/?'+q;link.target='_blank';link.rel='noreferrer noopener'
   }
@@ -1211,10 +1274,10 @@ function rideMap(parent,r,chooseTrip){
  z=Math.min(16,Math.max(1,Math.floor(Math.log2(ratio/256))))
  dirty=false;paint()
  }
- function draw(tag,attrs,text){
+ function draw(tag       ,attrs                       ,text               ){
  const n=document.createElementNS('http://www.w3.org/2000/svg',tag)
  for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v))
- if(text!=null)n.textContent=text
+ if(text!=null)n.textContent=String(text)
  svg.append(n)
  }
  function paint(){
@@ -1222,7 +1285,7 @@ function rideMap(parent,r,chooseTrip){
  const [w,h]=size(),s=scale(),left=cx*s-w/2,top=cy*s-h/2
  const px=point=>{const [x,y]=merc(point);return [x*s-left,y*s-top]}
  const line=path=>path.map(p=>px(p).join(',')).join(' ')
- const have=new Map([...tiles.children].map(img=>[img.dataset.key,img]))
+ const have=new Map(([...tiles.children]             ).map(img=>[img.dataset.key,img]))
  if(stage.clientWidth&&location.protocol!=='file:')for(let i=Math.floor(left/256);i<=(left+w)/256;i++)for(let j=Math.floor(top/256);j<=(top+h)/256;j++){
  if(i<0||j<0||i>=2**z||j>=2**z)continue
  const key=z+'/'+i+'/'+j
@@ -1285,7 +1348,7 @@ function rideMap(parent,r,chooseTrip){
  const b=btn(controls,glyph,fn);b.setAttribute('aria-label',title);b.title=title
  }
  let pan
- stage.onpointerdown=e=>{if(!geo||e.target.closest('button,a'))return;stage.setPointerCapture(e.pointerId);pan=[e.clientX,e.clientY,cx,cy]}
+ stage.onpointerdown=e=>{if(!geo||(e.target           ).closest('button,a'))return;stage.setPointerCapture(e.pointerId);pan=[e.clientX,e.clientY,cx,cy]}
  stage.onpointermove=e=>{if(!pan)return;dirty=true;cx=pan[2]-(e.clientX-pan[0])/scale();cy=pan[3]-(e.clientY-pan[1])/scale();paint()}
  stage.onlostpointercapture=stage.onpointercancel=stage.onpointerup=()=>pan=null
  stage.onkeydown=e=>{
@@ -1293,8 +1356,8 @@ function rideMap(parent,r,chooseTrip){
  if(['+','-','='].includes(e.key))zoom(e.key==='-'?-1:1)
  if(!e.key.startsWith('Arrow'))return
  e.preventDefault();dirty=true
- cx+=((e.key==='ArrowRight')-(e.key==='ArrowLeft'))*40/scale()
- cy+=((e.key==='ArrowDown')-(e.key==='ArrowUp'))*40/scale();paint()
+ cx+=(Number(e.key==='ArrowRight')-Number(e.key==='ArrowLeft'))*40/scale()
+ cy+=(Number(e.key==='ArrowDown')-Number(e.key==='ArrowUp'))*40/scale();paint()
  }
  const clock=t=>new Date(t).toLocaleTimeString('en-GB',{timeZone:'America/Chicago',hour:'2-digit',minute:'2-digit'})
  const routeLabel=tr('Ruta|Route|Trajet|Rota|Route')
@@ -1439,8 +1502,8 @@ function rideMap(parent,r,chooseTrip){
   const observer=new ResizeObserver(()=>{if(!stage.isConnected)return observer.disconnect();if(geo&&stage.clientWidth)dirty?paint():fit()})
   observer.observe(stage)
  }
- if(r.passenger||active||parent.open||innerWidth>800&&parent.open!==false)launch.onclick()
- else if(parent.tagName==='DETAILS')parent.addEventListener('toggle',()=>{if(parent.open&&!launch.hidden)launch.onclick()})
+ if(r.passenger||active||parent.open||innerWidth>800&&parent.open!==false)launch.click()
+ else if(parent.tagName==='DETAILS')parent.addEventListener('toggle',()=>{if(parent.open&&!launch.hidden)launch.click()})
  if(typeof globalThis.matchMedia==='function'&&active){
   const timer=setInterval(()=>{
    if(!box.isConnected)return clearInterval(timer)
@@ -1513,7 +1576,7 @@ const demoRoads=(()=>{
  }
  function listen(apply){
   start()
-  const valid=x=>x&&typeof x==='object'&&Object.values(x).every(c=>c?.checked>Date.now()-3600000&&Array.isArray(c.path)&&c.path.length<=2000&&c.path.every(RideMaps.valid)&&c.points?.length===2&&c.points.every(RideMaps.valid))
+  const valid=x=>x&&typeof x==='object'&&Object.values                                                  (x).every(c=>c?.checked>Date.now()-3600000&&Array.isArray(c.path)&&c.path.length<=2000&&c.path.every(RideMaps.valid)&&c.points?.length===2&&c.points.every(RideMaps.valid))
   if(channel){
    channel.onmessage=e=>{if(valid(e.data)){try{sessionStorage.setItem(preview,JSON.stringify(e.data))}catch{}apply(e.data)}}
    channel.postMessage('read')
@@ -1529,7 +1592,7 @@ globalThis.RidePreview=(()=>{
  let channel
  const list=()=>{try{return JSON.parse(sessionStorage.getItem(key)||'[]').filter(x=>Date.now()-x.created<86400000)}catch{return []}}
  const get=id=>list().find(r=>r.id===id)
- const watch=new Set()
+ const watch=new Set                                    ()
  function write(r,broadcast=true){
   const all=list().filter(x=>x.id!==r.id)
   if(!r.deleted)all.unshift(r)
@@ -1556,11 +1619,11 @@ globalThis.RidePreview=(()=>{
 globalThis.DR=(()=>{
 const policy='DR-2026-12-v2'
 const schedule=[[60,0],[30,35],[15,50],[-Infinity,75]]
-const refs=[
+const refs                                =[
  ['IAH → Houston',21,30,7900],['HOU → Houston',17,29,5800],
  ['HOU → Galveston',42,52,10700],['Houston → Galveston',54,64,18000]
 ]
-function reference(route,miles){
+function reference(route         ,miles       ){
  if(route.length!==2)return null
  const [a,b]=route.map(x=>x.toLowerCase()),airport=/\biah\b|bush intercontinental/.test(a)?1:/\bhou\b|hobby airport/.test(a)?2:0
  if(/\b(iah|hou)\b|airport|intercontinental/.test(b))return null
@@ -1568,7 +1631,7 @@ function reference(route,miles){
  const ref=refs[index]
  return ref&&Math.abs(miles/ref[1]-1)<=.15?ref:null
 }
-function leg({time,miles,minutes,route,traffic,weather,holiday,event,live,period}){
+function leg({time,miles,minutes,route,traffic,weather,holiday,event,live,period}                                                                                                                                                      ){
  const h=Number(time.slice(11,13)),wd=new Date(time.slice(0,10)+'T12:00Z').getUTCDay()%6!==0
  const rush=wd&&((h>=7&&h<9)||(h>=16&&h<19))
  const night=!period||period==='auto'?h<6||h>=22:period==='dawn'||period==='night'
@@ -1583,14 +1646,14 @@ function leg({time,miles,minutes,route,traffic,weather,holiday,event,live,period
  const target=ref?Math.floor(.9*ref[3]):Infinity
  return {floor,base,ref,percent,factors,cents:Math.max(floor,Math.min(base,target))}
 }
-function quote(d){
+function quote(d            ){
  const legs=[d.pickup,d.back].filter(Boolean).map((time,i)=>{
  const a=d.inputs?.[i]||{}
  return leg({time,miles:d.miles,minutes:d.minutes,route:i?d.route.slice().reverse():d.route,traffic:a.traffic,weather:a.weather,period:a.period,live:!i&&a.live===true,event:a.event===true,holiday:a.holiday===true})
  })
  return {legs,cents:legs.reduce((s,a)=>s+a.cents,0),floor:legs.reduce((s,a)=>s+a.floor,0)}
 }
-function cancel({total,returnCents=0,first,second,paidAt,stage,arrivedAt,driver,now}){
+function cancel({total,returnCents=0,first,second,paidAt,stage,arrivedAt,driver,now}            ){
  const back=stage.startsWith('return_')
  if(['riding','return_riding','done'].includes(stage))return null
  const time=back?second:first
@@ -1602,7 +1665,7 @@ function cancel({total,returnCents=0,first,second,paidAt,stage,arrivedAt,driver,
  const fee=Math.round(basis*rate/100)
  return {rate,basis,fee,refund:paidAt?(back?returnCents:total)-fee:0,late,back}
 }
-function noShow(opts){
+function noShow(opts            ){
  const p=cancel(opts)
  if(!p||p.late||!opts.paidAt||!opts.arrivedAt||!['arrived','return_arrived'].includes(opts.stage)||opts.now-opts.paidAt<300000)return null
  const t=p.back?opts.second:opts.first
@@ -1623,7 +1686,7 @@ const defaults={
 }
 const bounds={change:[0,24],perMile:[.05,10],gas:[.1,25],mpg:[1,150],maintenance:[0,5],tires:[0,5],depreciation:[0,10],insurance:[0,30000],fixed:[0,30000],monthlyMiles:[1,50000],minimumHourly:[25,300],hourly:[25,300],startup:[0,150],prep:[0,120],boarding:[0,120],stop:[0,120],airport:[0,120],port:[0,120],fallbackMiles:[0,500],fallbackMins:[0,720],standby:[0,360],minimum:[1,500],base:[0,200],mileRate:[0,20],minuteRate:[0,10],cardPct:[0,15],cardFixed:[0,5],discount:[0,25],emptyAfter:[0,100]}
 const point=p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&Math.abs(p[0])<=180&&Math.abs(p[1])<=90
-function config(v={}){
+function config(v                         ={}){
  const p={...defaults}
  for(const [k,[min,max]] of Object.entries(bounds)){
  const n=v[k]??p[k]
@@ -1644,7 +1707,7 @@ function costs(p){
 }
 const fmt=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Chicago',dateStyle:'short',timeStyle:'short',hourCycle:'h23'})
 const ct=ms=>fmt.format(ms).replace(' ','T')
-function instant(s){
+function instant(s       )                 {
  if(!s)return
  return [5,6].map(h=>Date.parse(s+'Z')+h*3600000).find(ms=>Number.isFinite(ms)&&ct(ms)===s)
 }
@@ -1670,7 +1733,7 @@ function zones(text){
  return {airport:/\b(iah|hou|airport|aeropuerto|intercontinental|george bush)\b/i.test(text),
  port:/cruise|crucero|port of galveston|puerto de galveston|terminal (10|16|25|28)/i.test(text)}
 }
-function fare(d,models=[],settings={},now=Date.now()){
+function fare(d            ,models                     =[],settings                         ={},now=Date.now()){
  const p=config(settings),{unit}=costs(p),hr=p.hourly/60
  const legs=[]
  for(const [i,time] of [d.pickup,d.back].filter(Boolean).entries()){
@@ -1774,11 +1837,11 @@ function fare(d,models=[],settings={},now=Date.now()){
  const trim=Math.ceil(gap*(1-p.cardPct/100)/perMinute)
  return {v:42,at:now,processing,costWithStripe:sum("operating")+processing,legs,cents,floor,aim,viable,ceiling,benchmark,historical:!provided.length&&!!historical,market:d.market||{},discount:p.discount,trim,gap,thresholdHour,suggestedHour,minimumHourly:p.minimumHourly,hourly:p.hourly,operating:sum('operating'),pct:p.cardPct,fixed:p.cardFixed,net,margin:sum('margin'),miles:sum('miles'),minutes}
 }
-function fee(q,cents){
+function fee(q                            ,cents       ){
  if(!cents)return 0
  return Math.round(cents*(q.pct??2.9)/100+1e-8)+Math.round(100*(q.fixed??.30))
 }
-function hourAt(q,cents){
+function hourAt(q                                                          ,cents       ){
  const net=cents-fee(q,cents)-q.operating
  return Math.round(net*60/Math.max(1,q.minutes))/100
 }
@@ -1827,7 +1890,7 @@ function demoStart(done=false){
  picker.show(0,'reset')
  render()
 }
-function demoAction(pay,cancel,after,tip){
+function demoAction(pay        ,cancel        ,after        ,tip       ){
  if(pay||after){
  const held=pay?holdValue():0
  data.tip=tip;data.tipKind=tip?after?'after':'booking':null
@@ -1965,7 +2028,7 @@ function paintRoom(d,due){
  $('resume44').onclick=()=>sendExtra(open)
  }
 }
-async function sendExtra(open){
+async function sendExtra(open                          ){
  if(sendingExtra||busy)return
  const tip=open?.cents||picker.value()
  if(!tip||!open&&!picker.approve())return
@@ -2108,7 +2171,7 @@ async function action(pay=false,recheck=false,cancel=false,after=false){
  if(demoTrip){demoAction(pay,cancel,after,tip);return}
  busy=true;$('pay').disabled=$('tipOnly').disabled=true
  try{
- const r=await fetch(after?'/tip':cancel?'/cancel':pay?'/checkout':'/track',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({access,recheck,includeTrip:true,knownRoutes:Object.fromEntries(Object.entries(data?.shared||{}).map(([i,r])=>[i,r.revision])),...(pay||after?{cents:data.cents,total:data.cents+tip,hold,holdAccepted:!!hold,policy:data.policy,tip,tipConfirmed:tip>0}:{}),...(cancel?{email:$('email').value,fee:data.cancellation.fee,refund:data.cancellation.refund}:{})}),signal:AbortSignal.timeout(16000)})
+ const r=await fetch(after?'/tip':cancel?'/cancel':pay?'/checkout':'/track',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({access,recheck,includeTrip:true,knownRoutes:Object.fromEntries(Object.entries                   (data?.shared||{}).map(([i,r])=>[i,r.revision])),...(pay||after?{cents:data.cents,total:data.cents+tip,hold,holdAccepted:!!hold,policy:data.policy,tip,tipConfirmed:tip>0}:{}),...(cancel?{email:$('email').value,fee:data.cancellation.fee,refund:data.cancellation.refund}:{})}),signal:AbortSignal.timeout(16000)})
  if(r.status===404&&!pay&&!after&&!cancel){flow50.remember(null);location.replace('pending.html');return}
  if(!r.ok)throw Error()
  const j=await r.json()
@@ -2117,7 +2180,7 @@ async function action(pay=false,recheck=false,cancel=false,after=false){
  if(pay||after){if(new URL(j.url).origin!=='https://checkout.stripe.com')throw Error()
  try{sessionStorage.setItem('lang',$('lang').value)}catch{}
  location.assign(j.url);return}
- for(const [i,r] of Object.entries(j.shared||{}))if(r.same&&r.revision===data?.shared?.[i]?.revision)j.shared[i]=data.shared[i]
+ for(const [i,r] of Object.entries                                 (j.shared||{}))if(r.same&&r.revision===data?.shared?.[i]?.revision)j.shared[i]=data.shared[i]
  data=j;drift=j.clock?j.clock-Date.now():0;render();$('pay').disabled=false
  }catch{$('error').textContent=t(cancel?'closeError':'error');$('pay').hidden=$('tipOnly').hidden=true}
  finally{busy=false}
@@ -2136,7 +2199,7 @@ if(typeof globalThis.matchMedia==='function'){
  $('termsOK').onchange=()=>{if($('termsOK').checked&&data?.status==='awaiting_payment')signal48('accepted')}
 }
 if(typeof globalThis.matchMedia==='function'&&((!demoTrip&&!access)||(demoTrip&&!params.has('request')&&params.get('preview')!=='3'&&/(pending|myreservations)\.html$/.test(location.pathname)))){
- flow50.directory();$('lang').onchange=flow50.directory
+ flow50.directory();$('lang').onchange=()=>flow50.directory()
  if(demoTrip)RidePreview.watch.add(flow50.directory);else{flow50.refreshList();setInterval(flow50.refreshList,12000)}
 }else if(demoTrip)demoStart();else{render();action(false,true)}
 function checkUpdates(){if(!demoTrip&&!document.hidden&&access)action()}

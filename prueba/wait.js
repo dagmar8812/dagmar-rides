@@ -13,15 +13,15 @@ globalThis.RideWait=(()=>{
  bill:'Minutos cobrados|Billed minutes|Minutes facturées|Minutos cobrados|Berechnete Minuten'
  }
  const text=(lang,key)=>lines[key].split('|')[['es','en','fr','pt','de'].indexOf(lang)]||''
- const span=n=>[Math.floor(Math.max(0,n)/60000),Math.floor(Math.max(0,n)/1000)%60].map(x=>String(x).padStart(2,'0')).join(':')
- function current(r,now=Date.now(),index=r.stage?.startsWith('return_')?1:0){
+ const span=(n       )=>[Math.floor(Math.max(0,n)/60000),Math.floor(Math.max(0,n)/1000)%60].map(x=>String(x).padStart(2,'0')).join(':')
+ function current(r           ,now=Date.now(),index=r.stage?.startsWith('return_')?1:0){
  const d=r.d||r,start=d.schedule?.[index],grace=d.grace?.[index],arrival=r['arrival'+index],board=r['board'+index]
  if(!start||!arrival||!grace||!board&&(r.status!=='confirmed'||r.stage!==['arrived','return_arrived'][index]))return null
  const at=board||now,base=Math.max(start,arrival),end=base+grace*60000
  const mins=Math.min(30,Math.max(0,Math.floor((at-end)/60000)))
  return {grace,base,end,elapsed:Math.max(0,at-arrival),early:Math.max(0,base-at),left:Math.max(0,end-Math.max(base,at)),mins,cents:board?r['amount'+index]:50*mins,stopped:!!board}
  }
- function canCancel(r,now=Date.now()){
+ function canCancel(r           ,now=Date.now()){
  if(r.status!=='confirmed'||!['arrived','return_arrived'].includes(r.stage)||!['paid','held'].includes(r.payment))return false
  const w=current(r,now)
  return !!w&&!w.stopped&&Number.isFinite(w.end)&&now>=w.end

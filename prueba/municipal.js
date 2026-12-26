@@ -22,7 +22,7 @@ globalThis.RideAgenda=(()=>{
  merge(globalThis.txSchedule)
  function rows(base,today){
  const all=[...base],normalize=s=>s.toLowerCase().split(',')[0].replace(/[^a-z0-9]/g,'')
- for(const feed of Object.values(data))for(const a of feed.events){
+ for(const feed of Object.values                               (data))for(const a of feed.events){
  if(a.fecha<today||all.some(b=>b.fecha===a.fecha&&b.hora_inicio===a.hora_inicio&&normalize(b.nombre||'')===normalize(a.nombre)&&normalize(b.recinto||'')===normalize(a.recinto)))continue
  all.push(a)
  }

@@ -29,12 +29,12 @@ globalThis.RideSuite=(()=>{
  let prompt
  globalThis.addEventListener?.('beforeinstallprompt',e=>{e.preventDefault();prompt=e})
  globalThis.addEventListener?.('appinstalled',()=>{prompt=null})
- function el(p,tag,txt,fn,cls=''){
- const b=document.createElement(tag);if(txt)b.textContent=txt
- if(tag==='button'){b.type='button';b.onclick=fn}
+ function el(p            ,tag       ,txt        ,fn                 ,cls=''){
+ const b=document.createElement(tag)           ;if(txt)b.textContent=txt
+ if(tag==='button'){b.type='button';b.onclick=typeof fn==="function"?()=>fn():null}
  b.className=cls;p.append(b);return b
  }
- function init(sel,role,api){
+ function init(sel        ,role       ,api       ){
  const header=document.querySelector('header'),index=()=>Math.max(0,langs.indexOf(sel.value)),tr=k=>lines[k].split('|')[index()]
  document.body.classList.add('suite48',role+'48')
  const tools=el(header,'div','','','tools48')
@@ -46,7 +46,7 @@ globalThis.RideSuite=(()=>{
  modal.showModal();return modal
  }
  modal.onclick=e=>{if(e.target===modal&&e.clientX<modal.getBoundingClientRect().x)modal.close()}
- function tool(text,fn,path){
+ function tool(text       ,fn            ,path        ){
  const b=el(tools,'button',text,fn)
  if(path)b.innerHTML='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>'
  return b
@@ -83,7 +83,7 @@ globalThis.RideSuite=(()=>{
  },'M4 7h16M4 12h12M4 17h16')
  function refresh(){
  language.innerHTML=flag(index())+' '+langs[index()].toUpperCase()
- for(const [b,k] of [[language,'language'],[install,'install'],[nav,'menu']])b.setAttribute('aria-label',b.title=tr(k))
+ for(const [b,k] of [[language,'language'],[install,'install'],[nav,'menu']]                      )b.setAttribute('aria-label',b.title=tr(k))
  }
  sel.addEventListener('change',()=>{if(role!=='driver')try{localStorage.setItem('dagmar_lang',sel.value)}catch{}refresh()});refresh()
  if(!api&&role!=='ride'&&'serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{})
@@ -135,7 +135,7 @@ globalThis.RideAlerts=(()=>{
   let muted=false,ctx,failed=false,active=null,timer,queue=[],seen=[]
   try{muted=localStorage.getItem(pref)==='off'}catch{}
   try{const keys=JSON.parse(sessionStorage.getItem(viewed)||'[]');if(Array.isArray(keys))seen=keys.slice(-80)}catch{}
-  const tools=document.querySelector('.tools48')
+  const tools=document.querySelector             ('.tools48')
   const trigger=el(tools,'button','',settings);trigger.id='alerts51';trigger.innerHTML=bell;trigger.setAttribute('aria-haspopup','dialog');tools.prepend(trigger)
   const modal=el(document.body,'dialog','',null,'sheet48 alertsSheet51');modal.id='alertSettings51'
   const card=el(document.body,'aside','',null,'ridePop51');card.id='ridePop51';card.hidden=true
@@ -171,7 +171,7 @@ globalThis.RideAlerts=(()=>{
   // Resume inside a trusted gesture, never on page load or during background polling.
   const unlock=e=>{if(e.isTrusted&&!muted&&ctx?.state!=='running')arm()}
   for(const key of ['click','touchend','keydown'])document.addEventListener(key,unlock,{capture:true,passive:true})
-  function chime(kind){
+  function chime(kind       ){
    if(muted||!ctx||ctx.state!=='running')return false
    const tones=kind==='request'||kind==='sent'?[659.26,880]:[523.25,659.26,783.99]
    try{
@@ -191,7 +191,7 @@ globalThis.RideAlerts=(()=>{
     return true
    }catch{failed=true;state();return false}
   }
-  function setMuted(value){
+  function setMuted(value        ){
    muted=value;failed=false
    try{localStorage.setItem(pref,muted?'off':'on')}catch{}
    if(!muted)arm()
@@ -316,10 +316,10 @@ globalThis.RideAlerts=(()=>{
 globalThis.RideMaps=(()=>{
  const maps='https://www.google.com/maps/'
  const external=s=>/(?:https?:\/\/|www\.|maps\.app\.goo\.gl|goo\.gl\/maps|(?:^|\s)\w+:\/\/)/i.test(String(s||''))
- const valid=a=>Array.isArray(a)&&a.length===2&&a.every(Number.isFinite)&&Math.abs(a[0])<=180&&Math.abs(a[1])<=85
+ const valid=(a        )                     =>Array.isArray(a)&&a.length===2&&a.every(Number.isFinite)&&Math.abs(a[0])<=180&&Math.abs(a[1])<=85
  const coord=a=>valid(a)?a.slice().reverse().map(n=>n.toFixed(6)).join(','):''
  const tidy=s=>String(s||'').replace(/(?:,?\s+(?:apartment|apt\.?|suite|ste\.?|unit|apto\.?|apartamento|piso|floor|fl\.)\s*#?\s*[\w-]+|\s+#\s*[\w-]+)/ig,'').replace(/\s+/g,' ').trim().slice(0,190)
- function point(raw){
+ function point(raw        ){
  let s=String(raw||'').trim()
  if(s.length>4096)return
  if(external(s)){
@@ -400,21 +400,84 @@ globalThis.DagmarDevice=(()=>{
  const list=navigator.languages?.length?navigator.languages:[navigator.language||'es']
  return list.map(s=>s.toLowerCase().split(/[-_]/)[0]).find(s=>['es','en','pt','de','fr'].includes(s))||'es'
  }
- function theme(key,button,paint){
- const media=globalThis.matchMedia?.('(prefers-color-scheme: light)')
- let saved
- try{saved=localStorage.getItem(key)}catch{}
- const apply=light=>{
- root.classList.toggle('light',light)
- const meta=document.querySelector?.('meta[name="theme-color"]')
- if(meta)meta.content=light?'#f2f6fa':'#08131f'
- button.setAttribute('aria-pressed',String(light))
- if(paint)paint(light);else button.textContent=light?'☾':'☀'
+                                
+ const labels                                 ={
+  es:['Apariencia','Automático','Claro','Oscuro','Seguir el sistema','Cerrar'],
+  en:['Appearance','Automatic','Light','Dark','Follow system settings','Close'],
+  fr:['Apparence','Automatique','Clair','Sombre','Suivre le système','Fermer'],
+  pt:['Aparência','Automático','Claro','Escuro','Seguir o sistema','Fechar'],
+  de:['Darstellung','Automatisch','Hell','Dunkel','Systemeinstellung verwenden','Schließen']
  }
- function follow(){if(!saved)apply(!!media?.matches)}
- media?.addEventListener?.('change',follow)
- apply(saved?saved==='light':!!media?.matches)
- button.onclick=()=>{saved=root.classList.contains('light')?'dark':'light';const change=()=>apply(saved==='light');if(document.startViewTransition&&!globalThis.matchMedia?.('(prefers-reduced-motion:reduce)').matches)document.startViewTransition(change);else change();try{localStorage.setItem(key,saved)}catch{}}
+ function theme(key       ,button            ,paint                       ){
+  const media=globalThis.matchMedia?.('(prefers-color-scheme: light)')
+  const modes       =['auto','light','dark']
+  const valid=(v        )     =>v==='dark'||v==='light'?v:'auto'
+  let saved     ='auto'
+  try{saved=valid(localStorage.getItem(key))}catch{}
+  const lang=document.getElementById(button.id==='driverTheme'?'driverLang48':button.id==='tripTheme'?'lang':'language')                     
+  const words=()=>labels[lang?.value]||labels[root.lang]||labels[language()]||labels.es
+  const apply=()=>{
+   const light=saved==='auto'?!!media?.matches:saved==='light'
+   root.classList.toggle('light',light)
+   root.setAttribute('data-theme',saved)
+   if(root.style)root.style.colorScheme=light?'light':'dark'
+   const meta=document.querySelector?.                 ('meta[name="theme-color"]')
+   if(meta)meta.content=light?'#f2f6fa':'#08131f'
+   const t=words()
+   button.setAttribute('aria-label',button.title=t[0]+' · '+t[1+modes.indexOf(saved)])
+   button.setAttribute('aria-haspopup','dialog')
+   if(paint)paint(!light)
+   else button.textContent=light?'☀':'☾'
+  }
+  const follow=()=>{if(saved==='auto')apply()}
+  if(media?.addEventListener)media.addEventListener('change',follow)
+  else media?.addListener?.(follow)
+  globalThis.addEventListener?.('storage',e=>{if(e.key===key||e.key===null){saved=valid(e.newValue);apply()}})
+  lang?.addEventListener?.('change',apply)
+  apply()
+  button.onclick=()=>{
+   const t=words()
+   const dialog=document.createElement('dialog')
+   dialog.id='appearance51'
+   dialog.className='sheet48'
+   dialog.setAttribute('aria-label',t[0])
+   const head=document.createElement('div')
+   head.className='head48'
+   const title=document.createElement('strong')
+   title.textContent=t[0]
+   const close=document.createElement('button')
+   close.type='button'
+   close.textContent='×'
+   close.setAttribute('aria-label',t[5])
+   close.onclick=()=>dialog.close()
+   head.append(title,close)
+   dialog.append(head)
+   modes.forEach((mode,i)=>{
+    const option=document.createElement('button')
+    option.type='button'
+    option.dataset.mode=mode
+    option.className='item48'+(saved===mode?' chosen48':'')
+    option.setAttribute('aria-pressed',String(saved===mode))
+    option.textContent=t[i+1]+(saved===mode?'   ✓':'')
+    if(!i){
+     const hint=document.createElement('small')
+     hint.textContent=t[4]
+     option.append(hint)
+    }
+    option.onclick=()=>{
+     saved=mode
+     try{localStorage.setItem(key,mode)}catch{}
+     apply()
+     dialog.close()
+    }
+    dialog.append(option)
+   })
+   document.body.append(dialog)
+   dialog.onclose=()=>{dialog.remove();button.focus({preventScroll:true})}
+   dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
+   dialog.showModal()
+   dialog.querySelector                   ('[aria-pressed=true]')?.focus()
+  }
  }
  return {theme,language}
 })()
@@ -453,7 +516,7 @@ globalThis.DagmarCompact=(()=>{
  back:'Ida y vuelta|Round trip|Aller-retour|Ida e volta|Hin und zurück',
  before:'La reserva se confirma al pagar.|Payment confirms your booking.|Le paiement confirme la réservation.|O pagamento confirma sua reserva.|Zahlung bestätigt die Buchung.'
  }
- const t=(key,l)=>choose(words[key],l)
+ const t=(key       ,l        )=>choose(words[key],l)
  let active,layer,pinned=false,timer
  function close(){
  clearTimeout(timer)
@@ -488,8 +551,8 @@ globalThis.DagmarCompact=(()=>{
  }
  function refresh(l=lang()){
  close()
- document.querySelectorAll?.('[data-c45]').forEach(n=>n.textContent=t(n.dataset.c45,l))
- document.querySelectorAll?.('button[data-help]').forEach(b=>{
+ document.querySelectorAll?.             ('[data-c45]').forEach(n=>n.textContent=t(n.dataset.c45,l))
+ document.querySelectorAll?.             ('button[data-help]').forEach(b=>{
  b.setAttribute('aria-label',t('help',l)+' · '+(b.dataset.topic?t(b.dataset.topic,l):b.dataset.label||'Dagmar Rides'))
  b.setAttribute('aria-describedby',b.dataset.help)
  b.setAttribute('aria-expanded','false')
@@ -518,7 +581,7 @@ globalThis.DagmarCompact=(()=>{
  })
  document.addEventListener?.('keydown',e=>{if(e.key==='Escape'&&active){e.preventDefault();close()}},true)
  document.addEventListener?.('invalid',e=>{
- for(let p=e.target.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true
+ for(let p=(e.target           ).parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')(p                      ).open=true
  },true)
  document.addEventListener?.('scroll',()=>{if(active)position()},true)
  globalThis.addEventListener?.('resize',()=>{if(active)position()})
@@ -540,7 +603,7 @@ globalThis.RideOutlook=(()=>{
  }
  function mergeShips(local,port){
  const days=port?.days||[]
- const map=new Map((local||[]).filter(x=>!port?.start||x.fecha<port.start||x.fecha>=port.end).map(x=>[x.fecha,x]))
+ const map=new Map                                       ((local||[]).filter(x=>!port?.start||x.fecha<port.start||x.fecha>=port.end).map(x=>[x.fecha,x]))
  for(const row of days)map.set(row.fecha,row)
  return Array.from(map.values()).sort((a,b)=>a.fecha.localeCompare(b.fecha))
  }
@@ -556,7 +619,7 @@ globalThis.RideOutlook=(()=>{
  }
  return fraction
  }
- function make(d,models,events,ships,ops={},now=Date.now()){
+ function make(d,models,events,ships,ops         ={},now=Date.now()){
  const legs=[]
  for(const [i,time] of [d.pickup,d.back].filter(Boolean).entries()){
  const start=parse(time)
@@ -655,7 +718,7 @@ globalThis.RideOutlook=(()=>{
 ;
 // All trip tools use the authenticated, same-origin API. No third-party JS is loaded.
 globalThis.RideRoom=(()=>{
- const msg={
+ const msg                      ={
  share:'Compartir mi ubicación|Share my location|Partager ma position|Compartilhar localização|Standort teilen',
  stop:'Dejar de compartir|Stop sharing|Arrêter le partage|Parar de compartilhar|Freigabe beenden',
  where:'Ubicación en el mapa|Location on map|Position sur la carte|Localização no mapa|Standort auf der Karte',
@@ -681,8 +744,8 @@ globalThis.RideRoom=(()=>{
  repeat:'Puedes volver a dejar propina antes y después del viaje.|You may tip again before and after the ride.|Vous pouvez laisser plusieurs pourboires avant et après la course.|Pode dar gorjetas antes e depois da viagem.|Weitere Trinkgelder vor und nach der Fahrt möglich.'
  }
  const tr=(lang,k)=>msg[k]?.split('|')[Math.max(0,['es','en','fr','pt','de'].indexOf(lang))]||k
- function node(parent,tag,title,cls){
- const e=document.createElement(tag)
+ function node(parent            ,tag       ,title        ,cls        ){
+ const e=document.createElement(tag)           
  if(title!=null)e.textContent=title
  if(cls)e.className=cls
  if(tag==='button')e.type='button'
@@ -716,7 +779,7 @@ globalThis.RideRoom=(()=>{
  const note=node(root,'small',demo?t('demo'):'')
  const button=node(root,'button',t(demo?'local':'share'),'share44')
  const targets=node(root,'div')
- const room={sid,id,button,note,t,api,demo,work:Promise.resolve(),key:sid+lang,targets}
+ const room={clear:undefined                        ,watch:undefined                    ,timer:undefined                                            ,sid,id,button,note,t,api,demo,work:Promise.resolve(),key:sid+lang,targets}
  root.room=room;room.clear=()=>{if(root.room===room)show([])}
  button.onclick=()=>{
  if(session?.sid===sid){stop();return}
@@ -789,11 +852,11 @@ globalThis.RideRoom=(()=>{
 globalThis.DR=(()=>{
 const policy='DR-2026-12-v2'
 const schedule=[[60,0],[30,35],[15,50],[-Infinity,75]]
-const refs=[
+const refs                                =[
  ['IAH → Houston',21,30,7900],['HOU → Houston',17,29,5800],
  ['HOU → Galveston',42,52,10700],['Houston → Galveston',54,64,18000]
 ]
-function reference(route,miles){
+function reference(route         ,miles       ){
  if(route.length!==2)return null
  const [a,b]=route.map(x=>x.toLowerCase()),airport=/\biah\b|bush intercontinental/.test(a)?1:/\bhou\b|hobby airport/.test(a)?2:0
  if(/\b(iah|hou)\b|airport|intercontinental/.test(b))return null
@@ -801,7 +864,7 @@ function reference(route,miles){
  const ref=refs[index]
  return ref&&Math.abs(miles/ref[1]-1)<=.15?ref:null
 }
-function leg({time,miles,minutes,route,traffic,weather,holiday,event,live,period}){
+function leg({time,miles,minutes,route,traffic,weather,holiday,event,live,period}                                                                                                                                                      ){
  const h=Number(time.slice(11,13)),wd=new Date(time.slice(0,10)+'T12:00Z').getUTCDay()%6!==0
  const rush=wd&&((h>=7&&h<9)||(h>=16&&h<19))
  const night=!period||period==='auto'?h<6||h>=22:period==='dawn'||period==='night'
@@ -816,14 +879,14 @@ function leg({time,miles,minutes,route,traffic,weather,holiday,event,live,period
  const target=ref?Math.floor(.9*ref[3]):Infinity
  return {floor,base,ref,percent,factors,cents:Math.max(floor,Math.min(base,target))}
 }
-function quote(d){
+function quote(d            ){
  const legs=[d.pickup,d.back].filter(Boolean).map((time,i)=>{
  const a=d.inputs?.[i]||{}
  return leg({time,miles:d.miles,minutes:d.minutes,route:i?d.route.slice().reverse():d.route,traffic:a.traffic,weather:a.weather,period:a.period,live:!i&&a.live===true,event:a.event===true,holiday:a.holiday===true})
  })
  return {legs,cents:legs.reduce((s,a)=>s+a.cents,0),floor:legs.reduce((s,a)=>s+a.floor,0)}
 }
-function cancel({total,returnCents=0,first,second,paidAt,stage,arrivedAt,driver,now}){
+function cancel({total,returnCents=0,first,second,paidAt,stage,arrivedAt,driver,now}            ){
  const back=stage.startsWith('return_')
  if(['riding','return_riding','done'].includes(stage))return null
  const time=back?second:first
@@ -835,7 +898,7 @@ function cancel({total,returnCents=0,first,second,paidAt,stage,arrivedAt,driver,
  const fee=Math.round(basis*rate/100)
  return {rate,basis,fee,refund:paidAt?(back?returnCents:total)-fee:0,late,back}
 }
-function noShow(opts){
+function noShow(opts            ){
  const p=cancel(opts)
  if(!p||p.late||!opts.paidAt||!opts.arrivedAt||!['arrived','return_arrived'].includes(opts.stage)||opts.now-opts.paidAt<300000)return null
  const t=p.back?opts.second:opts.first
@@ -856,7 +919,7 @@ const defaults={
 }
 const bounds={change:[0,24],perMile:[.05,10],gas:[.1,25],mpg:[1,150],maintenance:[0,5],tires:[0,5],depreciation:[0,10],insurance:[0,30000],fixed:[0,30000],monthlyMiles:[1,50000],minimumHourly:[25,300],hourly:[25,300],startup:[0,150],prep:[0,120],boarding:[0,120],stop:[0,120],airport:[0,120],port:[0,120],fallbackMiles:[0,500],fallbackMins:[0,720],standby:[0,360],minimum:[1,500],base:[0,200],mileRate:[0,20],minuteRate:[0,10],cardPct:[0,15],cardFixed:[0,5],discount:[0,25],emptyAfter:[0,100]}
 const point=p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&Math.abs(p[0])<=180&&Math.abs(p[1])<=90
-function config(v={}){
+function config(v                         ={}){
  const p={...defaults}
  for(const [k,[min,max]] of Object.entries(bounds)){
  const n=v[k]??p[k]
@@ -877,7 +940,7 @@ function costs(p){
 }
 const fmt=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Chicago',dateStyle:'short',timeStyle:'short',hourCycle:'h23'})
 const ct=ms=>fmt.format(ms).replace(' ','T')
-function instant(s){
+function instant(s       )                 {
  if(!s)return
  return [5,6].map(h=>Date.parse(s+'Z')+h*3600000).find(ms=>Number.isFinite(ms)&&ct(ms)===s)
 }
@@ -903,7 +966,7 @@ function zones(text){
  return {airport:/\b(iah|hou|airport|aeropuerto|intercontinental|george bush)\b/i.test(text),
  port:/cruise|crucero|port of galveston|puerto de galveston|terminal (10|16|25|28)/i.test(text)}
 }
-function fare(d,models=[],settings={},now=Date.now()){
+function fare(d            ,models                     =[],settings                         ={},now=Date.now()){
  const p=config(settings),{unit}=costs(p),hr=p.hourly/60
  const legs=[]
  for(const [i,time] of [d.pickup,d.back].filter(Boolean).entries()){
@@ -1007,11 +1070,11 @@ function fare(d,models=[],settings={},now=Date.now()){
  const trim=Math.ceil(gap*(1-p.cardPct/100)/perMinute)
  return {v:42,at:now,processing,costWithStripe:sum("operating")+processing,legs,cents,floor,aim,viable,ceiling,benchmark,historical:!provided.length&&!!historical,market:d.market||{},discount:p.discount,trim,gap,thresholdHour,suggestedHour,minimumHourly:p.minimumHourly,hourly:p.hourly,operating:sum('operating'),pct:p.cardPct,fixed:p.cardFixed,net,margin:sum('margin'),miles:sum('miles'),minutes}
 }
-function fee(q,cents){
+function fee(q                            ,cents       ){
  if(!cents)return 0
  return Math.round(cents*(q.pct??2.9)/100+1e-8)+Math.round(100*(q.fixed??.30))
 }
-function hourAt(q,cents){
+function hourAt(q                                                          ,cents       ){
  const net=cents-fee(q,cents)-q.operating
  return Math.round(net*60/Math.max(1,q.minutes))/100
 }
@@ -1337,7 +1400,7 @@ globalThis.RideWeather=(()=>{
  updated:'Actualizado|Updated|Mise à jour|Atualizado|Aktualisiert',
  }
  function t(key,lang){return words[key].split('|')[Math.max(0,languages.indexOf(lang))]}
- const conditions=[
+ const conditions                  =[
  [/tornado/,'tornado'],[/hurricane/,'hurricane'],[/tropical storm/,'tropical'],[/flood/,'floods'],
  [/severe (?:thunder|t-?storm)|strong thunder/,'thunder'],[/thunder|t-?storm/,'storms'],
  [/freezing fog/,'freezingFog'],[/freezing drizzle/,'freezingDrizzle'],[/freezing rain/,'freezingRain'],
@@ -1348,8 +1411,8 @@ globalThis.RideWeather=(()=>{
  [/partly cloud|few cloud|scattered cloud/,'part'],[/overcast/,'overcast'],[/cloud/,'cloud'],[/sunny/,'sunny'],
  [/clear|fair/,'clear'],[/windy|gusty/,'windy'],[/breezy/,'breeze'],[/hot/,'hot'],[/cold/,'cold']
  ]
- const modifiers=[[/slight chance/,'low'],[/chance|possible/,'chance'],[/likely/,'likely'],[/patchy|areas of/,'patchy'],[/widespread/,'widespread'],[/isolated/,'isolated'],[/scattered(?! cloud)/,'scattered'],[/light/,'light'],[/heavy/,'heavy'],[/dense/,'dense']]
- function summary(text,lang){
+ const modifiers                  =[[/slight chance/,'low'],[/chance|possible/,'chance'],[/likely/,'likely'],[/patchy|areas of/,'patchy'],[/widespread/,'widespread'],[/isolated/,'isolated'],[/scattered(?! cloud)/,'scattered'],[/light/,'light'],[/heavy/,'heavy'],[/dense/,'dense']]
+ function summary(text       ,lang       ){
  const raw=String(text||'').trim()
  if(lang==='en'&&raw)return raw
  return raw.toLowerCase().split(/\s+(then|and|or|&)\s+/).map((s,i)=>{
@@ -1403,7 +1466,7 @@ globalThis.RideAgenda=(()=>{
  merge(globalThis.txSchedule)
  function rows(base,today){
  const all=[...base],normalize=s=>s.toLowerCase().split(',')[0].replace(/[^a-z0-9]/g,'')
- for(const feed of Object.values(data))for(const a of feed.events){
+ for(const feed of Object.values                               (data))for(const a of feed.events){
  if(a.fecha<today||all.some(b=>b.fecha===a.fecha&&b.hora_inicio===a.hora_inicio&&normalize(b.nombre||'')===normalize(a.nombre)&&normalize(b.recinto||'')===normalize(a.recinto)))continue
  all.push(a)
  }
@@ -1438,7 +1501,7 @@ globalThis.RideAgenda=(()=>{
  return {load,rows,stamp,links}
 })()
 ;
-globalThis.portSnapshot={"fresh":1798192299000,"days":[{"fecha":"2026-12-03","buques":["Liberty of the Seas · Terminal 10","Miracle · Terminal 25"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-04","buques":["Magic · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-05","buques":["Viva · Terminal 16","Breeze · Terminal 25","Dream · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-06","buques":["Symphony of the Seas · Terminal 10","Seascape · Terminal 16","Jubilee · Terminal 25"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-07","buques":["Liberty of the Seas · Terminal 10","Miracle · Terminal 25"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-09","buques":["Magic · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-10","buques":["Breeze · Terminal 25"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-11","buques":["7 Seas Splendor · Terminal 16"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-12","buques":["Liberty of the Seas · Terminal 10","Viva · Terminal 16","Jubilee · Terminal 25","Dream · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-13","buques":["Symphony of the Seas · Terminal 10","Seascape · Terminal 16","Magic · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-14","buques":["Breeze · Terminal 25"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-17","buques":["Liberty of the Seas · Terminal 10","Miracle · Terminal 25","Magic · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-18","buques":["Jubilee · Terminal 25"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-19","buques":["Viva · Terminal 16","Breeze · Terminal 25","Dream · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-20","buques":["Symphony of the Seas · Terminal 10","Seascape · Terminal 16"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-21","buques":["Liberty of the Seas · Terminal 10","Miracle · Terminal 25"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-22","buques":["Magic · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-23","buques":["Breeze · Terminal 25"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-26","buques":["Liberty of the Seas · Terminal 10","Viva · Terminal 16","Jubilee · Terminal 25","Miracle · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-27","buques":["Symphony of the Seas · Terminal 10","Seascape · Terminal 16","Dream · Terminal 25","Magic · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-28","buques":["7 Seas Splendor · Terminal 16","Breeze · Terminal 25"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-30","buques":["Miracle · Terminal 25"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-31","buques":["Liberty of the Seas · Terminal 10"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-02","buques":["Viva · Terminal 16","Breeze · Terminal 25","Dream · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-03","buques":["Magic · Terminal 28","Jubilee · Terminal 25","Symphony of the Seas · Terminal 10","Seascape · Terminal 16"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-04","buques":["Miracle · Terminal 25","Liberty of the Seas · Terminal 10"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-07","buques":["Magic · Terminal 28","Breeze · Terminal 25"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-09","buques":["Viva · Terminal 16","Jubilee · Terminal 25","Liberty of the Seas · Terminal 10"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-10","buques":["Symphony of the Seas · Terminal 10","Seascape · Terminal 16"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-11","buques":["Magic · Terminal 28","Breeze · Terminal 25"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-14","buques":["Miracle · Terminal 25","Liberty of the Seas · Terminal 10"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-15","buques":["Magic · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-16","buques":["Viva · Terminal 16","Breeze · Terminal 25","Dream · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-17","buques":["Jubilee · Terminal 25","Symphony of the Seas · Terminal 10","Seascape · Terminal 16"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-18","buques":["Miracle · Terminal 25","Liberty of the Seas · Terminal 10"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-20","buques":["Magic · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-21","buques":["Breeze · Terminal 25"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-23","buques":["Viva · Terminal 16","Jubilee · Terminal 25","Liberty of the Seas · Terminal 10"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-24","buques":["Magic · Terminal 28","Symphony of the Seas · Terminal 10","Seascape · Terminal 16"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-25","buques":["Breeze · Terminal 25"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-28","buques":["Miracle · Terminal 25","Liberty of the Seas · Terminal 10"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-30","buques":["Viva · Terminal 16","Breeze · Terminal 25","Dream · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-31","buques":["Magic · Terminal 28","Jubilee · Terminal 25","Symphony of the Seas · Terminal 10","Seascape · Terminal 16"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-02-01","buques":["Miracle · Terminal 25","Liberty of the Seas · Terminal 10"],"horarios_confirmados":false,"origen":"Port of Galveston"}],"stale":true};
+globalThis.portSnapshot={"fresh":1798192299000,"days":[{"fecha":"2026-12-03","buques":["Liberty of the Seas · Terminal 10","Miracle · Terminal 25"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-04","buques":["Magic · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-05","buques":["Viva · Terminal 16","Breeze · Terminal 25","Dream · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-06","buques":["Symphony of the Seas · Terminal 10","Seascape · Terminal 16","Jubilee · Terminal 25"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-07","buques":["Liberty of the Seas · Terminal 10","Miracle · Terminal 25"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-09","buques":["Magic · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-10","buques":["Breeze · Terminal 25"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-11","buques":["7 Seas Splendor · Terminal 16"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-12","buques":["Liberty of the Seas · Terminal 10","Viva · Terminal 16","Jubilee · Terminal 25","Dream · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-13","buques":["Symphony of the Seas · Terminal 10","Seascape · Terminal 16","Magic · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-14","buques":["Breeze · Terminal 25"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-17","buques":["Liberty of the Seas · Terminal 10","Miracle · Terminal 25","Magic · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-18","buques":["Jubilee · Terminal 25"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-19","buques":["Viva · Terminal 16","Breeze · Terminal 25","Dream · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-20","buques":["Symphony of the Seas · Terminal 10","Seascape · Terminal 16"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-21","buques":["Liberty of the Seas · Terminal 10","Miracle · Terminal 25"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-22","buques":["Magic · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-23","buques":["Breeze · Terminal 25"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-26","buques":["Liberty of the Seas · Terminal 10","Viva · Terminal 16","Jubilee · Terminal 25","Miracle · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-27","buques":["Symphony of the Seas · Terminal 10","Seascape · Terminal 16","Dream · Terminal 25","Magic · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-28","buques":["7 Seas Splendor · Terminal 16","Breeze · Terminal 25"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-30","buques":["Miracle · Terminal 25"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-31","buques":["Liberty of the Seas · Terminal 10"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-02","buques":["Viva · Terminal 16","Breeze · Terminal 25","Dream · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-03","buques":["Magic · Terminal 28","Jubilee · Terminal 25","Symphony of the Seas · Terminal 10","Seascape · Terminal 16"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-04","buques":["Miracle · Terminal 25","Liberty of the Seas · Terminal 10"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-07","buques":["Magic · Terminal 28","Breeze · Terminal 25"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-09","buques":["Viva · Terminal 16","Jubilee · Terminal 25","Liberty of the Seas · Terminal 10"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-10","buques":["Symphony of the Seas · Terminal 10","Seascape · Terminal 16"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-11","buques":["Magic · Terminal 28","Breeze · Terminal 25"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-14","buques":["Miracle · Terminal 25","Liberty of the Seas · Terminal 10"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-15","buques":["Magic · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-16","buques":["Viva · Terminal 16","Breeze · Terminal 25","Dream · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-17","buques":["Jubilee · Terminal 25","Symphony of the Seas · Terminal 10","Seascape · Terminal 16"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-18","buques":["Miracle · Terminal 25","Liberty of the Seas · Terminal 10"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-20","buques":["Magic · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-21","buques":["Breeze · Terminal 25"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-23","buques":["Viva · Terminal 16","Jubilee · Terminal 25","Liberty of the Seas · Terminal 10"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-24","buques":["Magic · Terminal 28","Symphony of the Seas · Terminal 10","Seascape · Terminal 16"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-25","buques":["Breeze · Terminal 25"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-28","buques":["Miracle · Terminal 25","Liberty of the Seas · Terminal 10"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-30","buques":["Viva · Terminal 16","Breeze · Terminal 25","Dream · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-31","buques":["Magic · Terminal 28","Jubilee · Terminal 25","Symphony of the Seas · Terminal 10","Seascape · Terminal 16"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-02-01","buques":["Miracle · Terminal 25","Liberty of the Seas · Terminal 10"],"horarios_confirmados":false,"origen":"Port of Galveston"}],"stale":true}                                                          ;
 ;
 globalThis.RideWait=(()=>{
  const lines={
@@ -1455,15 +1518,15 @@ globalThis.RideWait=(()=>{
  bill:'Minutos cobrados|Billed minutes|Minutes facturées|Minutos cobrados|Berechnete Minuten'
  }
  const text=(lang,key)=>lines[key].split('|')[['es','en','fr','pt','de'].indexOf(lang)]||''
- const span=n=>[Math.floor(Math.max(0,n)/60000),Math.floor(Math.max(0,n)/1000)%60].map(x=>String(x).padStart(2,'0')).join(':')
- function current(r,now=Date.now(),index=r.stage?.startsWith('return_')?1:0){
+ const span=(n       )=>[Math.floor(Math.max(0,n)/60000),Math.floor(Math.max(0,n)/1000)%60].map(x=>String(x).padStart(2,'0')).join(':')
+ function current(r           ,now=Date.now(),index=r.stage?.startsWith('return_')?1:0){
  const d=r.d||r,start=d.schedule?.[index],grace=d.grace?.[index],arrival=r['arrival'+index],board=r['board'+index]
  if(!start||!arrival||!grace||!board&&(r.status!=='confirmed'||r.stage!==['arrived','return_arrived'][index]))return null
  const at=board||now,base=Math.max(start,arrival),end=base+grace*60000
  const mins=Math.min(30,Math.max(0,Math.floor((at-end)/60000)))
  return {grace,base,end,elapsed:Math.max(0,at-arrival),early:Math.max(0,base-at),left:Math.max(0,end-Math.max(base,at)),mins,cents:board?r['amount'+index]:50*mins,stopped:!!board}
  }
- function canCancel(r,now=Date.now()){
+ function canCancel(r           ,now=Date.now()){
  if(r.status!=='confirmed'||!['arrived','return_arrived'].includes(r.stage)||!['paid','held'].includes(r.payment))return false
  const w=current(r,now)
  return !!w&&!w.stopped&&Number.isFinite(w.end)&&now>=w.end
@@ -1526,12 +1589,12 @@ globalThis.Ledger=(()=>{
  })
  }
  function totals(items){
- const s={count:items.length,bookings:new Set(items.map(x=>x.r.id)).size}
+ const s                      ={count:items.length,bookings:new Set(items.map(x=>x.r.id)).size}
  for(const k of ['ended','active','awaiting','released','wait','waitCollected','waitDue','extraMins','pending','cancelled','fare','paidFare','tip','collected','refund','fee','expense','net','minutes','empty','trip','due','missing','pendingTip'])s[k]=items.reduce((n,x)=>n+x[k],0)
  s.hour=s.minutes?Math.round(60*s.net/s.minutes):null
  return s
  }
- const daily=items=>[...new Set(items.map(x=>x.date))].sort().reverse().map(date=>({date,...totals(items.filter(x=>x.date===date))}))
+ const daily=(items)                                        =>[...new Set        (items.map(x=>x.date))].sort().reverse().map(date=>({date,...totals(items.filter(x=>x.date===date))}))
  function csv(matrix){
  const cell=v=>{
  if(typeof v==='number'&&Number.isFinite(v))return String(v)
@@ -1593,10 +1656,10 @@ function rideMap(parent,r,chooseTrip){
  z=Math.min(16,Math.max(1,Math.floor(Math.log2(ratio/256))))
  dirty=false;paint()
  }
- function draw(tag,attrs,text){
+ function draw(tag       ,attrs                       ,text               ){
  const n=document.createElementNS('http://www.w3.org/2000/svg',tag)
  for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v))
- if(text!=null)n.textContent=text
+ if(text!=null)n.textContent=String(text)
  svg.append(n)
  }
  function paint(){
@@ -1604,7 +1667,7 @@ function rideMap(parent,r,chooseTrip){
  const [w,h]=size(),s=scale(),left=cx*s-w/2,top=cy*s-h/2
  const px=point=>{const [x,y]=merc(point);return [x*s-left,y*s-top]}
  const line=path=>path.map(p=>px(p).join(',')).join(' ')
- const have=new Map([...tiles.children].map(img=>[img.dataset.key,img]))
+ const have=new Map(([...tiles.children]             ).map(img=>[img.dataset.key,img]))
  if(stage.clientWidth&&location.protocol!=='file:')for(let i=Math.floor(left/256);i<=(left+w)/256;i++)for(let j=Math.floor(top/256);j<=(top+h)/256;j++){
  if(i<0||j<0||i>=2**z||j>=2**z)continue
  const key=z+'/'+i+'/'+j
@@ -1667,7 +1730,7 @@ function rideMap(parent,r,chooseTrip){
  const b=btn(controls,glyph,fn);b.setAttribute('aria-label',title);b.title=title
  }
  let pan
- stage.onpointerdown=e=>{if(!geo||e.target.closest('button,a'))return;stage.setPointerCapture(e.pointerId);pan=[e.clientX,e.clientY,cx,cy]}
+ stage.onpointerdown=e=>{if(!geo||(e.target           ).closest('button,a'))return;stage.setPointerCapture(e.pointerId);pan=[e.clientX,e.clientY,cx,cy]}
  stage.onpointermove=e=>{if(!pan)return;dirty=true;cx=pan[2]-(e.clientX-pan[0])/scale();cy=pan[3]-(e.clientY-pan[1])/scale();paint()}
  stage.onlostpointercapture=stage.onpointercancel=stage.onpointerup=()=>pan=null
  stage.onkeydown=e=>{
@@ -1675,8 +1738,8 @@ function rideMap(parent,r,chooseTrip){
  if(['+','-','='].includes(e.key))zoom(e.key==='-'?-1:1)
  if(!e.key.startsWith('Arrow'))return
  e.preventDefault();dirty=true
- cx+=((e.key==='ArrowRight')-(e.key==='ArrowLeft'))*40/scale()
- cy+=((e.key==='ArrowDown')-(e.key==='ArrowUp'))*40/scale();paint()
+ cx+=(Number(e.key==='ArrowRight')-Number(e.key==='ArrowLeft'))*40/scale()
+ cy+=(Number(e.key==='ArrowDown')-Number(e.key==='ArrowUp'))*40/scale();paint()
  }
  const clock=t=>new Date(t).toLocaleTimeString('en-GB',{timeZone:'America/Chicago',hour:'2-digit',minute:'2-digit'})
  const routeLabel=tr('Ruta|Route|Trajet|Rota|Route')
@@ -1821,8 +1884,8 @@ function rideMap(parent,r,chooseTrip){
   const observer=new ResizeObserver(()=>{if(!stage.isConnected)return observer.disconnect();if(geo&&stage.clientWidth)dirty?paint():fit()})
   observer.observe(stage)
  }
- if(r.passenger||active||parent.open||innerWidth>800&&parent.open!==false)launch.onclick()
- else if(parent.tagName==='DETAILS')parent.addEventListener('toggle',()=>{if(parent.open&&!launch.hidden)launch.onclick()})
+ if(r.passenger||active||parent.open||innerWidth>800&&parent.open!==false)launch.click()
+ else if(parent.tagName==='DETAILS')parent.addEventListener('toggle',()=>{if(parent.open&&!launch.hidden)launch.click()})
  if(typeof globalThis.matchMedia==='function'&&active){
   const timer=setInterval(()=>{
    if(!box.isConnected)return clearInterval(timer)
@@ -1837,7 +1900,7 @@ function rideMap(parent,r,chooseTrip){
 let reportItems=[],waitTimer,selectedWindow='Todo'
 const dateCT=()=>central().slice(0,10)
 const moveDate=(date,n)=>new Date(Date.parse(date+'T12:00Z')+86400000*n).toISOString().slice(0,10)
-function dateWindow(from,to,name=''){
+function dateWindow(from       ,to       ,name=''){
  $('exact43').value=from===to?from:'';$('dateFrom').value=from;$('dateTo').value=to;selectedWindow=name
  for(const b of $('periods43').children){b.className=b.textContent===name?'on':'';b.setAttribute('aria-pressed',String(b.textContent===name))}
 }
@@ -1847,7 +1910,7 @@ function initialFilters(){
  const zone=$('advanced45')
  zone.hidden=!zone.hidden;toggle.setAttribute('aria-expanded',String(!zone.hidden))
  }
- $('apply45').onclick=()=>{toggle.onclick();toggle.focus()}
+ $('apply45').onclick=()=>{toggle.click();toggle.focus()}
  $('more45').onclick=()=>{
  const box=$('balance43'),more=$('more45'),all=box.dataset.more!=='yes'
  box.dataset.more=all?'yes':'no';more.textContent=all?'Menos métricas':'Más métricas'
@@ -1858,7 +1921,7 @@ function initialFilters(){
  const a=dateCT(),weekday=(new Date(a+'T12:00Z').getUTCDay()+6)%7
  const first=a.slice(0,8)+'01',lastDay=new Date(Date.UTC(+a.slice(0,4),+a.slice(5,7),0)).toISOString().slice(0,10)
  const span=[['',''],[-1,-1],[0,0],[1,1],[-6,0],[-weekday,6-weekday],[first,lastDay]][periods.indexOf(n)]
- dateWindow(...span.map(x=>typeof x==='number'?moveDate(a,x):x),n)
+ dateWindow(...span.map(x=>typeof x==='number'?moveDate(a,x):x)                   ,n)
  filter=0;selected=null;renderList()
  })
  for(const k of ['dateFrom','dateTo','phase','cash43','type43','sort43'])$(k).onchange=()=>{
@@ -1945,7 +2008,7 @@ function download43(detail){
  a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(href),2000)
  $('personalCSV').checked=false
 }
-function waitDialog47(id){
+function waitDialog47(id       ){
  const current=()=>rows.find(x=>x.id===id&&x.id===selected)
  const r=current()
  if(demo&&r)Object.assign(r,demoCancellation47(r))
@@ -2081,7 +2144,7 @@ async function renderSchedule(c){
  btn(box,'Recalcular disponibilidad',()=>renderSchedule(c))
  }catch{c.slot.children[0].textContent='⚠ Verifica tu agenda';c.slot.children[0].className='risk44';box.textContent='Revisa la agenda. No se pudo calcular el tiempo entre viajes.'}
 }
-async function approve44(r,cents){
+async function approve44(r,cents       ){
  try{
  const list=await checkSchedule(r)
  const warnings=list.filter(x=>x.warning)
@@ -2191,7 +2254,7 @@ function today48(){
 const marks48=r=>[r.viewedAt&&driverLabel50('Vista|Viewed|Consulté|Vista|Gesehen'),r.acceptedAt&&driverLabel50('Aceptada|Accepted|Accepté|Aceita|Akzeptiert'),r.payment==='paid'&&driverLabel50('Pagada|Paid|Payé|Paga|Bezahlt'),r.payment==='held'&&driverLabel50('Autorizada|Authorized|Autorisé|Autorizada|Autorisiert'),r.changeAt&&driverLabel50('Cambio solicitado|Change requested|Modification demandée|Alteração solicitada|Änderung angefragt')].filter(Boolean)
 function alert48(old,items){
  if(firstLoad50)return
- const before=new Map(old.map(r=>[r.id,r]))
+ const before=new Map                               (old.map(r=>[r.id,r]))
  const now=new Map(items.map(r=>[r.id,r.status]))
  RideAlerts.prune(e=>now.get(e.id)===(e.kind==='request'?'pending':'awaiting_payment'))
  for(const r of items){
@@ -2238,7 +2301,7 @@ function edit48(r,stop=false){
  const info=r.interruption||{maximum:r.cents,refund:r.cents,minimum:0,elapsed:0,mins:r.d.minutes}
  el(dlg,'p',info.elapsed+' de '+info.mins+' min estimados · Se cancela el resto del viaje. Se conservan las esperas registradas. Se devuelven las propinas anticipadas.')
  el(dlg,'small',(r.holdMax?'Reducir captura':'Devolver')+' · '+usd(info.minimum)+' – '+usd(info.maximum))
- const value=el(dlg,'input');value.type='number';value.step='.01';value.min=info.minimum/100;value.max=info.maximum/100;value.required=true;value.value=(info.refund/100).toFixed(2);value.ariaLabel='Reembolso USD'
+ const value=el(dlg,'input');value.type='number';value.step='.01';value.min=String(info.minimum/100);value.max=String(info.maximum/100);value.required=true;value.value=(info.refund/100).toFixed(2);value.ariaLabel='Reembolso USD'
  btn(dlg,'Aplicar el máximo',()=>value.value=(info.maximum/100).toFixed(2),'item48')
  btn(dlg,'Revisar y cancelar',()=>{
  if(!value.reportValidity())return
@@ -2298,6 +2361,7 @@ function paymentLabel50(key){
  return label?driverLabel50(label):''
 }
 
+/*AUTH*/
 const previewMapConfig={"routing":"https://router.project-osrm.org/route/v1/driving/","siteKey":"0x4AAAAAAG510FTJnKZiyteD","traffic":"https://dagmar-rides-traffic.dagmar8812.workers.dev/route"};
 // Public demo only. No account keys, rider contact data or location pins.
 const demoRoads=(()=>{
@@ -2357,7 +2421,7 @@ const demoRoads=(()=>{
  }
  function listen(apply){
   start()
-  const valid=x=>x&&typeof x==='object'&&Object.values(x).every(c=>c?.checked>Date.now()-3600000&&Array.isArray(c.path)&&c.path.length<=2000&&c.path.every(RideMaps.valid)&&c.points?.length===2&&c.points.every(RideMaps.valid))
+  const valid=x=>x&&typeof x==='object'&&Object.values                                                  (x).every(c=>c?.checked>Date.now()-3600000&&Array.isArray(c.path)&&c.path.length<=2000&&c.path.every(RideMaps.valid)&&c.points?.length===2&&c.points.every(RideMaps.valid))
   if(channel){
    channel.onmessage=e=>{if(valid(e.data)){try{sessionStorage.setItem(preview,JSON.stringify(e.data))}catch{}apply(e.data)}}
    channel.postMessage('read')
@@ -2373,7 +2437,7 @@ globalThis.RidePreview=(()=>{
  let channel
  const list=()=>{try{return JSON.parse(sessionStorage.getItem(key)||'[]').filter(x=>Date.now()-x.created<86400000)}catch{return []}}
  const get=id=>list().find(r=>r.id===id)
- const watch=new Set()
+ const watch=new Set                                    ()
  function write(r,broadcast=true){
   const all=list().filter(x=>x.id!==r.id)
   if(!r.deleted)all.unshift(r)
@@ -2411,7 +2475,7 @@ function examplePlan(r,overrides=[]){
  })
  return RideModel.fare({...d,market:overrides[0]?.market||{}},models,exampleProfile)
 }
-const sample=(n,name,route,day,time,status,cents,payment,stage='waiting',end='')=>{
+const sample=(n,name,route,day,time,status,cents,payment,stage='waiting',end='')                              =>{
  const date=central(Date.now()+day*86400000).slice(0,10)
  const d={preferences:{air:'cold',music:'low',chat:'quiet',size:'L',guest:n===2?{name:'Adriana León',phone:'713 555 0181',senior:true}:undefined},name,phone:'+1 713 555 01'+(10+n),email:'pasajero'+n+'@example.com',route,miles:[23,47,19,31,54,26][n],minutes:[38,65,30,55,69,42][n],pickup:date+'T'+time,back:end?date+'T'+end:'',estimate:['$63 – $74','$129 – $151','$55 – $64','$82 – $96','$145 – $171','$74 – $88'][n],details:'Estimación de ejemplo · USD. Verifica tráfico y paradas.'}
  return {id:'DR-000'+(n+1),access:'demo',created:Date.now()-n*400000,updated:Date.now()-n*400000,status,stage,payment,cents,body:JSON.stringify(d),push:'Demo',sync:'Demo'}
@@ -2527,11 +2591,11 @@ function simulate(action,d){
  return {}
 }
 
-const $=id=>document.getElementById(id)
+const $=(id       )=>document.getElementById(id)           
 DagmarDevice.theme('theme',$('driverTheme'))
-const el=(p,tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;p.append(e);return e}
-const btn=(p,text,fn,cls)=>{const b=el(p,'button',text,cls);b.type='button';b.onclick=fn;return b}
-const link=(p,text,url,cls)=>{const a=el(p,'a',text,cls);a.href=demo?'#':url;a.rel='noreferrer noopener';if(url.startsWith('https:')&&!demo)a.target='_blank';if(demo)a.onclick=e=>{e.preventDefault();toast('Enlace desactivado en la demo')};return a}
+const el=(p            ,tag       ,text               ,cls        )=>{const e=document.createElement(tag)           ;if(text!=null)e.textContent=String(text);if(cls)e.className=cls;p.append(e);return e}
+const btn=(p            ,text       ,fn            ,cls        )=>{const b=el(p,'button',text,cls);b.type='button';b.onclick=fn;return b}
+const link=(p            ,text       ,url       ,cls        )=>{const a=el(p,'a',text,cls);a.href=demo?'#':url;a.rel='noreferrer noopener';if(url.startsWith('https:')&&!demo)a.target='_blank';if(demo)a.onclick=e=>{e.preventDefault();toast('Enlace desactivado en la demo')};return a}
 const usd=c=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:c%100?2:0}).format(c/100)
 function central(ms=Date.now()){return new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Chicago',dateStyle:'short',timeStyle:'short'}).format(ms).replace(' ','T')}
 const day=s=>s.slice(0,10)===central().slice(0,10)?'Hoy':new Date(s.slice(0,10)+'T12:00:00Z').toLocaleDateString('es-US',{day:'numeric',month:'short',timeZone:'America/Chicago'})
@@ -2546,21 +2610,28 @@ paths.push('M3 20h18M5 16V9h3v7zm6 0V4h3v12zm6 0v-5h3v5z')
 const deskPaths50=['driver','schedule','collections','localevents','earnings']
 const deskPage50=()=>typeof globalThis.matchMedia==='function'?Math.max(0,deskPaths50.indexOf(location.pathname.split('/').pop().replace('.html',''))):0
 let firstLoad50=true
-let token='',rows=[],view=deskPage50(),filter=0,selected,settings={},events=[],busy=false,last=Date.now(),flash,loading=false,revision=0
+let loggedIn=false,rows=[],view=deskPage50(),filter=0,selected,settings                  ={},events=[],busy=false,last=Date.now(),flash,loading=false,revision=0
 function toast(text){$('notice').onclick=$('notice').onkeydown=null;$('notice').textContent=text;clearTimeout(flash);flash=setTimeout(()=>$('notice').textContent='',4600)}
-function out(){RideRoom.stop();token='';$('key').value='';rows=[];$('app').replaceChildren();location.reload()}
-$('logout').onclick=out
-$('login').onsubmit=e=>{e.preventDefault();if(loading)return;token=$('key').value.trim();$('key').value='';load()}
-async function api(action,data={}){
+async function out(){
+ loggedIn=false;revision++;RideRoom.stop();rows=[]
+ $('app').hidden=true;$('app').replaceChildren()
+ document.querySelectorAll('dialog[open]').forEach(d=>(d                     ).close())
+ try{await DriverAuth.logout()}finally{location.reload()}
+}
+$('logout').onclick=()=>void out()
+if(!demo){
+ DriverAuth.init(()=>{loggedIn=true;last=Date.now();$('security51').hidden=false;load()},()=>void out())
+}
+async function api(action       ,data                       ={}){
  if(demo)return simulate(action,data)
- const r=await fetch('/manage',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},keepalive:action==='near'&&!!data.stop,body:JSON.stringify({action,...data}),signal:AbortSignal.timeout(32000)})
- if(r.status===401){token='';if(!$('app').hidden)out();throw Error('Verifica tu clave privada.')}
+ const r=await fetch('/manage',{method:'POST',headers:{'Content-Type':'application/json'},keepalive:action==='near'&&!!data.stop,body:JSON.stringify({action,...data}),signal:AbortSignal.timeout(32000)})
+ if(r.status===401){loggedIn=false;if(!$('app').hidden)out();throw Error('Vuelve a iniciar sesión.')}
  const j=await r.json()
  if(!r.ok)throw Error(({schedule:'Cambió la disponibilidad. Revisa los horarios antes de aceptar.',reprice:'Recalcula con los datos del viaje antes de aceptar.',review:'Revisa el cobro y cualquier devolución en Stripe antes de cancelar.',stripe_error:'Comprueba la sesión en Stripe y vuelve a actualizar.',stripe_off:'Configura Stripe en el servidor.'})[j.error]||'No se pudo guardar. Actualiza para revisar el estado.')
  return j
 }
 async function load(quiet=false){
- if(loading||busy||(!demo&&!token))return
+ if(loading||busy||(!demo&&!loggedIn))return
  loading=true
  const v=revision
  try{
@@ -2606,7 +2677,7 @@ function leaveRide46(){
  renderList()
  if(prev){
  $('list').scrollTop=prev.list
- const b=Array.from($('list').children).find(x=>x.dataset.ride===prev.id)
+ const b=(Array.from($('list').children)                 ).find(x=>x.dataset.ride===prev.id)
  ;(b||$('search')).focus({preventScroll:true})
  scrollTo(0,prev.top)
  }
@@ -2646,7 +2717,7 @@ function draw(quiet=false){
  const pending=rows.filter(r=>r.status==='pending').length
  const today=rows.flatMap(Ledger.legs).filter(x=>x.active&&x.date===central().slice(0,10)).length
  const paid=Ledger.totals(rows.flatMap(Ledger.legs)).collected
- for(const [i,label,value] of [[0,'Solicitudes',pending],[1,'Para hoy',today],[4,'Cobrado total',usd(paid)]]){
+ for(const [i,label,value] of [[0,'Solicitudes',pending],[1,'Para hoy',today],[4,'Cobrado total',usd(paid)]]                                   ){
  const b=btn($('stats'),'',()=>{resetFilters();show(i);filter=i===4?0:1;renderList()});el(b,'small',desk48('stats',[0,1,4].indexOf(i)));el(b,'b',value)}
  navItems.forEach((n,i)=>{const b=btn($('nav'),'',()=>show(i),i===view?'active':'');b.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[i]+'"/></svg>'+desk48('nav',i)})
  for(const [k,label] of Object.entries({stripe:'Stripe',calendar:'Calendar',push:'iPhone',ticketmaster:'Ticketmaster',traffic:'TomTom'}))el($('integrations'),'span',label+' · '+(demo?'demo':settings[k]?'configurado':'sin activar'),'badge '+(settings[k]?'good':''))
@@ -2690,7 +2761,7 @@ function renderList(quiet=false){
  $('detail').hidden=!r
  if(r&&(!quiet||$('content').dataset.id!==r.id||$('content').dataset.status!==[r.status,r.stage,r.payment,r.waitPayment,r.tipPayment,r.cents,r.tipCents,r.waitCents,r.additional,r.giftCount,r.cancellation?.refund,r.viewedAt,r.acceptedAt,r.changeAt,r.newDestination0,r.newDestination1,r.creditState].join('/')))detail(r)
 }
-async function act(action,r,extra={}){
+async function act(action       ,r,extra                       ={}){
  if(busy||loading)return toast('Espera a que termine la actualización.')
  busy=true;revision++
  try{const result=await api(action,{id:r.id,...extra})
@@ -2759,7 +2830,7 @@ async function openCosts(){
  const lyft=field(grid,'Lyft XL · $ opcional',demo?44:'',0,99999)
  uber.required=lyft.required=false
  const samples=el(sandbox,'div',null,'flex')
- btn(samples,'Ejemplo XL · $48 y $44',()=>{uber.value=48;lyft.value=44;update()})
+ btn(samples,'Ejemplo XL · $48 y $44',()=>{uber.value='48';lyft.value='44';update()})
  btn(samples,'Limpiar precios XL',()=>{uber.value=lyft.value='';update()})
  const compare=el(sandbox,'div',null,'quoteStrip')
  function simulateTrip(){
@@ -2780,8 +2851,8 @@ async function openCosts(){
  settingLine(compare,'Costo del vehículo',money42(sample.legs[0].vehicle))
  settingLine(compare,'Gasto inicial',money42(sample.legs[0].startup))
  }
- for(const [text,h,mi,mins] of [['Cerca · 3 mi · 9 min','13:00',3,9],['Lejos · 18 mi · 40 min','08:00',18,40]]){
- btn(samples,text,()=>{when.value=(when.value||central()).slice(0,10)+'T'+h;empty.value=mi;roadTime.value=mins;update()})
+ for(const [text,h,mi,mins] of [['Cerca · 3 mi · 9 min','13:00',3,9],['Lejos · 18 mi · 40 min','08:00',18,40]]                                   ){
+ btn(samples,text,()=>{when.value=(when.value||central()).slice(0,10)+'T'+h;empty.value=String(mi);roadTime.value=String(mins);update()})
  }
  const update=()=>{try{simulateTrip();const p=readBack(),u=RideModel.costs(p);bill.textContent='Costo del vehículo · $'+u.unit.toFixed(3)+'/mi · Gasolina $'+u.fuel.toFixed(3)+'/mi · Fijos $'+u.fixed.toFixed(3)+'/mi · Stripe '+p.cardPct+'% + $'+p.cardFixed.toFixed(2)+' por cobro'}catch{bill.textContent='Revisa los valores introducidos.'}}
  form.oninput=update;update()
@@ -2885,7 +2956,7 @@ function renderPlan(p,r){
  label('Tiempo de trabajo',money42(l.labor));label('Gasto inicial',money42(l.startup));label('Peajes y otros',money42(l.extras))
  label('Stripe estimado',money42(l.processing))
  if(l.ref)label('UberXL histórico',money42(l.ref[3]))
- for(const warning of [...new Set(l.flags)])el(['previous','short','pin'].includes(warning)?p:section,'small',(index?'Vuelta':'Ida')+' · '+warnings[warning],'warn')
+ for(const warning of [...new Set        (l.flags)])el(['previous','short','pin'].includes(warning)?p:section,'small',(index?'Vuelta':'Ida')+' · '+warnings[warning],'warn')
  }
 }
 function editRoute(p,r){
@@ -2910,11 +2981,11 @@ function editRoute(p,r){
  const approach=el(box,'div',null,'inputs42')
  const miles=field(approach,'Millas',l?.approach?.miles||0,0,500)
  const minutes=field(approach,'Minutos',l?.approach?.minutes||0,0,1440)
- manual.onchange=()=>approach.hidden=!manual.checked;manual.onchange()
+ manual.onchange=()=>approach.hidden=!manual.checked;manual.onchange(new Event('change'))
  fields.push({tolls,parking,access,manual,miles,minutes})
  }
  btn(box,'Recalcular con estos datos',()=>{
- const overrides=fields.map(o=>Object.fromEntries(Object.entries(o).map(([k,x])=>[k,k==='manual'?x.checked:Number(x.value)])))
+ const overrides                         =fields.map(o=>Object.fromEntries(Object.entries         (o).map(([k,x])=>[k,k==='manual'?x.checked:Number(x.value)])))
  overrides[0].market={uber:Math.round(+uber.value*100),lyft:Math.round(+lyft.value*100)}
  act('reprice',r,{overrides})
  },'primary')
@@ -3030,7 +3101,7 @@ function detail(r){
  }
  prepareRoom(p,r,panels[2],timeline)
  if(r.status==='pending'||r.status==='awaiting_payment'||r.waitPayment==='due'){
- const quick=btn(p,r.status==='pending'?driverLabel50('Revisar tarifa y aprobar →|Review fare and approve →|Vérifier et approuver →|Revisar e aprovar →|Preis prüfen und bestätigen →'):r.status==='awaiting_payment'?driverLabel50('Ver enlace de pago →|View payment link →|Voir le lien de paiement →|Ver link de pagamento →|Zahlungslink anzeigen →'):driverLabel50('Revisar saldo →|Check balance →|Vérifier le solde →|Ver saldo →|Saldo prüfen →'),()=>{tab46=1;select46();tabs.children[1].focus();tabs.scrollIntoView?.({block:'nearest'})},'primary')
+ const quick=btn(p,r.status==='pending'?driverLabel50('Revisar tarifa y aprobar →|Review fare and approve →|Vérifier et approuver →|Revisar e aprovar →|Preis prüfen und bestätigen →'):r.status==='awaiting_payment'?driverLabel50('Ver enlace de pago →|View payment link →|Voir le lien de paiement →|Ver link de pagamento →|Zahlungslink anzeigen →'):driverLabel50('Revisar saldo →|Check balance →|Vérifier le solde →|Ver saldo →|Saldo prüfen →'),()=>{tab46=1;select46();(tabs.children[1]               ).focus();tabs.scrollIntoView?.({block:'nearest'})},'primary')
  quick.className='primary quick46'
  }
  p=panels[1]
@@ -3057,7 +3128,7 @@ function detail(r){
  const cents=Math.round(100*Number(amount.value.replace(',','.')))
  previewRate.textContent=cents?'Neto estimado · $'+RideModel.hourAt(plan,cents).toFixed(2)+'/h'+' · Stripe '+money42(RideModel.fee(plan,cents))+(cents<plan.floor?' · No cubre el mínimo':cents>plan.ceiling?' · Supera el tope competitivo':''):''
  }
- if(plan?.viable)btn(form,driverLabel50('Usar sugerido|Use suggested fare|Utiliser le tarif conseillé|Usar valor sugerido|Vorschlag verwenden'),()=>{amount.value=(plan.cents/100).toFixed(2);amount.oninput()})
+ if(plan?.viable)btn(form,driverLabel50('Usar sugerido|Use suggested fare|Utiliser le tarif conseillé|Usar valor sugerido|Vorschlag verwenden'),()=>{amount.value=(plan.cents/100).toFixed(2);amount.oninput(new Event('input'))})
  btn(form,r.status==='pending'?driverLabel50('Aprobar y solicitar pago|Approve and request payment|Approuver et demander le paiement|Aprovar e solicitar pagamento|Bestätigen und Zahlung anfordern'):driverLabel50('Fijar total|Set total|Fixer le total|Definir total|Gesamtbetrag festlegen'),()=>{
  const val=amount.value.trim().replace(',','.'),cents=Math.round(Number(val)*100)
  if(!/^\d{1,6}(\.\d{1,2})?$/.test(val)||cents<50||cents>99999999)return toast(driverLabel50('Indica un total válido en USD.|Enter a valid total in USD.|Saisissez un montant valide en USD.|Digite um valor válido em USD.|Gültigen Betrag in USD eingeben.'))
@@ -3152,7 +3223,7 @@ $('close').onclick=goBack46
 $('search').oninput=()=>renderList()
 $('reload').onclick=()=>view===3?feed(false):load()
 for(const evt of ['pointerdown','keydown','touchstart'])addEventListener(evt,()=>{last=Date.now()},{passive:true})
-function update(){if(demo||!token)return;if(Date.now()-last>=900000)return out();if(!document.hidden){load(true);if(view===3&&Date.now()-eventsChecked>120000)feed(false);refreshOutlook();refreshRoom()}}
+function update(){if(demo||!loggedIn)return;if(Date.now()-last>=900000)return out();if(!document.hidden){load(true);if(view===3&&Date.now()-eventsChecked>120000)feed(false);refreshOutlook();refreshRoom()}}
 if(typeof globalThis.matchMedia==='function'){
  const lang48=$('driverLang48')
  try{lang48.value=localStorage.getItem('driverLang48')||DagmarDevice.language()}catch{}
@@ -3187,6 +3258,10 @@ if(typeof globalThis.matchMedia==='function'){
 }
 initialFilters()
 if(!demo){setInterval(update,5000);window.addEventListener('online',update);document.addEventListener('visibilitychange',update);if('serviceWorker' in navigator)navigator.serviceWorker.register('/driver-sw.js',{scope:'/'}).catch(()=>{})}
-else{$('mode').textContent='DEMO';load()
- if(typeof globalThis.matchMedia==='function')RidePreview.watch.add(()=>load(true))
+else{
+ $('mode').textContent='DEMO'
+ const gate=typeof globalThis.matchMedia==='function'&&location.pathname.endsWith('/driver.html')&&!location.search
+ if(gate)$('openDemo51').onclick=()=>load()
+ else load()
+ if(typeof globalThis.matchMedia==='function')RidePreview.watch.add(()=>{if(!$('app').hidden)load(true)})
 }

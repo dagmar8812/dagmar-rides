@@ -1,7 +1,7 @@
 // Labels and keys stay in this dialog. Only a selected address enters the ride editor.
 globalThis.RidePrivate=(()=>{
  const storage='dagmar.places.v1'
- const bytes=n=>crypto.getRandomValues(new Uint8Array(n))
+ const bytes=(n       )=>crypto.getRandomValues(new Uint8Array(n))
  async function derive(pass,salt){
  const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey'])
  return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:600000},m,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])
@@ -54,7 +54,7 @@ globalThis.RidePrivate=(()=>{
  function paint(){
  body.replaceChildren();msg.textContent=''
  const target=el(body,'select');target.setAttribute('aria-label',t('private48'))
- points.forEach((p,i)=>target.add(new Option((!i?t(8):i===points.length-1?t(9):t('stop'))+(p.value?' · '+p.value:''),i)))
+ points.forEach((p,i)=>target.add(new Option((!i?t(8):i===points.length-1?t(9):t('stop'))+(p.value?' · '+p.value:''),String(i))))
  target.selectedIndex=chosen
  const label=el(body,'input');label.placeholder=tr('Casa, trabajo…|Home, work…|Domicile, travail…|Casa, trabalho…|Zuhause, Arbeit…');label.maxLength=35;label.autocomplete='off'
  el(body,'button',tr('Guardar punto seleccionado|Save selected place|Enregistrer le lieu|Salvar local|Ort speichern'),()=>{

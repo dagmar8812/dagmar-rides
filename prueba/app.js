@@ -1,5 +1,5 @@
 'use strict'
-const $=id=>document.getElementById(id), F=$('form').elements, pages=['home','ride','agenda','pay','contact']
+const $=(id       )=>document.getElementById(id)           , F=$('form').elements                                                                , pages=['home','ride','agenda','pay','contact']
 const paths={
  search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6',
  home:'M3 10 12 3l9 7v11h-6v-7H9v7H3Z',
@@ -15,11 +15,11 @@ const paths={
  moon:'M21 14A10 10 0 0 1 10 3a9 9 0 1 0 11 11Z'}
 const icon=k=>'<i><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg></i>'
 DagmarDevice.theme('theme',$('theme'),light=>{$('theme').innerHTML=icon(light?'moon':'sun')})
-const make=(tag,parent,text,click)=>{const e=document.createElement(tag);if(tag==='button')e.type='button';if(text!=null)e.textContent=text;if(click)e.onclick=click;parent.append(e);return e}
-const fetchJSON=async(url,opts={})=>{const r=await fetch(url,{signal:AbortSignal.timeout(9500),...opts});if(!r.ok)throw Error(r.status);return r.json()}
+const make=(tag       ,parent            ,text               ,click             )=>{const e=document.createElement(tag)           ;if(tag==='button')e.type='button';if(text!=null)e.textContent=String(text);if(click)e.onclick=click;parent.append(e);return e}
+const fetchJSON=async(url,opts={})=>{const r=await fetch(url,{signal:AbortSignal.timeout(9500),...opts});if(!r.ok)throw Error(String(r.status));return r.json()}
 let dict,labels,calendar,step=0,filter='all',map,layer,chosen=0,points=[],routes=[],version=0,timer,weatherVersion=0,liveToken='',bookToken='',bookWidget,liveWidget
 const t=k=>dict[current][k]??labels[k]?.[['es','en','fr','pt','de'].indexOf(current)]??k
-const presets=[['IAH','George Bush Intercontinental',-95.3414,29.987],['HOU','William P. Hobby',-95.2789,29.654],['Galveston','Port of Galveston',-94.7963,29.3073]]
+const presets                                =[['IAH','George Bush Intercontinental',-95.3414,29.987],['HOU','William P. Hobby',-95.2789,29.654],['Galveston','Port of Galveston',-94.7963,29.3073]]
 let guest44=null
 const randomClub=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('')
 try{$('club44').value=localStorage.getItem('rides44.member')||randomClub()}catch{$('club44').value=randomClub()}
@@ -39,7 +39,7 @@ $('guestForm44').onsubmit=e=>{
  guest44={name:$('person44').value.trim(),phone:$('phone44').value.trim(),senior:$('senior44').checked,consent:$('permission44').checked}
  displayGuest();$('guest44').close()
 }
-$('size44').onchange=()=>{F.bags.value=$('size44').value==='none'?0:Math.max(1,+F.bags.value||0)}
+$('size44').onchange=()=>{F.bags.value=String($('size44').value==='none'?0:Math.max(1,+F.bags.value||0))}
 F.bags.oninput=()=>{$('size44').value=+F.bags.value>0?$('size44').value==='none'?'L':$('size44').value:'none'}
 function pref44(){return {air:$('air44').value,music:$('music44').value,chat:$('chat44').value,size:$('size44').value}}
 function summary44(){
@@ -56,20 +56,20 @@ function translate(){
  const home=$('findHome'),quick=$('useHome')
  home.onfocus=home.oninput=()=>{}
  home.setAttribute('aria-label',t('quick43'));quick.setAttribute('aria-label',t('continue43'))
- const go=(name,xy,meta)=>{home.value='';home.dataset.chosen='';$('places-home').replaceChildren();destination(name,xy,undefined,meta)}
+ const go=(name       ,xy         ,meta                        )=>{home.value='';home.dataset.chosen='';$('places-home').replaceChildren();destination(name,xy,undefined,meta)}
  const accept=DagmarPlaces.attach({field:home,list:$('places-home'),current:'home',labels:t,source:config.search,backend:config.places,events:()=>RideAgenda.rows(calendar.eventos,houston(Date.now()).slice(0,10)),select:go})
  home.placeholder=t('quick43')
  quick.onmousedown=e=>e.preventDefault()
  quick.onclick=()=>{if(!home.checkValidity())return home.reportValidity();if(home.value.trim()&&accept())return;if(home.value.trim())go(home.value.trim(),null);else location.hash='ride'}
 
  $('payWait').textContent=$('waitCost').textContent=RideWait.text(current,'rule');$('reserveRule').textContent=RideWait.text(current,'first')
- document.querySelectorAll('[data-t]').forEach(n=>n.textContent=t(n.dataset.t))
- document.querySelectorAll('[data-icon]').forEach(n=>n.innerHTML=icon(n.dataset.icon))
+ document.querySelectorAll             ('[data-t]').forEach(n=>n.textContent=t(n.dataset.t))
+ document.querySelectorAll             ('[data-icon]').forEach(n=>n.innerHTML=icon(n.dataset.icon))
  document.querySelector('nav').innerHTML=pages.map(k=>'<a href="'+links50[k]+'">'+icon(k)+t(k)+'</a>').join('')
  $('shortcuts').replaceChildren()
  presets.forEach(([a,b,x,y],i)=>{make('button',$('shortcuts'),null,()=>destination(a+' · '+b,[x,y])).innerHTML=icon(i===2?'ship':'plane')+'<span>'+a+'<small>'+b+'</small></span>'+icon('chev')})
  $('factors').replaceChildren()
- for(const [name,key,values,keys] of [['period',35,['auto','dawn','day','afternoon','night'],[36,37,38,39,40]],['traffic',41,['auto','normal','medium','heavy'],['auto',42,43,44]],['weather',45,['auto','clear','rain','severe'],['auto',47,48,49]],['event',52,['none','sport','music','other'],[53,54,55,56]]]){
+ for(const [name,key,values,keys] of [['period',35,['auto','dawn','day','afternoon','night'],[36,37,38,39,40]],['traffic',41,['auto','normal','medium','heavy'],['auto',42,43,44]],['weather',45,['auto','clear','rain','severe'],['auto',47,48,49]],['event',52,['none','sport','music','other'],[53,54,55,56]]]                                                ){
  const s=make('select',make('label',$('factors'),t(key)));s.name=name;values.forEach((v,i)=>s.add(new Option(t(keys[i]),v)))}
  addresses();agenda();simulateCancel();showStep(step);page();weather();
 }
@@ -78,19 +78,19 @@ function page(){
  const key=legacy||pages.find(k=>links50[k]===file||links50[k]===file+'.html')||'home'
  document.title=titles50[key]+' · Dagmar Rides | Houston & Galveston'
  if(legacy&&globalThis.history?.replaceState&&location.protocol!=='file:')history.replaceState(null,'',links50[key]+location.search)
- const canonical=document.querySelector('link[rel=canonical]')
+ const canonical=document.querySelector                 ('link[rel=canonical]')
  if(canonical&&location.protocol==='https:')canonical.href=new URL(links50[key],location.href).href
- document.querySelector('nav').style.setProperty('--tab',pages.indexOf(key))
+ document.querySelector             ('nav').style.setProperty('--tab',String(pages.indexOf(key)))
  pages.forEach(id=>{$(id).hidden=id!==key;const a=document.querySelector('nav a[href="'+links50[id]+'"]');a.classList.toggle('on',key===id);if(key===id)a.setAttribute('aria-current','page');else a.removeAttribute?.('aria-current')})
  if(key==='ride'){initMap();setTimeout(draw,150)}
  window.scrollTo(0,0)
 }
-function destination(name,xy,date,meta){
+function destination(name       ,xy         ,date        ,meta                        ){
  if(step===2&&$('reserve').disabled){location.reload();return}
  if(date!==undefined)F.time.value=date
  points.at(-1).value=name;points.at(-1).xy=xy;points.at(-1).meta=meta;chosen=points.length-1;addresses();changed();showStep(0);location.hash='ride';reveal(points.at(-1))
 }
-let ops={port:portSnapshot},originalShips=[],foundEvents=[],liveSearch=0,onlineTM=false
+let ops         ={port:portSnapshot},originalShips=[],foundEvents=[],liveSearch=0,onlineTM=false
 let localEvents=[],remote=[],feedNote='',limit=6
 async function syncEvents(){
  if(!config.api||document.hidden)return
@@ -166,7 +166,7 @@ function update45(){
  const vals=['air44','music44','chat44','size44'].map(k=>$(k))
  $('preference45').textContent=vals.filter(s=>s.selectedIndex>0).map(s=>s.selectedOptions[0].textContent).join(' · ')
  $('savedNotes45').textContent=F.notes.value||F.flight.value?'✓':''
- $('custom45').textContent=Array.from($('factors').querySelectorAll('select')).some(s=>s.selectedIndex>0)?'✓':''
+ $('custom45').textContent=Array.from($('factors').querySelectorAll                   ('select')).some(s=>s.selectedIndex>0)?'✓':''
  $('change45').textContent=$('compare').value||$('lyft').value?'✓':''
 }
 function showTip45(q){
@@ -184,7 +184,7 @@ function showStep(n){
  $('identity48').hidden=$('reserve').disabled
 
  update45();DagmarCompact.close()
- step=n;Array.from($('form').querySelectorAll('fieldset')).forEach((e,i)=>e.hidden=i!==n)
+ step=n;Array.from($('form').querySelectorAll                  ('fieldset')).forEach((e,i)=>e.hidden=i!==n)
  $('steps').innerHTML=['ride','cost','contact'].map((k,i)=>'<span class="'+(n===i?'cur':'')+'">'+(i+1)+' · '+t(k)+'</span>').join('')
  $('next').hidden=n===2;$('prev').hidden=n===0
  if(!n){setTimeout(draw,80);captcha()}
@@ -211,7 +211,7 @@ function valid(){
  const invalid=['client','phone','email'].map(k=>F[k]).filter(x=>!checkClient48(x,true))
  if(invalid.length){invalid[0].focus();invalid[0].scrollIntoView({block:'center'});return false}
  }
- for(const el of $('form').querySelectorAll('fieldset:not([hidden]) input')){
+ for(const el of $('form').querySelectorAll                  ('fieldset:not([hidden]) input')){
  if(el.closest('#identity48'))continue
  if(el.required&&!el.value.trim()){el.setCustomValidity('Required');el.addEventListener('input',()=>el.setCustomValidity(''),{once:true})}
  if(!el.checkValidity()){const fold=el.closest('details');if(fold)fold.open=true;el.reportValidity();return false}}
@@ -226,7 +226,7 @@ function addresses(){
  for(const p of points)p.field?.stopSearch?.()
  $('addresses').replaceChildren()
  $('target').replaceChildren()
- points.forEach((p,i)=>$('target').add(new Option(i===0?t(27):i===points.length-1?t(28):t('stop')+' '+i,i)))
+ points.forEach((p,i)=>$('target').add(new Option(i===0?t(27):i===points.length-1?t(28):t('stop')+' '+i,String(i))))
  $('target').selectedIndex=chosen
  $('target').onchange=()=>{chosen=$('target').selectedIndex;reveal(points[chosen])}
  points.forEach((p,i)=>{
@@ -332,7 +332,7 @@ function draw(){
  }else if(bounds.length)map.fitBounds(bounds,{padding:[34,48],maxZoom:16,animate:false})
 }
 $('mapAll').onclick=()=>{focused=null;draw()}
-let autoKey48='',retry48=0
+let autoKey48='',retry48                                     =0
 function autoTraffic48(){
  clearTimeout(retry48)
  if(!liveToken||!config.traffic||step!==0||points.length!==2||!points.every(p=>p.xy))return
@@ -350,7 +350,7 @@ function changed(){
  if(points.every(p=>p.xy))timer=setTimeout(()=>route(false),380)
 }
 F.time.onchange=()=>{if(routes.some(r=>r.live))changed();else autoTraffic48()}
-F.miles.oninput=()=>{clearTimeout(retry48);version++;clearTimeout(timer);selected=-1;draw();$('options').querySelectorAll('button').forEach(b=>b.classList.remove('active'))}
+F.miles.oninput=()=>{clearTimeout(retry48);version++;clearTimeout(timer);selected=-1;draw();$('options').querySelectorAll             ('button').forEach(b=>b.classList.remove('active'))}
 async function route(live){
  if(!points.every(p=>p.xy)){$('routeMsg').textContent=t('manual');return}
  if(live&&(!config.traffic||points.length!==2))return
@@ -376,7 +376,7 @@ async function route(live){
  routes=all;$('options').replaceChildren()
  routes.forEach((r,i)=>make('button',$('options'),(r.live?'TomTom · '+t(r.planned?'trafficPlan48':'realTraffic')+(r.delay==null?'':' +'+r.delay+' min')+' · '+r.checked+' CT':'OSRM')+' · '+(r.distance/1609.344).toFixed(1)+' mi · '+Math.round(r.duration/60)+' min',()=>{
  if(!focused||selected!==-1)focused=null;selected=i;F.miles.value=(r.distance/1609.344).toFixed(1);Array.from($('options').children).forEach((b,j)=>b.classList.toggle('active',j===i));draw()}))
- $('options').firstChild.click();$('routeMsg').textContent=(!live&&config.traffic&&(!liveToken||points.length!==2))?t('trafficOff48'):''
+ $('options').firstElementChild?.dispatchEvent(new MouseEvent('click'));$('routeMsg').textContent=(!live&&config.traffic&&(!liveToken||points.length!==2))?t('trafficOff48'):''
  }catch{if(id===version)$('routeMsg').textContent=live||routes.length?t('trafficOff48'):t('manual')}
  finally{if(live){
  liveToken='';if(liveWidget!=null)turnstile.reset(liveWidget)
@@ -385,7 +385,7 @@ async function route(live){
 }
 $('live').onclick=()=>route(true)
 let periods=[]
-function renderSky(el,place,p){
+function renderSky(el             ,place        ,p                    ){
  el.replaceChildren();const desc=p?.shortForecast||''
  const sky=make('div',el);sky.className='sky '+(!p?'':/rain|storm|shower|snow/i.test(desc)?'rain':/cloud|fog/i.test(desc)||!p.isDaytime?'cloud':'sun')
  make('i',sky);make('b',sky);const data=make('div',el);make('b',data,place+(p?' · '+p.temperature+'°'+p.temperatureUnit:''))
@@ -476,20 +476,25 @@ function price(){
  const data=quoteData()
  const q=verifiedPrice||RideModel.fare(data)
  const expanded=!!$('price').querySelector?.('details')?.open
+ $('estimateState').textContent=verifiedPrice?t('dispatch')+' · '+houston(q.at).slice(11)+' CT':t('rough')
+ const compare=Math.min(...Object.values(marketRates()).filter(x=>x>0))
+ if(globalThis.DagmarFare){
+  DagmarFare.render($('price'),{q,expanded,compare,t,usd,title:DagmarCompact.t('price',current),
+   missing:q.legs.map((leg,i)=>!(verifiedPrice?leg.weatherAvailable:periods[i])&&F.weather.value==='auto')})
+ }else{
  $('price').replaceChildren();make('b',$('price'),q.viable?usd(q.cents)+' USD':t('reviewPrice'))
  if(!q.viable)make('small',$('price'),t('newTime'))
- $('estimateState').textContent=verifiedPrice?t('dispatch')+' · '+houston(q.at).slice(11)+' CT':t('rough')
   const breakdown=DagmarCompact.fold($('price'),DagmarCompact.t('price',current),expanded)
  q.legs.forEach((leg,i)=>{
- const values=Object.entries(leg.factors).filter(([,v])=>v>0).map(([k,v])=>t(k==='event'?52:k==='weather'?45:k)+' +'+v+'%')
+ const values=Object.entries(leg.factors).filter(([,v])=>Number(v)>0).map(([k,v])=>t(k==='event'?52:k==='weather'?45:k)+' +'+v+'%')
  const route=leg.travel
  const traffic=({live:'realTraffic',historical:'historical',tomtom:'predicted',proxy:'predicted'})[route.source]||'modeled'
  make('small',breakdown,[i?t('return'):t('ride'),q.viable?usd(leg.cents):'',route.miles.toFixed(1)+' mi',route.minutes+' min',t(traffic),'+'+leg.percent+'%',...values,leg.event,!(verifiedPrice?leg.weatherAvailable:periods[i])&&F.weather.value==='auto'?t(71):''].filter(Boolean).join(' · '))
  if(leg.ref)make('small',breakdown,t('average')+' · '+leg.ref[0]+' · '+usd(leg.ref[3])+' · 24/12/2026')
  })
- refreshBanner(q)
- const compare=Math.min(...Object.values(marketRates()).filter(x=>x>0))
  if(q.viable&&Number.isFinite(compare))make('small',$('price'),t('diff')+' '+(compare>=q.cents?'−':'+')+usd(Math.abs(compare-q.cents)))
+ }
+ refreshBanner(q)
  return q.viable?usd(q.cents):t('reviewPrice')
 }
 $('factors').onchange=requestEstimate
@@ -529,13 +534,14 @@ $('discardDraft47').onclick=()=>{
  guest44=null;focused=null;chosen=0;routes=[];selected=-1
  for(const form of [$('form'),$('guestForm44')]){
  form.reset()
- for(const field of form.querySelectorAll('input,select,textarea'))field.setCustomValidity('')
- for(const section of form.querySelectorAll('details'))section.open=false
+ for(const field of form.querySelectorAll                  ('input,select,textarea'))field.setCustomValidity('')
+ for(const section of form.querySelectorAll                    ('details'))section.open=false
  }
  for(const key of ['client','phone','email'])checkClient48(F[key],false)
  $('club44').value=initialClub47
  $('round').checked=false;F.returnAt.required=false;$('back').hidden=$('backHint').hidden=true
  bookingTip.reset();$('bookingWarning45').hidden=true
+ globalThis.DagmarFare?.clear($('price'))
  for(const key of ['price','review','reviewOps','outlook','forecast','pinAddress','pinDetail','pinAlert45','pinTitle','estimateState','selectedTip45','result','pointNav','openMaps47','options'])$(key).replaceChildren()
  $('outlook').hidden=$('reviewOps').hidden=$('mapInfo').hidden=true
  $('pinLink').removeAttribute('href');$('editPoint').onclick=null
@@ -556,10 +562,10 @@ function channels50(options={}){
  $('smsOpt50').hidden=!sms;$('opt50').required=sms
  if(!sms)$('opt50').checked=false
  }
- sel.onchange()
+ sel.onchange(new Event('change'))
 }
 channels50()
-$('form').addEventListener('reset',()=>setTimeout(()=>$('channel50').onchange(),0))
+$('form').addEventListener('reset',()=>setTimeout(()=>$('channel50').onchange(new Event('change')),0))
 $('demo50').hidden=!!config.api
 $('my50').href=(config.api?config.api+'/':'')+'myreservations.html'
 $('reserve').onclick=async()=>{
@@ -599,7 +605,7 @@ function simulateCancel(){
  $('refundLine').style.width=(amount?100*c.refund/amount:0)+'%'
  $('cap').textContent=c.rate+'%'
 }
-for(const i of [90,60,45,24,10,-5])make('button',$('choices'),(i<0?'−':'')+Math.abs(i),()=>{$('tryNoShow').checked=false;$('cancelMinutes').value=i;simulateCancel()})
+for(const i of [90,60,45,24,10,-5])make('button',$('choices'),(i<0?'−':'')+Math.abs(i),()=>{$('tryNoShow').checked=false;$('cancelMinutes').value=String(i);simulateCancel()})
 $('tryNoShow').onchange=$('paidExample').oninput=$('cancelMinutes').oninput=simulateCancel
 $('sample').onclick=()=>{$('paidExample').value=(((verifiedPrice||RideModel.fare(quoteData())).legs[0].cents||8000)/100).toFixed(2);simulateCancel();$('sim45').open=true;location.hash='pay';setTimeout(()=>$('sim45').scrollIntoView?.({block:'start'}),120)}
 
@@ -623,11 +629,11 @@ async function boot(){
  if(config.api){
  syncEvents();setInterval(syncEvents,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncEvents()})
  try{const access=sessionStorage.getItem('myTrip');if(/^[0-9a-f]{64}$/.test(access||'')){$('savedTrip').href=config.api+'/pending.html?lang='+current+'#'+access;$('savedTrip').hidden=false;sessionStorage.removeItem('myTrip')}}catch{}}
- $('language').addEventListener('change',()=>{const vals=Array.from($('factors').querySelectorAll('select'),e=>e.value);translate();Array.from($('factors').querySelectorAll('select')).forEach((e,i)=>e.value=vals[i]);if(step===1)requestEstimate();if(step===2){$('review').textContent=summary();const q=verifiedPrice||RideModel.fare(quoteData());showTip45(q)}})
+ $('language').addEventListener('change',()=>{const vals=Array.from($('factors').querySelectorAll                   ('select'),e=>e.value);translate();Array.from($('factors').querySelectorAll                   ('select')).forEach((e,i)=>e.value=vals[i]);if(step===1)requestEstimate();if(step===2){$('review').textContent=summary();const q=verifiedPrice||RideModel.fare(quoteData());showTip45(q)}})
  window.onhashchange=page
  window.onpopstate=page
  document.addEventListener('click',e=>{
- const link=e.target.closest?.('a[href]')
+ const link=(e.target           ).closest?.                   ('a[href]')
  if(!link||e.defaultPrevented||e.metaKey||e.shiftKey||e.ctrlKey||e.altKey||link.target||e.button)return
  const k=pages.find(k=>links50[k]===link.getAttribute('href')?.replace(/^\.\//,''))
  if(!k)return
@@ -638,10 +644,10 @@ async function boot(){
  })
  if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js')
 }
-boot().catch(e=>{console.error(e);make('p',document.querySelector('header'),'Reload · HTTPS')})
+boot().catch(e=>{console.error(e);make('p',document.querySelector             ('header'),'Reload · HTTPS')})
 
 if(typeof matchMedia==='function'&&matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches){
- for(const pane of document.querySelectorAll('.hero,.glass')){
+ for(const pane of document.querySelectorAll             ('.hero,.glass')){
  pane.addEventListener('pointermove',e=>{
  const box=pane.getBoundingClientRect()
  pane.style.setProperty('--px',Math.round(e.clientX-box.left)+'px')
@@ -651,14 +657,14 @@ if(typeof matchMedia==='function'&&matchMedia('(hover:hover) and (prefers-reduce
 }
 
 if(typeof globalThis.matchMedia==="function"){
- document.querySelector('[data-action48="0"]').onclick=()=>{showPayment('paypal')}
- document.querySelector('[data-action48="1"]').onclick=()=>{showPayment('zelle')}
- document.querySelector('[data-action48="2"]').onclick=()=>{selectPaypal('email')}
- document.querySelector('[data-action48="3"]').onclick=()=>{selectPaypal('qr')}
- document.querySelector('[data-action48="4"]').onclick=()=>{selectZelle('phone')}
- document.querySelector('[data-action48="5"]').onclick=()=>{selectZelle('email')}
- document.querySelector('[data-action48="6"]').onclick=()=>{selectZelle('qr')}
- document.querySelector('[data-action48="7"]').onclick=()=>{copyPhone()}
- document.querySelector('[data-action48="8"]').onclick=()=>{copyPayment()}
- document.querySelector('[data-action48="9"]').onclick=()=>{document.getElementById('dialog').close()}
+ document.querySelector             ('[data-action48="0"]').onclick=()=>{showPayment('paypal')}
+ document.querySelector             ('[data-action48="1"]').onclick=()=>{showPayment('zelle')}
+ document.querySelector             ('[data-action48="2"]').onclick=()=>{selectPaypal('email')}
+ document.querySelector             ('[data-action48="3"]').onclick=()=>{selectPaypal('qr')}
+ document.querySelector             ('[data-action48="4"]').onclick=()=>{selectZelle('phone')}
+ document.querySelector             ('[data-action48="5"]').onclick=()=>{selectZelle('email')}
+ document.querySelector             ('[data-action48="6"]').onclick=()=>{selectZelle('qr')}
+ document.querySelector             ('[data-action48="7"]').onclick=()=>{copyPhone()}
+ document.querySelector             ('[data-action48="8"]').onclick=()=>{copyPayment()}
+ document.querySelector             ('[data-action48="9"]').onclick=()=>{$('dialog').close()}
 }

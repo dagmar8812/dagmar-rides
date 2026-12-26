@@ -32,7 +32,7 @@ globalThis.DagmarCompact=(()=>{
  back:'Ida y vuelta|Round trip|Aller-retour|Ida e volta|Hin und zurück',
  before:'La reserva se confirma al pagar.|Payment confirms your booking.|Le paiement confirme la réservation.|O pagamento confirma sua reserva.|Zahlung bestätigt die Buchung.'
  }
- const t=(key,l)=>choose(words[key],l)
+ const t=(key       ,l        )=>choose(words[key],l)
  let active,layer,pinned=false,timer
  function close(){
  clearTimeout(timer)
@@ -67,8 +67,8 @@ globalThis.DagmarCompact=(()=>{
  }
  function refresh(l=lang()){
  close()
- document.querySelectorAll?.('[data-c45]').forEach(n=>n.textContent=t(n.dataset.c45,l))
- document.querySelectorAll?.('button[data-help]').forEach(b=>{
+ document.querySelectorAll?.             ('[data-c45]').forEach(n=>n.textContent=t(n.dataset.c45,l))
+ document.querySelectorAll?.             ('button[data-help]').forEach(b=>{
  b.setAttribute('aria-label',t('help',l)+' · '+(b.dataset.topic?t(b.dataset.topic,l):b.dataset.label||'Dagmar Rides'))
  b.setAttribute('aria-describedby',b.dataset.help)
  b.setAttribute('aria-expanded','false')
@@ -97,7 +97,7 @@ globalThis.DagmarCompact=(()=>{
  })
  document.addEventListener?.('keydown',e=>{if(e.key==='Escape'&&active){e.preventDefault();close()}},true)
  document.addEventListener?.('invalid',e=>{
- for(let p=e.target.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true
+ for(let p=(e.target           ).parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')(p                      ).open=true
  },true)
  document.addEventListener?.('scroll',()=>{if(active)position()},true)
  globalThis.addEventListener?.('resize',()=>{if(active)position()})

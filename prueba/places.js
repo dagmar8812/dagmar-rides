@@ -1,6 +1,6 @@
 /* Fixed access points are approximate. Named venues in the event feed supplement the local list. */
 globalThis.DagmarPlaces=(()=>{
- const popular=[
+ const popular                                        =[
  ['IAH · George Bush Intercontinental Airport','Houston, TX',-95.3414,29.987,'aeropuerto iah bush international vuelos intercontinental airport'],
  ['HOU · William P. Hobby Airport','Houston, TX',-95.2789,29.654,'aeropuerto hobby vuelos aeropuerto hou'],
  ['Port of Galveston · Cruise terminals','Galveston, TX',-94.7963,29.3073,'puerto cruceros port terminal embarque ships'],
@@ -62,7 +62,7 @@ globalThis.DagmarPlaces=(()=>{
  if(/^[nsew]{1,2}$/.test(parts[0])&&parts.length>1)parts.shift()
  const prefix=parts[0]
  if(!/^[a-z0-9]{2,30}$/.test(prefix)||!/^\d+[a-z]?$/.test(number))return
- return houston+'?'+new URLSearchParams({where:"addrnum='"+number.toUpperCase()+"' AND roadname LIKE '"+prefix.toUpperCase()+"%'",outFields:'fulladdr,addrnum,roadname,municipality,zipcode,state,status',outSR:4326,resultRecordCount:20,f:'json'})
+ return houston+'?'+new URLSearchParams({where:"addrnum='"+number.toUpperCase()+"' AND roadname LIKE '"+prefix.toUpperCase()+"%'",outFields:'fulladdr,addrnum,roadname,municipality,zipcode,state,status',outSR:'4326',resultRecordCount:'20',f:'json'})
  }
  function cityRows(json){
  if(!Array.isArray(json?.features))throw Error('Houston address service')
@@ -85,7 +85,7 @@ globalThis.DagmarPlaces=(()=>{
  }
  function rank(query,events=[],extra=[]){
  const {q,words,number,city,state,zip,national,bias}=analyze(query)
- const list=popular.map(([name,area,x,y,tags])=>({name,area,xy:[x,y],tags}))
+ const list                                                                  =popular.map(([name,area,x,y,tags])=>({name,area,xy:[x,y],tags}))
  for(const a of events){
  if(a.oculto||!a.recinto||!valid(a.gps))continue
  list.push({name:a.recinto,area:a.ciudad+', TX',xy:a.gps,tags:a.nombre,event:a.nombre})
@@ -138,7 +138,7 @@ globalThis.DagmarPlaces=(()=>{
  if(q.length<3)return []
  const key=[q.toLowerCase(),source,backend].join('|'),cached=searches.get(key)
  if(cached&&Date.now()-cached.time<60000)return cached.rows
- const options={referrerPolicy:'no-referrer',cache:'no-store',credentials:'omit'}
+ const options            ={referrerPolicy:'no-referrer',cache:'no-store',credentials:'omit'}
  const each=async(url,parse,post,ms)=>{
  const ctl=new AbortController(),stop=()=>ctl.abort()
  if(signal.aborted)throw Error('cancelled')
@@ -157,7 +157,7 @@ globalThis.DagmarPlaces=(()=>{
  add(items)
  }catch{}
  if(!signal.aborted&&(!rows.length||a.number&&!rank(q,[],rows).some(r=>r.full&&!r.estimated)||!rank(q,[],rows).length)){
- const params=new URLSearchParams({q,countrycode:'US',limit:16,...(a.bias?{lat:a.bias[0],lon:a.bias[1]}:{})})
+ const params=new URLSearchParams({q,countrycode:'US',limit:'16',...(a.bias?{lat:a.bias[0],lon:a.bias[1]}:{})})
  const tasks=[]
  if(source)tasks.push(each(source.replace(/\/+$/,'')+'/api/?'+params,d=>photonRows(d,q),false,6250).then(add))
  const url=cityRequest(q)
@@ -191,7 +191,7 @@ globalThis.DagmarPlaces=(()=>{
  field.setAttribute('role','combobox');field.setAttribute('aria-controls',id);field.setAttribute('aria-autocomplete','list');field.setAttribute('aria-expanded','false')
  field.setAttribute('enterkeyhint','search');field.setAttribute('spellcheck','false')
  field.setAttribute('autocorrect','off');field.placeholder=labels('placeHint')
- const tag=(type,parent,content,cls)=>{const n=document.createElement(type);if(content)n.textContent=content;n.className=cls||'';parent.append(n);return n}
+ const tag=(type       ,parent            ,content        ,cls        )=>{const n=document.createElement(type)           ;if(content)n.textContent=content;n.className=cls||'';parent.append(n);return n}
  const close=()=>{rev++;clearTimeout(timer);clearTimeout(blurTimer);controller?.abort();list.replaceChildren();focus=-1;menu=[];busy=false;enter=false;field.setAttribute('aria-expanded','false');field.removeAttribute('aria-activedescendant')}
  field.stopSearch=()=>{close();more.remove()}
  field.onpaste=e=>{
