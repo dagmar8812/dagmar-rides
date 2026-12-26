@@ -1578,7 +1578,6 @@ $('waitPay').onclick=async()=>{
  busy=true;$('waitPay').disabled=true
  try{
  const r=await fetch('/wait',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({access,cents:data.waitCents,accept:'W43'}),signal:AbortSignal.timeout(16000)})
- if(r.status===404&&!pay&&!after&&!cancel){flow50.remember(null);location.replace('pending.html');return}
  if(!r.ok)throw Error()
  const j=await r.json()
  if(new URL(j.url).origin!=='https://checkout.stripe.com')throw Error()

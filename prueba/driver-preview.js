@@ -1717,7 +1717,10 @@ async function approve44(r,cents){
  const m=demo?simulatedMember(r):(await api('club',{id:r.id})).club
  if(m.blocked)return toast('Cliente bloqueado. Verifica su ficha.')
  const discount=!demo&&m.verified&&m.balance>=5&&cents>=500+Math.max(r.pricing?.floor||0,100)?500:0
- if(confirm('¿Aprobar '+usd(cents-discount)+' de tarifa'+(discount?' con $5 de descuento':'')+' más '+usd(r.tipCents||0)+' de propina? Quedará pendiente de pago o autorización.'))act('approve',r,{cents,version:r.pricing?.at,override:!!warnings.length})
+ const decision=driverLabel50('¿Aprobar esta tarifa y solicitar el pago?|Approve this fare and request payment?|Approuver ce tarif et demander le paiement ?|Aprovar esta tarifa e solicitar pagamento?|Preis bestätigen und Zahlung anfordern?')
+ const item=driverLabel50('Tarifa|Fare|Tarif|Tarifa|Fahrpreis')+' · '+usd(cents-discount)+(discount?' (−$5)':'')
+ const tip=driverLabel50('Propina|Tip|Pourboire|Gorjeta|Trinkgeld')+' · '+usd(r.tipCents||0)
+ if(confirm([decision,item,tip].join('\n')))act('approve',r,{cents,version:r.pricing?.at,override:!!warnings.length})
  }catch(e){toast(e.message)}
 }
 function showComfort(guest,d){
@@ -1813,7 +1816,7 @@ function today48(){
  el(info,'small',s.route[0]+' → '+s.route.at(-1));el(b,'span','›')
  }
 }
-const marks48=r=>[r.viewedAt&&'Vista',r.acceptedAt&&'Aceptada',r.payment==='paid'&&'Pagada',r.payment==='held'&&'Autorizada',r.changeAt&&'Cambio solicitado'].filter(Boolean)
+const marks48=r=>[r.viewedAt&&driverLabel50('Vista|Viewed|Consulté|Vista|Gesehen'),r.acceptedAt&&driverLabel50('Aceptada|Accepted|Accepté|Aceita|Akzeptiert'),r.payment==='paid'&&driverLabel50('Pagada|Paid|Payé|Paga|Bezahlt'),r.payment==='held'&&driverLabel50('Autorizada|Authorized|Autorisé|Autorizada|Autorisiert'),r.changeAt&&driverLabel50('Cambio solicitado|Change requested|Modification demandée|Alteração solicitada|Änderung angefragt')].filter(Boolean)
 function alert48(old,items){
  if(!old.length&&firstLoad50)return
  for(const r of items){
@@ -1826,7 +1829,7 @@ function alert48(old,items){
  n.onkeydown=e=>{if(e.key==='Enter')n.click()};break
  }
  const added=was?marks48(r).filter(x=>!marks48(was).includes(x)):['Nueva reserva']
- if(added.length||was?.changeAt!==r.changeAt)toast(r.id.slice(0,8)+' · '+(added.join(' · ')||'Cambio solicitado'))
+ if(added.length||was?.changeAt!==r.changeAt)toast(r.id.slice(0,8)+' · '+(added.join(' · ')||driverLabel50('Cambio solicitado|Change requested|Modification demandée|Alteração solicitada|Änderung angefragt')))
  }
 }
 function actions48(p,r){
@@ -1836,7 +1839,7 @@ function actions48(p,r){
  }
  const marks=marks48(r)
  if(marks.length)el(p,'small',marks.join('  ·  '),'green')
- if(r.changeRequest)el(p,'p','Cambio solicitado · '+r.changeRequest,'amber')
+ if(r.changeRequest)el(p,'p',driverLabel50('Cambio solicitado · |Change requested · |Modification demandée · |Alteração solicitada · |Änderung angefragt · ')+r.changeRequest,'amber')
  if(demo&&r.id==='DR-00004'&&r.status==='awaiting_payment'){
  const a=el(p,'a','Abrir pago de ejemplo ↗','green');a.href=(location.pathname?.endsWith('driver-demo.html')?'docs/':'./')+'payment.html?preview=4';a.target='_blank';a.rel='noopener'
  }
@@ -1897,6 +1900,25 @@ function edit48(r,stop=false){
  btn(out,'Confirmar destino',()=>{if(confirm('¿El pasajero aceptó este destino y el total de '+usd(q.total)+'?')){dlg.close();act('redirect',r,{...v,minutes:q.minutes,miles:q.miles,proposed:q.proposed,commit:true})}},'item48')
  }catch{status.textContent='Sin ruta verificable. Conservamos el trayecto inicial.'}finally{preview.disabled=false}
  },'action48')
+}
+function driverLabel50(line){
+ const labels=line.split('|')
+ return labels[RideSuite.langs.indexOf(locale48())]||labels[0]
+}
+function paymentLabel50(key){
+ const label={
+ held:'Autorizado|Authorized|Autorisé|Autorizado|Autorisiert',
+ none:'Sin tarifa|No offer|Sans tarif|Sem tarifa|Kein Preis',
+ open:'Pago abierto|Checkout open|Paiement ouvert|Pagamento aberto|Zahlung offen',
+ due:'Por cobrar|Unpaid|À payer|A receber|Ausstehend',
+ paid:'Pagado|Paid|Payé|Pago|Bezahlt',
+ creating:'Preparando pago|Preparing checkout|Préparation du paiement|Preparando pagamento|Zahlung in Vorbereitung',
+ review:'Revisar|Review|Vérifier|Verificar|Prüfen',
+ refunded:'Reembolsado|Refunded|Remboursé|Reembolsado|Erstattet',
+ released:'Liberado|Released|Libéré|Liberado|Freigegeben',
+ partial:'Reembolso parcial|Partial refund|Remboursement partiel|Reembolso parcial|Teilerstattung',
+ disputed:'En revisión|In dispute|Litige|Em análise|Strittig'}[key]
+ return label?driverLabel50(label):''
 }
 
 // The preview stores only the route and simulated status in this tab. No contact data or payment credentials.
@@ -2071,7 +2093,7 @@ const when=s=>day(s)+' · '+s.slice(11,16)
 const stages={waiting:'Confirmado',enroute:'En camino',arrived:'En la recogida',riding:'En viaje',return_wait:'Regreso pendiente',return_enroute:'En camino · vuelta',return_arrived:'En la recogida · vuelta',return_riding:'En viaje · vuelta',done:'Finalizado'}
 const actions={waiting:'Salir a recoger',enroute:'Llegué al punto',arrived:'Iniciar viaje',riding:'Finalizar viaje',return_wait:'Salir para el regreso',return_enroute:'Llegué al punto',return_arrived:'Iniciar regreso',return_riding:'Finalizar regreso'}
 const payments={held:'Autorizado',review:'Revisar',released:'Liberado',none:'Sin tarifa',due:'Por cobrar',creating:'Preparando pago',open:'Pago abierto',paid:'Pagado',partial:'Reembolso parcial',refunded:'Reembolsado',disputed:'En revisión'}
-const state=r=>r.status==='awaiting_payment'?'Pendiente de pago':r.payment==='review'?'Revisar cobro':r.status==='pending'?'Solicitud':r.status==='cancelled'?'Cancelado':stages[r.stage||'waiting']
+const state=r=>r.status==='awaiting_payment'?driverLabel50('Pendiente de pago|Payment pending|En attente de paiement|Pagamento pendente|Zahlung ausstehend'):r.payment==='review'?'Revisar cobro':r.status==='pending'?driverLabel50('Solicitud|Request|Demande|Pedido|Anfrage'):r.status==='cancelled'?'Cancelado':r.stage==='waiting'?driverLabel50('Confirmado|Confirmed|Confirmé|Confirmado|Bestätigt'):stages[r.stage||'waiting']
 const navItems=['Viajes','Agenda','Cobros','Eventos','Balance']
 const paths=['M3 17h18v-6l-3-6H6l-3 6zM3 11h18M5 17v3m14-3v3M6 14h2m8 0h2','M3 5h18v16H3zM3 10h18M7 3v4m10-4v4M8 15h1m5 0h1','M2 5h20v14H2zM2 10h20M6 15h4','M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4ZM14 6v2m0 3v2m0 3v2']
 paths.push('M3 20h18M5 16V9h3v7zm6 0V4h3v12zm6 0v-5h3v5z')
@@ -2103,7 +2125,7 @@ async function load(quiet=false){
  alert48(rows,data)
  rows=Array.from(new Map(data.map(a=>[a.id,{...a,received:Date.now(),d:JSON.parse(a.body)}])).values())
  $('app').hidden=false;$('login').hidden=true;$('logout').hidden=demo
- $('sync').textContent=demo?'Reservas de ejemplo · sin cobros ni envíos':'Actualizado a las '+central().slice(11)+' CT · cada 5 s'
+ $('sync').textContent=demo?driverLabel50('Reservas de ejemplo · sin cobros ni envíos|Demo rides · No charges or messages|Exemples · Aucun débit ni envoi|Exemplos · Sem cobranças nem envios|Beispiele · Keine Zahlung oder Nachricht'):'Actualizado a las '+central().slice(11)+' CT · cada 5 s'
  draw(quiet)
  if(firstLoad50&&typeof globalThis.matchMedia==='function'){
  firstLoad50=false
@@ -2203,7 +2225,7 @@ function renderList(quiet=false){
  const subset=byFilters()
  if(open46&&!rows.some(x=>x.id===selected)){goBack46();return}
  $('list').replaceChildren()
- if(!subset.length&&!open46){clearInterval(waitTimer);el($('list'),'div','No hay viajes en esta vista.','empty');document.body.classList.remove('focus')}
+ if(!subset.length&&!open46){clearInterval(waitTimer);el($('list'),'div',driverLabel50('No hay viajes en esta vista.|No rides here.|Aucun trajet ici.|Nenhuma viagem aqui.|Keine Fahrten in dieser Ansicht.'),'empty');document.body.classList.remove('focus')}
  for(const r of subset){
  const b=btn($('list'),'',()=>openRide46(r),'row')
  b.dataset.ride=r.id
@@ -2216,7 +2238,7 @@ function renderList(quiet=false){
  if(r.tipCents)el(who,'small','Propina '+usd(r.tipCents))
  if(r.waitCents)el(who,'small','Espera '+usd(r.waitCents))
  const amt=el(b,'div',r.cents?usd(r.cents):r.d.miles+' mi','fare')
- el(amt,'small',payments[r.payment]||'Sin tarifa',r.payment==='paid'?'green':'')
+ el(amt,'small',paymentLabel50(r.payment)||'Sin tarifa',r.payment==='paid'?'green':'')
  }
  const r=open46&&rows.find(r=>r.id===selected)
  $('detail').hidden=!r
@@ -2226,7 +2248,7 @@ async function act(action,r,extra={}){
  if(busy||loading)return toast('Espera a que termine la actualización.')
  busy=true;revision++
  try{const result=await api(action,{id:r.id,...extra})
- toast(result.sync==='error'?'Guardado. Revisa Calendar.':demo?'Cambio simulado':'Estado actualizado')
+ toast(result.sync==='error'?'Guardado. Revisa Calendar.':demo?driverLabel50('Cambio simulado|Simulated change|Modification simulée|Alteração simulada|Simulierte Änderung'):driverLabel50('Estado actualizado|Status updated|Statut mis à jour|Status atualizado|Status aktualisiert'))
  }catch(e){toast(e.message)}
  finally{busy=false;await load()}
 }
@@ -2468,13 +2490,14 @@ function detail(r){
  let p=$('content');const root=p,d=r.d
  p.dataset.id=r.id;p.dataset.status=[r.status,r.stage,r.payment,r.waitPayment,r.tipPayment,r.cents,r.tipCents,r.waitCents,r.additional,r.giftCount,r.cancellation?.refund,r.viewedAt,r.acceptedAt,r.changeAt,r.newDestination0,r.newDestination1,r.creditState].join('/')
  p.replaceChildren()
+ $('close').textContent='← '+driverLabel50('Volver a viajes|Back to rides|Retour aux trajets|Voltar às viagens|Zurück zu den Fahrten')
  $('ref46').textContent='Ref. '+r.id.slice(0,8)
  const bar=el(root,'div',null,'bar head46'),summary46=el(bar,'div')
  el(summary46,'span',state(r),'badge '+(active(r)?'good':'amber'))
  el(summary46,'h2',d.name)
  const sum46=el(bar,'div',null,'fare46')
  el(sum46,'b',r.cents?usd(r.cents):d.estimate)
- el(sum46,'small',r.cents?payments[r.payment]:'Estimado')
+ el(sum46,'small',r.cents?paymentLabel50(r.payment):driverLabel50('Estimado|Estimate|Estimation|Estimativa|Schätzung'))
  el(p,'small',d.pickup.replace('T',' ')+' CT'+(d.back?' · Vuelta '+d.back.replace('T',' '):''))
  el(p,'small',d.miles+' mi · '+d.minutes+' min por trayecto'+(d.back?' · Ida y vuelta':''))
  if(r.payment==='review')el(p,'p','Pago en revisión. Comprueba el cobro antes de salir.','warn')
@@ -2554,14 +2577,14 @@ function detail(r){
  if(mapFold.lastElementChild)mapFold.append(gps)
  prepareRoom(p,r,panels[2],timeline)
  if(r.status==='pending'||r.status==='awaiting_payment'||r.waitPayment==='due'){
- const quick=btn(p,r.status==='pending'?'Revisar tarifa y aprobar →':r.status==='awaiting_payment'?'Ver enlace de pago →':'Revisar saldo →',()=>{tab46=1;select46();tabs.children[1].focus();tabs.scrollIntoView?.({block:'nearest'})},'primary')
+ const quick=btn(p,r.status==='pending'?driverLabel50('Revisar tarifa y aprobar →|Review fare and approve →|Vérifier et approuver →|Revisar e aprovar →|Preis prüfen und bestätigen →'):r.status==='awaiting_payment'?driverLabel50('Ver enlace de pago →|View payment link →|Voir le lien de paiement →|Ver link de pagamento →|Zahlungslink anzeigen →'):driverLabel50('Revisar saldo →|Check balance →|Vérifier le solde →|Ver saldo →|Saldo prüfen →'),()=>{tab46=1;select46();tabs.children[1].focus();tabs.scrollIntoView?.({block:'nearest'})},'primary')
  quick.className='primary quick46'
  }
  p=panels[1]
  renderPlan(p,r)
  const money=el(p,'section',null,'money'),line=el(money,'div',null,'bar')
  el(line,'strong',r.cents?usd(r.cents):d.estimate)
- el(line,'span',r.cents?payments[r.payment]:'Estimación del cliente','badge '+(r.payment==='paid'?'good':'amber'))
+ el(line,'span',r.cents?paymentLabel50(r.payment):driverLabel50('Estimación del cliente|Rider estimate|Estimation du client|Estimativa do cliente|Schätzung für den Fahrgast'),'badge '+(r.payment==='paid'?'good':'amber'))
  const due45=Ledger.totals(Ledger.legs(r)).due
  if(!r.cents&&r.tipCents)el(money,'small','Propina · '+usd(r.tipCents))
  const receipt=DagmarCompact.fold(money,(r.status==='pending'?'Desglose y recálculo':'Desglose')+(r.cents&&due45?' · Pendiente '+usd(due45):''))
@@ -2581,15 +2604,15 @@ function detail(r){
  const cents=Math.round(100*Number(amount.value.replace(',','.')))
  previewRate.textContent=cents?'Neto estimado · $'+RideModel.hourAt(plan,cents).toFixed(2)+'/h'+' · Stripe '+money42(RideModel.fee(plan,cents))+(cents<plan.floor?' · No cubre el mínimo':cents>plan.ceiling?' · Supera el tope competitivo':''):''
  }
- if(plan?.viable)btn(form,'Usar sugerido',()=>{amount.value=(plan.cents/100).toFixed(2);amount.oninput()})
- btn(form,r.status==='pending'?'Aprobar y solicitar pago':'Fijar total',()=>{
+ if(plan?.viable)btn(form,driverLabel50('Usar sugerido|Use suggested fare|Utiliser le tarif conseillé|Usar valor sugerido|Vorschlag verwenden'),()=>{amount.value=(plan.cents/100).toFixed(2);amount.oninput()})
+ btn(form,r.status==='pending'?driverLabel50('Aprobar y solicitar pago|Approve and request payment|Approuver et demander le paiement|Aprovar e solicitar pagamento|Bestätigen und Zahlung anfordern'):driverLabel50('Fijar total|Set total|Fixer le total|Definir total|Gesamtbetrag festlegen'),()=>{
  const val=amount.value.trim().replace(',','.'),cents=Math.round(Number(val)*100)
- if(!/^\d{1,6}(\.\d{1,2})?$/.test(val)||cents<50||cents>99999999)return toast('Indica un total válido en USD.')
- if(plan&&cents<plan.floor)return toast('Total mínimo '+usd(plan.floor))
+ if(!/^\d{1,6}(\.\d{1,2})?$/.test(val)||cents<50||cents>99999999)return toast(driverLabel50('Indica un total válido en USD.|Enter a valid total in USD.|Saisissez un montant valide en USD.|Digite um valor válido em USD.|Gültigen Betrag in USD eingeben.'))
+ if(plan&&cents<plan.floor)return toast(driverLabel50('Total mínimo |Minimum total |Montant minimum |Total mínimo |Mindestbetrag ')+usd(plan.floor))
  if(plan?.v&&cents>plan.ceiling&&!confirm('Este precio supera el tope competitivo. ¿Quieres enviar una oferta manual para revisión del pasajero?'))return
  approve44(r,cents)
  },'primary')
- el(money,'small','Verifica disponibilidad, ruta, regreso y total antes de aceptar.')
+ el(money,'small',driverLabel50('Verifica disponibilidad, ruta, regreso y total antes de aceptar.|Check availability, route, return and fare before approving.|Vérifiez la disponibilité, le trajet, le retour et le total.|Confira disponibilidade, trajeto, volta e total antes de aprovar.|Verfügbarkeit, Strecke, Rückfahrt und Preis prüfen.'))
  }else if(['confirmed','awaiting_payment'].includes(r.status)||r.waitCents){
  if(r.status==='awaiting_payment'){
  el(money,'p',['Pendiente de pago · 30 min sugeridos','Payment pending · 30 min suggested','En attente du paiement · 30 min conseillées','Pagamento pendente · 30 min sugeridos','Zahlung offen · 30 Min. empfohlen'][Math.max(0,RideSuite.langs.indexOf(locale48()))]+' · '+({sms:'App + SMS',email:'App + email'}[r.d.comm]||'App'),'warn')
@@ -2598,7 +2621,7 @@ function detail(r){
  const group=el(money,'div',null,'flex')
  if(r.access){
  const url=location.origin+(r.status==='awaiting_payment'?'/payment.html#':'/myreservations.html#')+r.access
- btn(group,'Copiar enlace privado',async()=>{if(demo)return toast('Enlace simulado');try{await navigator.clipboard.writeText(url);toast('Enlace copiado')}catch{prompt('Enlace para tu pasajero',url)}})
+ btn(group,driverLabel50('Copiar enlace privado|Copy private link|Copier le lien privé|Copiar link privado|Privatlink kopieren'),async()=>{if(demo)return toast('Enlace simulado');try{await navigator.clipboard.writeText(url);toast('Enlace copiado')}catch{prompt('Enlace para tu pasajero',url)}})
  const openBalance=!r.holdMax&&r.waitCents&&r.waitPayment==='due'&&['done','return_wait'].includes(r.stage)
  const body=encodeURIComponent('Dagmar Rides · '+(openBalance?'Saldo de espera / Waiting time '+usd(r.waitCents):'Reserva / Booking '+usd(r.cents+(r.tipKind==='booking'?r.tipCents:0)))+' USD · '+url)
  link(group,openBalance?'Enviar saldo por SMS':'Enviar por SMS','sms:'+phone+(/iPhone|iPad/.test(navigator.userAgent)?'&':'?')+'body='+body)
@@ -2680,6 +2703,7 @@ function update(){if(demo||!token)return;if(Date.now()-last>=900000)return out()
 if(typeof globalThis.matchMedia==='function'){
  const lang48=$('driverLang48')
  try{lang48.value=localStorage.getItem('driverLang48')||DagmarDevice.language()}catch{}
+ document.documentElement.lang=lang48.value
  RideSuite.init(lang48,'driver',demo?'':location.origin)
  lang48.onchange=()=>{document.documentElement.lang=lang48.value;try{localStorage.setItem('driverLang48',lang48.value)}catch{}if(!$('app').hidden)draw()}
  if(demo&&typeof BroadcastChannel==='function'){
