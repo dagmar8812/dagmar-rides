@@ -140,11 +140,16 @@ function fare(d,models=[],settings={},now=Date.now()){
  const common=cents-floor
  const weights=legs.map(l=>Math.max(0,l.cents-l.floor))
  const delta=weights.reduce((a,b)=>a+b,0)
+ // One checkout covers both legs. Split the rounded percentage, never the fixed cost.
+ const processing=fee({pct:p.cardPct,fixed:p.cardFixed},cents)
+ let unassigned=processing
  let left=common
  legs.forEach((l,i)=>{
  const plus=i===legs.length-1?left:Math.min(left,Math.round(common*weights[i]/(delta||1)))
  l.cents=l.floor+plus;left-=plus
- l.processing=Math.round(l.cents*p.cardPct/100+(i?0:p.cardFixed*100))
+ l.processing=i===legs.length-1?unassigned:Math.round(l.cents*p.cardPct/100)+Math.round(p.cardFixed*100)
+ unassigned-=l.processing
+ l.costWithStripe=l.operating+l.processing
  l.net=l.cents-l.processing-l.operating;l.margin=l.net-l.labor
  })
  const net=sum('net'),netHour=net*60/Math.max(1,minutes)
@@ -153,11 +158,15 @@ function fare(d,models=[],settings={},now=Date.now()){
  const gap=Math.max(0,floor-ceiling)
  const perMinute=(p.minimumHourly/60+unit*25/60)*100
  const trim=Math.ceil(gap*(1-p.cardPct/100)/perMinute)
- return {v:42,at:now,legs,cents,floor,aim,viable,ceiling,benchmark,historical:!provided.length&&!!historical,market:d.market||{},discount:p.discount,trim,gap,thresholdHour,suggestedHour,minimumHourly:p.minimumHourly,hourly:p.hourly,operating:sum('operating'),pct:p.cardPct,fixed:p.cardFixed,net,margin:sum('margin'),miles:sum('miles'),minutes}
+ return {v:42,at:now,processing,costWithStripe:sum("operating")+processing,legs,cents,floor,aim,viable,ceiling,benchmark,historical:!provided.length&&!!historical,market:d.market||{},discount:p.discount,trim,gap,thresholdHour,suggestedHour,minimumHourly:p.minimumHourly,hourly:p.hourly,operating:sum('operating'),pct:p.cardPct,fixed:p.cardFixed,net,margin:sum('margin'),miles:sum('miles'),minutes}
+}
+function fee(q,cents){
+ if(!cents)return 0
+ return Math.round(cents*(q.pct??2.9)/100+1e-8)+Math.round(100*(q.fixed??.30))
 }
 function hourAt(q,cents){
- const net=cents-Math.round(cents*q.pct/100+q.fixed*100)-q.operating
+ const net=cents-fee(q,cents)-q.operating
  return Math.round(net*60/Math.max(1,q.minutes))/100
 }
-return {config,defaults,bounds,costs,point,ct,instant,traffic,fallback,weather,zones,fare,hourAt}
+return {config,defaults,bounds,costs,point,ct,instant,traffic,fallback,weather,zones,fare,hourAt,fee}
 })()

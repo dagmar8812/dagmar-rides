@@ -90,6 +90,65 @@ body .tipBox small{font-size:12.5px;line-height:1.4}
 @media(prefers-reduced-motion:no-preference){.bubble45,.fold45[open]>:not(summary){animation:compactIn .19s ease-out}@keyframes compactIn{from{opacity:0;translate:0 -3px}}}
 @media(prefers-reduced-motion:reduce){.fold45>summary:after{transition:none}}
 
+body.suite48{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+.suite48 header{display:flex;gap:7px;align-items:center;justify-content:flex-start}
+.suite48 header>:first-child{margin-right:auto}
+.suite48 .tools48,.head48{display:flex;align-items:center;gap:5px}
+.suite48 .tools48 button,.suite48 header :is(#driverTheme,#theme,#tripTheme),.head48 button{margin:0;width:auto;min-width:38px;min-height:38px;border-radius:14px;padding:7px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;line-height:1.2;color:inherit;border:1px solid #91adbc38;background:#91adbc0c;transition:transform .2s,background .2s}
+.suite48 .tools48 button:hover,.suite48 .item48:hover{background:#48ddc326;transform:translateY(-2px)}
+.suite48 .langNative48{position:absolute!important;opacity:0;pointer-events:none;width:1px!important;min-width:0;height:1px;padding:0}
+dialog.sheet48{margin:auto;inset:0;border-radius:24px;color:#eef5ff;background:#102238;padding:20px;border:1px solid #96b4ce33;width:min(380px,92vw);max-height:85dvh;overflow:auto;box-shadow:0 20px 80px #0005;text-align:left}
+.light dialog.sheet48{background:#fff;color:#11283b}
+dialog.sheet48[open]{animation:show48 .25s cubic-bezier(.2,.8,.2,1)}
+dialog.sheet48::backdrop{background:#03101ca6;backdrop-filter:blur(9px)}
+.head48{justify-content:space-between;font-size:19px;margin-bottom:14px}
+.sheet48 .item48,.sheet48 input,.sheet48 select,.sheet48 .action48{font:inherit;display:block;margin:7px 0 0;border:1px solid #91adbc33;border-radius:14px;background:#84a6ba12;padding:13px;width:100%;color:inherit;text-align:left;text-decoration:none}
+.sheet48 select option{color:#102237;background:white}
+.sheet48 .chosen48,.sheet48 .action48{background:#5fe4ca;color:#08232d;font-weight:650}
+#identity48{margin:10px 0 18px;padding:14px 15px;border-radius:19px;border:1px solid #8babc333;background:#89abc509}
+#identity48>div:first-child{display:flex;flex-wrap:wrap;gap:5px 15px;align-items:center}
+#identity48 .identityGrid48{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:10px}
+#identity48 label{margin:8px 0 0;min-width:0}
+#identity48 input{width:100%;min-width:0}
+#identity48 [aria-invalid=true]{border-color:#fa8d78}
+#identity48 .invalid48{color:#ffa68f}
+.light #identity48 .invalid48{color:#a92816}
+#vault48,.photo48{display:inline-flex;width:auto;padding:8px 12px;font-size:13px;gap:6px;margin:6px 0;border:1px solid #53d7c555;border-radius:14px}
+#vault48:before{content:'♡';font-size:18px}
+.policy48{display:block;margin:12px 0}
+.sheet48 .pair48{display:flex;gap:6px;align-items:center}
+.sheet48 .pair48 button:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+.sheet48 .pair48 button:last-child{width:42px}
+@keyframes show48{from{opacity:0;transform:translateY(9px) scale(.985)}}
+@media(max-width:720px){#identity48 .identityGrid48{grid-template-columns:1fr;gap:1px}.suite48 .preview46,.suite48 header .avatar,.suite48 #mode{display:none}.suite48 header{gap:4px}.suite48 header .flex{gap:3px}.suite48 header :is(.brand,.logo){font-size:16px;gap:3px}.suite48 header :is(.logo img,.brand svg){width:27px}.suite48 .tools48{gap:3px}.suite48 header .tools48 button{padding:6px;min-width:34px}.suite48 #logout{font-size:11px;padding:5px}}
+@media(max-width:440px){.driver48 header .brand svg,.suite48 header .logo img{display:none}.suite48 header :is(.brand,.logo,b){font-size:15px}.driver48 header .brand span{display:none}}
+@media(max-width:365px){.suite48 header :is(.logo,b) span{display:none}}
+@media(prefers-reduced-motion:reduce){.suite48 *{animation:none!important;transition:none!important}}
+#today48:not([hidden]){display:flex;align-items:stretch;gap:10px;margin:10px 0 13px}
+body.focus #today48{display:none!important}
+.todayHero48{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;flex:1.15;border-radius:22px;padding:clamp(16px,2.2vw,27px);min-height:156px;background:linear-gradient(95deg,#04121efa 0%,#091b30b0 45%,#091b300a),url(ride.webp) 72% 55%/cover;color:white;overflow:hidden;border:1px solid #93adc42e}
+.light .todayHero48{background-image:linear-gradient(95deg,#041622e6 0%,#15283991 48%,#132f3d15),url(ride-day.webp)}
+.todayHero48 small{color:#a8f5e6;font-size:10px;letter-spacing:.2em;font-weight:750}
+.todayHero48 h2{color:#fff;font-weight:660;letter-spacing:-.04em;font-size:clamp(23px,2.4vw,33px);margin:4px 0 13px}
+.todayHero48 strong{background:#10252bb3;border:1px solid #c1eee237;backdrop-filter:blur(9px);font-size:12px;border-radius:20px;padding:5px 10px;color:#defff6}
+.timeline48{flex:1;min-width:0;overflow:auto;max-height:182px;border:1px solid var(--stroke);background:var(--card);border-radius:20px;scrollbar-width:thin}
+.timeline48 button{width:100%;display:flex;gap:14px;align-items:center;text-align:left;padding:11px 16px;border:0;background:none}
+.timeline48 button+button{border-top:1px solid var(--stroke);border-radius:0}
+.timeline48 button:hover{background:#6cdec712}
+.timeline48 strong{color:var(--a);font-size:17px;font-variant-numeric:tabular-nums}
+.timeline48 button div{min-width:0;flex:1}
+.timeline48 small,.timeline48 b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.timeline48 button span{font-size:21px;color:var(--muted)}
+.actions48{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+#terms48{padding:10px 14px;border:1px solid #93adb836;border-radius:16px;margin:10px auto;font-size:13px}
+#terms48 small{display:block;margin:6px auto}
+#terms48 button{display:block;text-align:left;width:auto;padding:8px 12px;border-radius:14px;font-size:13px;margin:6px 0}
+@media(max-width:700px){#today48{flex-direction:column}.todayHero48{min-height:127px}.timeline48{flex:auto;max-height:135px}.timeline48 button{padding:9px 13px}}
+#identity48 .identityGrid48>.pair{display:contents}
+#terms48 strong{font-size:15px;display:block}
+#terms48 small{font-size:13px;line-height:1.45}
+@media(min-width:370px){.driver48 header .brand span{display:inline}}
+
 html.light{color-scheme:light;--bg:#eff6fa;--card:#fff;--stroke:#d6e2ec;--fg:#102a40;--muted:#4d6576;--a:#006c60;--gold:#9a5911;--field:#edf5f9}
 html.light body{background:linear-gradient(#e4f6f5,#f3f6fa 375px) fixed;color:var(--fg)}
 .light :is(button,input,a,select,#filters43,.kpi,.guest43,.route,.mapWrap,#costDialog .bar,nav,dialog,.mapTools button){background:#fff;color:var(--fg);border-color:var(--stroke)}
@@ -255,11 +314,11 @@ body.focus #detail #close{display:block!important;margin:0;min-height:44px;paddi
 .wait43 button.end47{grid-column:1/-1;min-height:44px;margin-top:6px;border:1px solid #ee826b80;background:transparent;color:#ffc3b3;font-size:14px}
 .light .wait43 button.end47{color:#942f20;border-color:#b94f398a}
 @media(prefers-reduced-motion:no-preference){.wait43 button.end47:not([hidden]),#waiting47[open]{animation:fadeSheet .23s ease-out}}
-</style></head><body>
-<header><div class="brand"><svg width="33" height="33" viewBox="0 0 64 64"><rect width="64" height="64" rx="17" fill="#55e2c9"/><path d="M13 15H38C62 15 55 49 32 49H9L14 40H32C43 40 48 24 36 24H9ZM7 28H33L28 36H3Z" fill="#081522"/></svg>Dagmar<span>Driver</span></div><div class="flex"><button id="driverTheme" aria-label="Modo claro u oscuro" type="button">☀</button><span id="mode" class="badge good">Privado</span><button id="logout" hidden>Salir</button></div></header>
+</style><link rel="manifest" href="driver.webmanifest"><link rel="apple-touch-icon" href="192.png"></head><body>
+<header><div class="brand"><svg width="33" height="33" viewBox="0 0 64 64"><rect width="64" height="64" rx="17" fill="#55e2c9"/><path d="M13 15H38C62 15 55 49 32 49H9L14 40H32C43 40 48 24 36 24H9ZM7 28H33L28 36H3Z" fill="#081522"/></svg>Dagmar<span>Driver</span></div><div class="flex"><select id="driverLang48" aria-label="Language"><option>es</option><option>en</option><option>fr</option><option>pt</option><option>de</option></select><button id="driverTheme" aria-label="Modo claro u oscuro" type="button">☀</button><span id="mode" class="badge good">Privado</span><button id="logout" hidden>Salir</button></div></header>
 <form class="panel" id="login"><small>ACCESO DEL CONDUCTOR</small><h1>Hola, Dagmar</h1><p>Consulta tus solicitudes y organiza los viajes de Houston y Galveston.</p><label>Clave privada<input type="password" id="key" required autocomplete="current-password"></label><button class="primary">Entrar</button><small>La sesión se cierra tras 15 minutos de inactividad.</small><details id="iphoneHelp"><summary>Instalar en mi iPhone</summary><p>Desde Safari, toca Compartir, Agregar a pantalla de inicio y Abrir como app web. Toca Agregar y abre el icono Dagmar Driver.</p><small>Usa tu clave de administrador. Las reservas se consultan en línea.</small></details></form>
 <dialog id="members44"><div id="directory44"></div></dialog><main hidden id="app"><div class="intro bar"><div><div class="sub" id="date"></div><h1 id="title">Tus viajes</h1><div id="sync"></div></div><div class="account"><button id="clients44">Clientes</button><button id="costs">Mis costos</button><button id="reload">↻ Actualizar</button></div></div>
-<div id="stats" class="stats"></div>
+<section id="today48" hidden></section><div id="stats" class="stats"></div>
 <section id="filters43">
 <div class="tools45"><input class="filter" id="search" placeholder="Buscar un viaje" aria-label="Buscar por pasajero, dirección, vuelo, teléfono o referencia">
 <button id="filterToggle45" aria-expanded="false" aria-controls="advanced45"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 7h5m4 0h11M2 17h11m4 0h5"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg><span id="nFilters45">Filtros</span></button><button type="button" class="hint45" data-help="searchGuide45" data-topic="guide" aria-label="Información"></button><span id="searchGuide45" hidden class="helpText45">Busca por nombre, teléfono, correo, referencia, dirección o vuelo. Toca Filtros para elegir semana, mes, fechas, estado, tipo de viaje, cobro y orden.</span></div>
@@ -299,9 +358,88 @@ body.focus #detail #close{display:block!important;margin:0;min-height:44px;paddi
 <div id="absent47" hidden><label><input type="checkbox" id="attest47"> Intenté contactar al pasajero y no se presentó.</label>
 <button type="button" id="noShow47" disabled>Registrar ausencia</button></div>
 </dialog>
-<dialog id="costDialog"><div class="bar"><h2>Mis costos</h2><button id="dismissCosts">Cerrar</button></div><div id="costBody"></div></dialog>
+<dialog class="sheet48" id="edit48"></dialog><dialog id="costDialog"><div class="bar"><h2>Mis costos</h2><button id="dismissCosts">Cerrar</button></div><div id="costBody"></div></dialog>
 <script>
 'use strict'
+globalThis.RideSuite=(()=>{
+ const langs=['es','en','fr','pt','de'],names=['Español','English','Français','Português','Deutsch']
+ const flags=['🇪🇸','🇺🇸','🇫🇷','🇧🇷','🇩🇪']
+ // Inline flags render even where the OS font substitutes a two-letter code.
+ const flag=i=>'<svg aria-hidden="true" width="21" height="15" viewBox="0 0 30 20" style="border-radius:3px;vertical-align:middle;margin-right:4px">'+[
+ '<rect width="30" height="20" fill="#c9233a"/><path fill="#ffcf27" d="M0 5h30v10H0z"/><path fill="#ae253a" d="M8 8h4v4l-2 1-2-1z"/>',
+ '<rect width="30" height="20" fill="#fff"/><path stroke="#bd304a" stroke-width="1.55" d="M0 1h30M0 4h30M0 7h30M0 10h30M0 13h30M0 16h30M0 19h30"/><path fill="#243565" d="M0 0h14v11H0z"/><path stroke="white" stroke-dasharray="1 2" d="M2 2h11M2 5h11M2 8h11"/>',
+ '<rect width="30" height="20" fill="#fff"/><path fill="#204998" d="M0 0h10v20H0z"/><path fill="#e4424a" d="M20 0h10v20H20z"/>',
+ '<rect width="30" height="20" fill="#159358"/><path fill="#ffdc3f" d="M2 10 15 2l13 8-13 8z"/><circle cx="15" cy="10" r="4.5" fill="#243c8b"/><path stroke="white" fill="none" d="M11 9q5 0 8 3"/>',
+ '<rect width="30" height="20" fill="#db3544"/><path d="M0 0h30v7H0z"/><path fill="#ffd32c" d="M0 13h30v7H0z"/>'
+ ][i]+'</svg>'
+ const lines={
+  install:'Instalar app|Install app|Installer|Instalar app|App installieren',
+  installed:'Ya está instalada|Already installed|Déjà installée|Já instalado|Bereits installiert',
+  ios:'Safari → Compartir → Añadir a pantalla de inicio|Safari → Share → Add to Home Screen|Safari → Partager → Sur l’écran d’accueil|Safari → Compartilhar → Adicionar à Tela de Início|Safari → Teilen → Zum Home-Bildschirm',
+  mac:'Safari → Archivo → Añadir al Dock|Safari → File → Add to Dock|Safari → Fichier → Ajouter au Dock|Safari → Arquivo → Adicionar ao Dock|Safari → Ablage → Zum Dock hinzufügen',
+  other:'Chrome / Edge → ⋮ → Instalar aplicación o añadir a pantalla de inicio|Chrome / Edge → ⋮ → Install app or Add to Home Screen|Chrome / Edge → ⋮ → Installer ou Ajouter à l’écran d’accueil|Chrome / Edge → ⋮ → Instalar ou Adicionar à Tela de Início|Chrome / Edge → ⋮ → App installieren oder Zum Startbildschirm',
+  close:'Cerrar|Close|Fermer|Fechar|Schließen',
+  pay:'Mis pagos|My payments|Mes paiements|Pagamentos|Zahlungen',
+  menu:'Menú|Menu|Menu|Menu|Menü',language:'Idioma|Language|Langue|Idioma|Sprache'
+ }
+ let prompt
+ globalThis.addEventListener?.('beforeinstallprompt',e=>{e.preventDefault();prompt=e})
+ globalThis.addEventListener?.('appinstalled',()=>{prompt=null})
+ function el(p,tag,txt,fn,cls=''){
+ const b=document.createElement(tag);if(txt)b.textContent=txt
+ if(tag==='button'){b.type='button';b.onclick=fn}
+ b.className=cls;p.append(b);return b
+ }
+ function init(sel,role,api){
+ const header=document.querySelector('header'),index=()=>Math.max(0,langs.indexOf(sel.value)),tr=k=>lines[k].split('|')[index()]
+ document.body.classList.add('suite48',role+'48')
+ const tools=el(header,'div','','','tools48')
+ const modal=el(document.body,'dialog','','','sheet48')
+ function open(title){
+ modal.replaceChildren();modal.setAttribute('aria-label',title)
+ const bar=el(modal,'div','','','head48')
+ el(bar,'strong',title);el(bar,'button','×',()=>modal.close()).ariaLabel=tr('close')
+ modal.showModal();return modal
+ }
+ modal.onclick=e=>{if(e.target===modal&&e.clientX<modal.getBoundingClientRect().x)modal.close()}
+ function tool(text,fn,path){
+ const b=el(tools,'button',text,fn)
+ if(path)b.innerHTML='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>'
+ return b
+ }
+ sel.classList.add('langNative48');sel.tabIndex=-1;sel.setAttribute('aria-hidden','true')
+ Array.from(sel.options).forEach(o=>{const i=langs.indexOf(o.value);if(i>=0){o.value=langs[i];o.textContent=flags[i]+' '+names[i]}})
+ const language=tool('',()=>{
+ open(tr('language'))
+ langs.forEach((s,i)=>{const option=el(modal,'button','',()=>{
+ modal.close();sel.value=s;sel.dispatchEvent(new Event('change',{bubbles:true}))
+ },'item48'+(index()===i?' chosen48':''));option.innerHTML=flag(i)+' '+names[i]+(index()===i?'   ✓':'')})
+ })
+ const install=tool('',async()=>{
+ if(prompt){const p=prompt;prompt=null;await p.prompt();await p.userChoice;return}
+ const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1)
+ const key=navigator.standalone||matchMedia('(display-mode: standalone)').matches?'installed':ios?'ios':/Mac/.test(navigator.platform)&&!navigator.userAgent.includes('Chrome')?'mac':'other'
+ el(open(tr('install')),'p',tr(key))
+ },'M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4')
+ install.id='install48'
+ const nav=tool('',()=>{
+ open('Dagmar')
+ const home=role==='ride'?'./':api?'__RIDES_HOME__':'./'
+ const link=(title,url)=>{const a=el(modal,'a',title+'  ↗',null,'item48');a.href=url;a.rel='noreferrer';a.onclick=()=>modal.close()}
+ link('Dagmar Rides',home+'#home')
+ if(role!=='pay')link(tr('pay')+(api?'':' · Demo'),api?home+'#pay':'./pagos.html')
+ if(role!=='driver')link('Dagmar Driver'+(api?'':' · Demo'),api?api+'/driver':'./conductor.html')
+ },'M4 7h16M4 12h12M4 17h16')
+ function refresh(){
+ language.innerHTML=flag(index())+' '+langs[index()].toUpperCase()
+ for(const [b,k] of [[language,'language'],[install,'install'],[nav,'menu']])b.setAttribute('aria-label',b.title=tr(k))
+ }
+ sel.addEventListener('change',refresh);refresh()
+ if(!api&&role!=='ride'&&'serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{})
+ }
+ return {init,el,langs}
+})()
+;
 // Google Maps URLs only. Build a link locally. Never fetch Maps, redirect pasted links or send booking data.
 globalThis.RideMaps=(()=>{
  const maps='https://www.google.com/maps/'
@@ -975,11 +1113,16 @@ function fare(d,models=[],settings={},now=Date.now()){
  const common=cents-floor
  const weights=legs.map(l=>Math.max(0,l.cents-l.floor))
  const delta=weights.reduce((a,b)=>a+b,0)
+ // One checkout covers both legs. Split the rounded percentage, never the fixed cost.
+ const processing=fee({pct:p.cardPct,fixed:p.cardFixed},cents)
+ let unassigned=processing
  let left=common
  legs.forEach((l,i)=>{
  const plus=i===legs.length-1?left:Math.min(left,Math.round(common*weights[i]/(delta||1)))
  l.cents=l.floor+plus;left-=plus
- l.processing=Math.round(l.cents*p.cardPct/100+(i?0:p.cardFixed*100))
+ l.processing=i===legs.length-1?unassigned:Math.round(l.cents*p.cardPct/100)+Math.round(p.cardFixed*100)
+ unassigned-=l.processing
+ l.costWithStripe=l.operating+l.processing
  l.net=l.cents-l.processing-l.operating;l.margin=l.net-l.labor
  })
  const net=sum('net'),netHour=net*60/Math.max(1,minutes)
@@ -988,13 +1131,17 @@ function fare(d,models=[],settings={},now=Date.now()){
  const gap=Math.max(0,floor-ceiling)
  const perMinute=(p.minimumHourly/60+unit*25/60)*100
  const trim=Math.ceil(gap*(1-p.cardPct/100)/perMinute)
- return {v:42,at:now,legs,cents,floor,aim,viable,ceiling,benchmark,historical:!provided.length&&!!historical,market:d.market||{},discount:p.discount,trim,gap,thresholdHour,suggestedHour,minimumHourly:p.minimumHourly,hourly:p.hourly,operating:sum('operating'),pct:p.cardPct,fixed:p.cardFixed,net,margin:sum('margin'),miles:sum('miles'),minutes}
+ return {v:42,at:now,processing,costWithStripe:sum("operating")+processing,legs,cents,floor,aim,viable,ceiling,benchmark,historical:!provided.length&&!!historical,market:d.market||{},discount:p.discount,trim,gap,thresholdHour,suggestedHour,minimumHourly:p.minimumHourly,hourly:p.hourly,operating:sum('operating'),pct:p.cardPct,fixed:p.cardFixed,net,margin:sum('margin'),miles:sum('miles'),minutes}
+}
+function fee(q,cents){
+ if(!cents)return 0
+ return Math.round(cents*(q.pct??2.9)/100+1e-8)+Math.round(100*(q.fixed??.30))
 }
 function hourAt(q,cents){
- const net=cents-Math.round(cents*q.pct/100+q.fixed*100)-q.operating
+ const net=cents-fee(q,cents)-q.operating
  return Math.round(net*60/Math.max(1,q.minutes))/100
 }
-return {config,defaults,bounds,costs,point,ct,instant,traffic,fallback,weather,zones,fare,hourAt}
+return {config,defaults,bounds,costs,point,ct,instant,traffic,fallback,weather,zones,fare,hourAt,fee}
 })()
 ;
 globalThis.baseEvents47=[{"id":"toyota-2026-12-27-1","nombre":"Houston Rockets vs Oklahoma City Thunder","categoria":"deportivo","fecha":"2026-12-27","hora_inicio":"14:30","zona_horaria":"America/Chicago","recinto":"Toyota Center","ciudad":"Houston","estado":"TX","estado_verificacion":"confirmado_en_calendario_oficial","fuente":"https://www.toyotacenter.com/events/detail/houston-rockets-vs-oklahoma-city-thunder-12","recargo_sugerido_porcentaje":20},{"id":"toyota-2027-01-01-2","nombre":"Houston Rockets vs Dallas Mavericks","categoria":"deportivo","fecha":"2027-01-01","hora_inicio":"19:30","zona_horaria":"America/Chicago","recinto":"Toyota Center","ciudad":"Houston","estado":"TX","estado_verificacion":"confirmado_en_calendario_oficial","fuente":"https://www.toyotacenter.com/events/detail/houston-rockets-v-dallas-mavericks","recargo_sugerido_porcentaje":20},{"id":"toyota-2027-01-03-3","nombre":"Houston Rockets vs Cleveland Cavaliers","categoria":"deportivo","fecha":"2027-01-03","hora_inicio":"18:00","zona_horaria":"America/Chicago","recinto":"Toyota Center","ciudad":"Houston","estado":"TX","estado_verificacion":"confirmado_en_calendario_oficial","fuente":"https://www.toyotacenter.com/events/detail/houston-rockets-v-cleveland-cavaliers","recargo_sugerido_porcentaje":20},{"id":"toyota-2027-01-05-4","nombre":"Houston Rockets vs Minnesota Timberwolves","categoria":"deportivo","fecha":"2027-01-05","hora_inicio":"19:00","zona_horaria":"America/Chicago","recinto":"Toyota Center","ciudad":"Houston","estado":"TX","estado_verificacion":"confirmado_en_calendario_oficial","fuente":"https://www.toyotacenter.com/events/detail/houston-rockets-v-minnesota-timberwolves","recargo_sugerido_porcentaje":20},{"id":"toyota-2027-01-09-5","nombre":"Harlem Globetrotters: Rivalry Tour","categoria":"deportivo","fecha":"2027-01-09","hora_inicio":"14:00","zona_horaria":"America/Chicago","recinto":"Toyota Center","ciudad":"Houston","estado":"TX","estado_verificacion":"confirmado_en_calendario_oficial","fuente":"https://www.toyotacenter.com/events/detail/harlem-globetrotters-2027","recargo_sugerido_porcentaje":20},{"id":"toyota-2027-02-07-6","nombre":"Andrea Bocelli: Romanza 30th Anniversary World Tour","categoria":"musical","fecha":"2027-02-07","hora_inicio":"20:00","zona_horaria":"America/Chicago","recinto":"Toyota Center","ciudad":"Houston","estado":"TX","estado_verificacion":"confirmado_en_calendario_oficial","fuente":"https://www.toyotacenter.com/events/detail/andrea-bocelli-2026","recargo_sugerido_porcentaje":20}];globalThis.txSchedule={
@@ -1458,19 +1605,20 @@ globalThis.Ledger=(()=>{
  const fare=r.cents||0,tip=r.tipCents||0,extra=r.tipKind==='after'
  const bookedTip=extra?0:tip,tipPaid=extra&&captured(r.tipPayment)
  const original=paid?fare+bookedTip:0
- const returned=Math.min(original,Math.max(r.refundState==='succeeded'?r.refund||0:0,r.payment==='refunded'?original:r.returned||0))
+ const completedCredit=r.stage==='done'&&r.creditState==='succeeded'?r.routeCredit||0:0
+ const returned=Math.min(original,Math.max(r.refundState==='succeeded'?r.refund||0:0,completedCredit,r.payment==='refunded'?original:r.returned||0))
  const tipRefund=extra&&tipPaid?Math.min(tip,r.tipPayment==='refunded'?tip:r.tipReturned||0):0
  const firstDone=r.stage==='done'||r.stage?.startsWith('return_')
  const back=d.back?Math.round(fare*(q.legs?.[1]?.cents??1)/(q.cents||2)):0
  const dates=[d.pickup,d.back].filter(Boolean),pct=q.pct??2.9,fixed=q.fixed??.3
- const commission=n=>n>0?Math.round(n*pct/100+fixed*100):0
+ const commission=n=>n>0?Math.round(n*pct/100+1e-8)+Math.round(fixed*100):0
  const fees=commission(r.holdMax?(paid?r.holdTarget:0):original),backFees=paid&&d.back?Math.min(fees,Math.round(back*pct/100)):0
  const tipBack=cancelled&&!(d.tipPolicy==='T44'&&r.who!=='driver')?Math.min(bookedTip,returned):Math.min(bookedTip,Math.max(0,returned-fare))
  const fareRefund=returned-tipBack
- const toBack=Math.min(back,fareRefund)
+ const toBack=Math.min(back,Math.max(0,fareRefund-(r.credit0||0)))
  const waitPaid=captured(r.waitPayment),waitTotal=r.waitCents||0
  const waitReturned=waitPaid?Math.min(waitTotal,r.waitPayment==='refunded'?waitTotal:r.waitReturned||0):0
- const review=r.waitPayment==='disputed'||['review','disputed'].includes(r.payment)||r.tipPayment==='disputed'||!!r.refund&&r.refundState!=='succeeded'||r.payment==='partial'&&r.returned==null&&r.refundState!=='succeeded'||r.tipPayment==='partial'&&r.tipReturned==null
+ const review=!!r.creditState&&r.creditState!=='succeeded'||r.waitPayment==='disputed'||['review','disputed'].includes(r.payment)||r.tipPayment==='disputed'||!!r.refund&&r.refundState!=='succeeded'||r.payment==='partial'&&r.returned==null&&r.refundState!=='succeeded'||r.tipPayment==='partial'&&r.tipReturned==null
  return dates.map((date,i)=>{
  const l=q.legs?.[i],ended=i?r.stage==='done':!!firstDone
  const price=i?back:fare-back,refunded=i?toBack:fareRefund-toBack
@@ -1488,13 +1636,16 @@ globalThis.Ledger=(()=>{
  const collected=waitCollected+(paid?price-refunded:0)+bonus
  const fee=(i?0:Math.round((r.giftGross||0)*pct/100+(r.giftCount||0)*100*fixed))+waitFee+(i?backFees:fees-backFees)+(onTip&&tipPaid?commission(tip):0)
  const estimate=Number.isFinite(l?.operating),closed=ended||cancelled
- const applicable=ended&&estimate
- const expense=applicable?l.operating:0
- const missing=ended&&!estimate||cancelled&&!ended&&['enroute','arrived','return_enroute','return_arrived'].includes(r.stage)||review
+ const interrupted=cancelled&&r.stage===(i?'return_riding':'riding')
+ const applicable=(ended||interrupted)&&estimate
+ const miles=r['changedMiles'+i]||l?.travel?.miles||0
+ const duration=r['changedMinutes'+i]||l?.drive||d.minutes
+ const expense=applicable?Math.max(0,l.operating+Math.round((miles-(l?.travel?.miles||0))*(l.unit||0)*100)):0
+ const missing=interrupted||ended&&!estimate||cancelled&&!ended&&['enroute','arrived','return_enroute','return_arrived'].includes(r.stage)||review
  const net=closed?collected-fee-expense:0
  const empty=applicable?l.approach.miles+l.reposition.miles:0
- const trip=ended?(l?.travel?.miles??d.miles):0
- const minutes=ended?extraMins+(l?.totalMins??d.minutes):0
+ const trip=ended||interrupted?miles||d.miles:0
+ const minutes=ended||interrupted?extraMins+(l?.totalMins??d.minutes)+duration-(l?.drive||d.minutes):0
  const due=waitDue+(!cancelled&&r.status==='awaiting_payment'&&['due','creating','open'].includes(r.payment)?price+(onTip?bookedTip:0):0)
  return {r,i,released,wait,waitCollected,waitDue,extraMins,awaiting:+(r.status==='awaiting_payment'),date:date.slice(0,10),time:date.slice(11),ended:+ended,active:+(!closed&&r.status==='confirmed'),pending:+(r.status==='pending'),cancelled:+(cancelled&&!ended),fare:price,paidFare:paid?price-refunded:0,tip:bonus,collected,refund,fee:closed?fee:0,expense,net,minutes,empty,trip,due,missing:+missing,
  pendingTip:onTip&&!cancelled&&(extra?!tipPaid:!paid)&&!review?tip:0,closed,route:i?d.route.slice().reverse():d.route}
@@ -1518,8 +1669,8 @@ globalThis.Ledger=(()=>{
  }
  const usd=x=>Number((x/100).toFixed(2))
  function exportData(items,detail=false,personal=false){
- const columns=['Fecha Houston','Espera min','Espera cobrada USD','Espera pendiente USD','Tarifa cobrada USD','Propina cobrada USD','Cobrado tras devoluciones USD','Devoluciones USD','Liberado de retención USD','Por cobrar USD','Propina pendiente USD','Gastos de operación est. USD','Comisiones est. USD','Neto cerrado est. USD','Minutos est.','Millas con pasajero est.','Millas sin pasajero est.','Revisar']
- const values=x=>[x.date,x.extraMins,...[x.waitCollected,x.waitDue,x.paidFare,x.tip,x.collected,x.refund,x.released,x.due,x.pendingTip,x.expense,x.fee,x.net].map(usd),x.minutes,+x.trip.toFixed(2),+x.empty.toFixed(2),x.missing]
+ const columns=['Fecha Houston','Espera min','Espera cobrada USD','Espera pendiente USD','Tarifa cobrada USD','Propina cobrada USD','Cobrado tras devoluciones USD','Devoluciones USD','Liberado de retención USD','Por cobrar USD','Propina pendiente USD','Gastos de operación est. USD','Stripe est. USD','Neto cerrado est. USD','Minutos est.','Millas con pasajero est.','Millas sin pasajero est.','Revisar','Costo total con Stripe est. USD']
+ const values=x=>[x.date,x.extraMins,...[x.waitCollected,x.waitDue,x.paidFare,x.tip,x.collected,x.refund,x.released,x.due,x.pendingTip,x.expense,x.fee,x.net].map(usd),x.minutes,+x.trip.toFixed(2),+x.empty.toFixed(2),x.missing,usd(x.expense+x.fee)]
  if(!detail)return csv([[...columns,'Reservas del día','Tramos','Terminados','En agenda','Esperando pago','Solicitudes','Cancelados','Neto por hora est. USD'],...daily(items).map(x=>[...values(x),x.bookings,x.count,x.ended,x.active,x.awaiting,x.pending,x.cancelled,x.hour==null?'':usd(x.hour)])])
  const contacts=['Nombre','Teléfono','Correo','Itinerario','Vuelo o crucero','Notas']
  return csv([[...columns,'Referencia','Hora CT','Tramo','Estado','Pago','Pasajeros','Maletas','Paradas','Tarifa acordada USD','Propina','Fecha de pago CT',...(personal?contacts:[])],
@@ -1740,7 +1891,7 @@ function byFilters(){
 function balance43(s){
  const root=$('kpis43');root.replaceChildren()
  const clock=Math.floor(s.minutes/60)+' h '+s.minutes%60+' min'
- for(const [name,value] of [['Neto estimado · cerrados',usd(s.net)],['Cobrado · tras devoluciones',usd(s.collected)],['Propinas cobradas',usd(s.tip)],['Espera cobrada',usd(s.waitCollected)],['Gastos del viaje',usd(s.expense)],['Comisiones estimadas',usd(s.fee)],['Neto por hora',s.hour===null?'—':usd(s.hour)],['Tiempo de trabajo',clock],['Millas con pasajero',s.trip.toFixed(1)],['Millas sin pasajero',s.empty.toFixed(1)],['Devoluciones',usd(s.refund)],['Pendiente por espera',usd(s.waitDue)]]){
+ for(const [name,value] of [['Neto estimado · cerrados',usd(s.net)],['Cobrado · tras devoluciones',usd(s.collected)],['Propinas cobradas',usd(s.tip)],['Espera cobrada',usd(s.waitCollected)],['Gastos del viaje',usd(s.expense)],['Stripe estimado',usd(s.fee)],['Costo total con Stripe',usd(s.expense+s.fee)],['Neto por hora',s.hour===null?'—':usd(s.hour)],['Tiempo de trabajo',clock],['Millas con pasajero',s.trip.toFixed(1)],['Millas sin pasajero',s.empty.toFixed(1)],['Devoluciones',usd(s.refund)],['Pendiente por espera',usd(s.waitDue)]]){
  const k=el(root,'div',null,'kpi');el(k,'small',name);el(k,'b',value)
  }
  const table=$('daily43');table.replaceChildren()
@@ -1978,6 +2129,112 @@ async function refreshRoom(first=false){
  }
  }catch(e){if(first)box.textContent='No se pudo abrir la ficha del cliente.'}
 }
+;
+const driverText48={
+ nav:['Viajes|Agenda|Cobros|Eventos|Balance','Rides|Schedule|Payments|Events|Balance','Trajets|Agenda|Paiements|Événements|Bilan','Viagens|Agenda|Pagamentos|Eventos|Saldo','Fahrten|Plan|Zahlungen|Events|Bilanz'],
+ stats:['Solicitudes|Para hoy|Cobrado total','Requests|Today|Collected','Demandes|Aujourd’hui|Encaissé','Pedidos|Hoje|Recebido','Anfragen|Heute|Einnahmen'],
+ top:['Clientes|Mis costos|Actualizar','Clients|My costs|Refresh','Clients|Mes frais|Actualiser','Clientes|Meus custos|Atualizar','Kunden|Kosten|Aktualisieren'],
+ title:['Tus viajes|Agenda de viajes|Control de cobros|Eventos cercanos|Balance diario','Your rides|Schedule|Payments|Local events|Daily balance','Vos trajets|Agenda|Paiements|Événements|Bilan quotidien','Suas viagens|Agenda|Pagamentos|Eventos locais|Saldo diário','Deine Fahrten|Fahrplan|Zahlungen|Events|Tagesbilanz'],
+ day:['Confirmadas hoy|Sin recogidas pendientes|Recogidas pendientes','Confirmed today|No pickups left|Pickups left','Confirmées ce jour|Aucune prise en charge|Départs à venir','Confirmadas hoje|Sem embarques|Embarques pendentes','Heute bestätigt|Keine Abholungen|Offene Abholungen'],
+ tab:['Todos|Solicitudes|Confirmados|Historial|Por pagar','All|Requests|Confirmed|History|Unpaid','Tous|Demandes|Confirmés|Passés|À payer','Todos|Pedidos|Confirmados|Histórico|A pagar','Alle|Anfragen|Bestätigt|Verlauf|Offen'],
+ inner:['Viaje|Cobro|Cliente','Ride|Payment|Rider','Trajet|Paiement|Client','Viagem|Pagamento|Cliente','Fahrt|Zahlung|Kunde']
+}
+const locale48=()=>$('driverLang48')?.value||'es'
+const desk48=(key,i)=>driverText48[key][Math.max(0,RideSuite.langs.indexOf(locale48()))].split('|')[i]
+function today48(){
+ const p=$('today48');p.hidden=view!==0
+ if(p.hidden)return
+ const legs=rows.flatMap(Ledger.legs).filter(x=>x.active&&x.date===central().slice(0,10)).sort((a,b)=>a.time.localeCompare(b.time))
+ const stamp=JSON.stringify([locale48(),legs.map(x=>[x.r.id,x.time,x.r.stage,x.route])])
+ if(p.dataset.stamp===stamp)return
+ p.dataset.stamp=stamp;p.replaceChildren()
+ const left=el(p,'div',null,'todayHero48')
+ el(left,'small','HOUSTON   /   CT')
+ el(left,'h2',desk48('day',0))
+ el(left,'strong',legs.length+'  ·  '+desk48('day',legs.length?2:1))
+ const list=el(p,'div',null,'timeline48')
+ if(!legs.length)list.hidden=true
+ for(const s of legs){
+ const b=btn(list,'',()=>{resetFilters();openRide46(s.r)})
+ el(b,'strong',s.time);const info=el(b,'div')
+ el(info,'b',s.r.d.name+(s.i?' · ↩':''))
+ el(info,'small',s.route[0]+' → '+s.route.at(-1));el(b,'span','›')
+ }
+}
+const marks48=r=>[r.viewedAt&&'Vista',r.acceptedAt&&'Aceptada',r.payment==='paid'&&'Pagada',r.payment==='held'&&'Autorizada',r.changeAt&&'Cambio solicitado'].filter(Boolean)
+function alert48(old,items){
+ if(!old.length)return
+ for(const r of items){
+ const was=old.find(a=>a.id===r.id)
+ const added=was?marks48(r).filter(x=>!marks48(was).includes(x)):['Nueva reserva']
+ if(added.length||was?.changeAt!==r.changeAt)toast(r.id.slice(0,8)+' · '+(added.join(' · ')||'Cambio solicitado'))
+ }
+}
+function actions48(p,r){
+ const marks=marks48(r)
+ if(marks.length)el(p,'small',marks.join('  ·  '),'green')
+ if(r.changeRequest)el(p,'p','Cambio solicitado · '+r.changeRequest,'amber')
+ if(demo&&r.id==='DR-00004'&&r.status==='awaiting_payment'){
+ const a=el(p,'a','Abrir pago de ejemplo ↗','green');a.href='./pagos.html?preview=4';a.target='_blank';a.rel='noopener'
+ }
+ if(r.newDestination0||r.newDestination1){
+ el(p,'p','Destino actualizado · '+(r.newDestination1||r.newDestination0)+' · '+(r.changedMinutes1||r.changedMinutes0)+' min · Tarifa ajustada '+usd(r.cents-(r.routeCredit||0))+(r.routeCredit?' · Crédito '+usd(r.routeCredit)+' · '+(r.creditState||'al cierre'):''))
+ }
+ if(!active(r)||!['riding','return_riding'].includes(r.stage)||!['paid','held'].includes(r.payment))return
+ const group=el(p,'div',null,'actions48')
+ if(!r[returning(r)?'changedMinutes1':'changedMinutes0'])btn(group,'Modificar destino',()=>edit48(r))
+ btn(group,'Cancelar viaje en curso',()=>edit48(r,true),'warn')
+}
+function edit48(r,stop=false){
+ const dlg=$('edit48');dlg.replaceChildren()
+ const bar=el(dlg,'div',null,'head48')
+ el(bar,'strong',stop?'Interrumpir viaje':'Modificar destino')
+ btn(bar,'×',()=>dlg.close()).ariaLabel='Cerrar'
+ dlg.showModal()
+ if(stop){
+ const info=r.interruption||{maximum:r.cents,refund:r.cents,minimum:0,elapsed:0,mins:r.d.minutes}
+ el(dlg,'p',info.elapsed+' de '+info.mins+' min estimados · Se cancela el resto del viaje. Se conservan las esperas registradas. Se devuelven las propinas anticipadas.')
+ el(dlg,'small',(r.holdMax?'Reducir captura':'Devolver')+' · '+usd(info.minimum)+' – '+usd(info.maximum))
+ const value=el(dlg,'input');value.type='number';value.step='.01';value.min=info.minimum/100;value.max=info.maximum/100;value.required=true;value.value=(info.refund/100).toFixed(2);value.ariaLabel='Reembolso USD'
+ btn(dlg,'Aplicar el máximo',()=>value.value=(info.maximum/100).toFixed(2),'item48')
+ btn(dlg,'Revisar y cancelar',()=>{
+ if(!value.reportValidity())return
+ const refund=Math.round(Number(value.value)*100)
+ if(confirm('¿Detener el servicio y descontar '+usd(refund)+' del pago? La operación se enviará a Stripe.')){dlg.close();act('interrupt',r,{stage:r.stage,refund,cents:r.cents,confirmed:true})}
+ },'action48');return
+ }
+ el(dlg,'small','Busca una dirección o pega las coordenadas de Google Maps. Solo un cambio por tramo. Los trayectos más caros conservan el precio acordado.')
+ const address=el(dlg,'input');address.placeholder='Nuevo destino';address.maxLength=250
+ const find=btn(dlg,'Buscar',search,'item48')
+ const matches=el(dlg,'div')
+ const raw=el(dlg,'input');raw.placeholder='Latitud, longitud · o enlace de Maps'
+ const status=el(dlg,'p'),out=el(dlg,'div')
+ function clear(){status.textContent='';out.replaceChildren()}
+ address.oninput=()=>{clear();raw.value='';matches.replaceChildren()};raw.oninput=clear
+ async function search(){
+ if(address.value.trim().length<3)return
+ clear();matches.replaceChildren();find.disabled=true
+ try{
+ const query=address.value
+ const results=demo?[{name:'Hobby Airport',area:'Houston, TX',xy:[-95.2789,29.654]},{name:'IAH',area:'Houston, TX',xy:[-95.3414,29.987]}]:(await api('driverSearch',{query})).items
+ if(query!==address.value)return
+ if(!results.length)throw Error()
+ results.slice(0,5).forEach(m=>btn(matches,[m.name,m.area].filter(Boolean).join(', '),()=>{address.value=[m.name,m.area].filter(Boolean).join(', ');raw.value=RideMaps.coord(m.xy);matches.replaceChildren();clear()},'item48'))
+ }catch{status.textContent='Sin coincidencias verificadas. Puedes usar coordenadas.'}finally{find.disabled=false}
+ }
+ const preview=btn(dlg,'Recalcular trayecto',async()=>{
+ clear();const xy=RideMaps.point(raw.value)
+ if(!xy||!address.value.trim()){status.textContent='Confirma el destino y su punto en el mapa.';return}
+ const v={stage:r.stage,xy,address:address.value.trim(),cents:r.cents}
+ preview.disabled=true
+ try{
+ const q=demo?{total:r.cents-500,credit:500,minutes:22,miles:12.5,amount:r.cents,proposed:r.cents-500,source:'Demo'}:await api('redirect',{id:r.id,...v})
+ if(!dlg.open||v.address!==address.value.trim()||RideMaps.coord(xy)!==RideMaps.coord(RideMaps.point(raw.value)))return
+ status.textContent=q.source+' · '+q.miles+' mi · '+q.minutes+' min · Total '+usd(q.total)+(q.credit?' · Devolución al finalizar '+usd(q.credit):' · Sin cobro adicional')+(q.proposed>q.amount?' · Diferencia que asumes '+usd(q.proposed-q.amount):'')
+ btn(out,'Confirmar destino',()=>{if(confirm('¿El pasajero aceptó este destino y el total de '+usd(q.total)+'?')){dlg.close();act('redirect',r,{...v,minutes:q.minutes,miles:q.miles,proposed:q.proposed,commit:true})}},'item48')
+ }catch{status.textContent='Sin ruta verificable. Conservamos el trayecto inicial.'}finally{preview.disabled=false}
+ },'action48')
+}
 
 const demo=true
 document.title='Dagmar Driver · Demo'
@@ -2066,6 +2323,11 @@ function simulate(action,d){
  if(action==='gps')return {}
  if(action==='settings')return {}
  const r=samples.find(x=>x.id===d.id)
+ if(action==='interrupt'){Object.assign(r,{status:'cancelled',payment:d.refund<r.cents?'partial':'refunded',who:'driver',fee:0,refund:d.refund,refundState:'succeeded'});return {}}
+ if(action==='redirect'){
+ const o=JSON.parse(r.body),i=+(r.stage==='return_riding'),j=i?0:o.route.length-1
+ o.route[j]=d.address;o.gps[j]=d.xy;o.miles=d.miles;o.minutes=d.minutes;r.body=JSON.stringify(o);r['newDestination'+i]=d.address;r['changedMinutes'+i]=d.minutes;r.routeCredit=(r.routeCredit||0)+500;return {}
+ }
  if(action==='map')return sampleMap(r,d.back)
  if(action==='reprice')r.pricing=examplePlan(r,d.overrides)
  if(action==='simulatePaid'){r.status='confirmed';r.payment='paid';r.paid=Date.now()}
@@ -2090,7 +2352,7 @@ function simulate(action,d){
 }
 
 const $=id=>document.getElementById(id)
-DagmarDevice.theme('driverTheme',$('driverTheme'))
+DagmarDevice.theme('theme',$('driverTheme'))
 const el=(p,tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;p.append(e);return e}
 const btn=(p,text,fn,cls)=>{const b=el(p,'button',text,cls);b.type='button';b.onclick=fn;return b}
 const link=(p,text,url,cls)=>{const a=el(p,'a',text,cls);a.href=demo?'#':url;a.rel='noreferrer noopener';if(url.startsWith('https:')&&!demo)a.target='_blank';if(demo)a.onclick=e=>{e.preventDefault();toast('Enlace desactivado en la demo')};return a}
@@ -2127,9 +2389,10 @@ async function load(quiet=false){
  const data=[]
  for(let offset=0;;offset+=60){const chunk=await api('list',{offset});data.push(...chunk);if(chunk.length<60)break}
  if(v!==revision)return
+ alert48(rows,data)
  rows=Array.from(new Map(data.map(a=>[a.id,{...a,received:Date.now(),d:JSON.parse(a.body)}])).values())
  $('app').hidden=false;$('login').hidden=true;$('logout').hidden=demo
- $('sync').textContent=demo?'Reservas de ejemplo · sin cobros ni envíos':'Actualizado a las '+central().slice(11)+' CT · cada 10 s'
+ $('sync').textContent=demo?'Reservas de ejemplo · sin cobros ni envíos':'Actualizado a las '+central().slice(11)+' CT · cada 5 s'
  draw(quiet)
  }catch(e){if(quiet)$('sync').textContent='Sin conexión · datos anteriores';else toast(e.message)}
  finally{loading=false}
@@ -2185,15 +2448,19 @@ function show(i){
 }
 function draw(quiet=false){
  if(!$('searchGuide45').dataset.ready){DagmarCompact.refresh('es');$('searchGuide45').dataset.ready='1'}
- $('date').textContent=new Intl.DateTimeFormat('es-US',{timeZone:'America/Chicago',weekday:'long',day:'numeric',month:'long'}).format(new Date())+' · Houston'
- $('title').textContent=['Tus viajes','Agenda de viajes','Control de cobros','Eventos cercanos','Balance diario'][view]
+ if(typeof globalThis.matchMedia==='function'){
+ today48()
+ ;['clients44','costs','reload'].forEach((k,i)=>$(k).textContent=(i===2?'↻ ':'')+desk48('top',i))
+ }
+ $('date').textContent=new Intl.DateTimeFormat(locale48(),{timeZone:'America/Chicago',weekday:'long',day:'numeric',month:'long'}).format(new Date())+' · Houston'
+ $('title').textContent=desk48('title',view)
  $('stats').replaceChildren();$('nav').replaceChildren();$('integrations').replaceChildren()
  const pending=rows.filter(r=>r.status==='pending').length
- const today=rows.filter(r=>active(r)&&start(r).startsWith(central().slice(0,10))).length
+ const today=rows.flatMap(Ledger.legs).filter(x=>x.active&&x.date===central().slice(0,10)).length
  const paid=Ledger.totals(rows.flatMap(Ledger.legs)).collected
  for(const [i,label,value] of [[0,'Solicitudes',pending],[1,'Para hoy',today],[4,'Cobrado total',usd(paid)]]){
- const b=btn($('stats'),'',()=>{resetFilters();show(i);filter=i===4?0:1;renderList()});el(b,'small',label);el(b,'b',value)}
- navItems.forEach((n,i)=>{const b=btn($('nav'),'',()=>show(i),i===view?'active':'');b.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[i]+'"/></svg>'+n})
+ const b=btn($('stats'),'',()=>{resetFilters();show(i);filter=i===4?0:1;renderList()});el(b,'small',desk48('stats',[0,1,4].indexOf(i)));el(b,'b',value)}
+ navItems.forEach((n,i)=>{const b=btn($('nav'),'',()=>show(i),i===view?'active':'');b.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[i]+'"/></svg>'+desk48('nav',i)})
  for(const [k,label] of Object.entries({stripe:'Stripe',calendar:'Calendar',push:'iPhone',ticketmaster:'Ticketmaster',traffic:'TomTom'}))el($('integrations'),'span',label+' · '+(demo?'demo':settings[k]?'configurado':'sin activar'),'badge '+(settings[k]?'good':''))
  $('events').hidden=view!==3;$('filters43').hidden=view===3;$('balance43').hidden=view!==4;$('rides').hidden=$('stats').hidden=view>=3
  if(view!==3)renderList(quiet)
@@ -2204,12 +2471,13 @@ function renderList(quiet=false){
  if(!tab)return
  $('tabs').replaceChildren()
  tab.forEach((x,i)=>{
+ if(view===0)x=desk48('tab',i)
  const item=btn($('tabs'),x,()=>{selected=null;filter=i;renderList()},filter===i?'active':'')
  item.setAttribute('aria-pressed',String(filter===i))
  if(view===0&&[1,2].includes(i)){
  item.title=x;item.setAttribute('aria-label',x)
  item.textContent=''
- el(item,'span',x,'full45');el(item,'span',i===1?'Nuevas':'Activos','short45')
+ el(item,'span',x,'full45');el(item,'span',locale48()==='es'?(i===1?'Nuevas':'Activos'):x,'short45')
  }
  })
  const subset=byFilters()
@@ -2224,6 +2492,7 @@ function renderList(quiet=false){
  if(slice.i)el(time,'small','Vuelta')
  const who=el(b,'div',null,'who');el(who,'b',r.d.name);el(who,'small',slice.route.join(' → '))
  el(who,'span',state(r),'badge '+(active(r)?'good':r.status==='pending'?'amber':''))
+ if(r.viewedAt||r.changeAt)el(who,'small',marks48(r).join(' · '))
  if(r.tipCents)el(who,'small','Propina '+usd(r.tipCents))
  if(r.waitCents)el(who,'small','Espera '+usd(r.waitCents))
  const amt=el(b,'div',r.cents?usd(r.cents):r.d.miles+' mi','fare')
@@ -2231,7 +2500,7 @@ function renderList(quiet=false){
  }
  const r=open46&&rows.find(r=>r.id===selected)
  $('detail').hidden=!r
- if(r&&(!quiet||$('content').dataset.id!==r.id||$('content').dataset.status!==[r.status,r.stage,r.payment,r.waitPayment,r.tipPayment,r.cents,r.tipCents,r.waitCents,r.additional,r.giftCount,r.cancellation?.refund].join('/')))detail(r)
+ if(r&&(!quiet||$('content').dataset.id!==r.id||$('content').dataset.status!==[r.status,r.stage,r.payment,r.waitPayment,r.tipPayment,r.cents,r.tipCents,r.waitCents,r.additional,r.giftCount,r.cancellation?.refund,r.viewedAt,r.acceptedAt,r.changeAt,r.newDestination0,r.newDestination1,r.creditState].join('/')))detail(r)
 }
 async function act(action,r,extra={}){
  if(busy||loading)return toast('Espera a que termine la actualización.')
@@ -2248,7 +2517,7 @@ const warnings={geometry:'Millas de aproximación estimadas en línea recta con 
 const costFields=[
  ['Tu Grand Highlander',{gas:'Gasolina · $/galón',mpg:'Rendimiento · MPG',maintenance:'Mantenimiento · $/mi',tires:'Neumáticos · $/mi',depreciation:'Depreciación · $/mi',insurance:'Seguro · $/mes',fixed:'Otros gastos fijos · $/mes',monthlyMiles:'Millas totales al mes'}],
  ['Tiempo y desplazamientos',{change:'Cambio a Downtown · hora CT',minimumHourly:'Mínimo neto · $/hora',hourly:'Objetivo neto · $/hora',startup:'Gasto inicial · $',prep:'Preparación · min',boarding:'Embarque · min',stop:'Por parada · min',airport:'Extra aeropuerto · min',port:'Extra puerto · min',standby:'Espera entre viajes hasta · min',emptyAfter:'Retorno sin cliente · %',fallbackMiles:'Sin GPS · mi de recogida',fallbackMins:'Sin GPS · min de recogida'}],
- ['Precio y procesamiento',{minimum:'Mínimo por tramo · $',base:'Salida comercial · $',mileRate:'Tarifa por milla · $',minuteRate:'Tarifa por minuto · $',discount:'Descuento XL deseado · %',cardPct:'Tarjeta · %',cardFixed:'Tarjeta por reserva · $'}]]
+ ['Precio y procesamiento',{minimum:'Mínimo por tramo · $',base:'Salida comercial · $',mileRate:'Tarifa por milla · $',minuteRate:'Tarifa por minuto · $',discount:'Descuento XL deseado · %',cardPct:'Stripe · %',cardFixed:'Stripe por cobro · $'}]]
 function field(parent,title,value,min,max,step='any'){
  const input=el(el(parent,'label',title),'input')
  input.type='number';input.inputMode='decimal';input.min=min;input.max=max;input.step=step;input.value=value;input.required=true
@@ -2323,7 +2592,7 @@ async function openCosts(){
  for(const [text,h,mi,mins] of [['Cerca · 3 mi · 9 min','13:00',3,9],['Lejos · 18 mi · 40 min','08:00',18,40]]){
  btn(samples,text,()=>{when.value=(when.value||central()).slice(0,10)+'T'+h;empty.value=mi;roadTime.value=mins;update()})
  }
- const update=()=>{try{simulateTrip();const p=readBack(),u=RideModel.costs(p);bill.textContent='Costo del vehículo · $'+u.unit.toFixed(3)+'/mi · Gasolina $'+u.fuel.toFixed(3)+'/mi · Fijos $'+u.fixed.toFixed(3)+'/mi'}catch{bill.textContent='Revisa los valores introducidos.'}}
+ const update=()=>{try{simulateTrip();const p=readBack(),u=RideModel.costs(p);bill.textContent='Costo del vehículo · $'+u.unit.toFixed(3)+'/mi · Gasolina $'+u.fuel.toFixed(3)+'/mi · Fijos $'+u.fixed.toFixed(3)+'/mi · Stripe '+p.cardPct+'% + $'+p.cardFixed.toFixed(2)+' por cobro'}catch{bill.textContent='Revisa los valores introducidos.'}}
  form.oninput=update;update()
  el(form,'p','Los cambios se aplican a las cotizaciones nuevas y al recalcular las pendientes. Las tarifas aceptadas permanecen fijas.')
  const save=el(form,'button','Guardar configuración','primary');save.type='submit'
@@ -2350,11 +2619,20 @@ async function openCosts(){
 }
 $('costs').onclick=openCosts
 $('dismissCosts').onclick=()=>$('costDialog').close()
+function expenses48(p,q,n){
+ if(!q.v||!n)return
+ const stripe=RideModel.fee(q,n)
+ settingLine(p,'Vehículo, salida y extras',money42(q.operating))
+ settingLine(p,'Stripe estimado · '+q.pct+'% + '+money42(Math.round(q.fixed*100)),money42(stripe))
+ settingLine(p,'Costo total estimado',money42(q.operating+stripe))
+ settingLine(p,'Neto del viaje antes de impuestos',money42(n-q.operating-stripe))
+}
 function showBalance(p,q){
  const proceeds=q.viable?q.cents:q.ceiling
  const banner=el(p,'div',null,'status42')
  el(banner,'small',q.viable?(q.benchmark?'OFERTA COMPETITIVA':'TARIFA ESTIMADA'):'REVISAR RECOGIDA',q.viable?'green':'warn')
  el(banner,'strong',q.viable?money42(q.cents):'Sin oferta automática')
+ expenses48(p,q,proceeds)
  const rate=RideModel.hourAt(q,proceeds)
  settingLine(p,q.viable?'Te quedan por hora':'Neto por hora al tope','$'+rate.toFixed(2))
  settingLine(p,'Mínimo para $'+q.minimumHourly+'/h',money42(q.floor))
@@ -2384,6 +2662,7 @@ function renderPlan(p,r){
  const cost=el(section,'div',null,'quoteStrip')
  if(!r.cents)showBalance(cost,q)
  else{
+ expenses48(cost,q,r.cents)
  settingLine(cost,'Precio confirmado',money42(r.cents))
  settingLine(cost,'Neto estimado por hora','$'+RideModel.hourAt(q,r.cents).toFixed(2))
  }
@@ -2413,7 +2692,7 @@ function renderPlan(p,r){
  const n={fuel:'Gasolina',maintenance:'Mantenimiento',tires:'Neumáticos',depreciation:'Depreciación',insurance:'Seguro',fixed:'Otros fijos'}
  for(const [k,v] of Object.entries(l.components||{}))label(n[k],money42(v))
  label('Tiempo de trabajo',money42(l.labor));label('Gasto inicial',money42(l.startup));label('Peajes y otros',money42(l.extras))
- label('Procesamiento estimado',money42(l.processing))
+ label('Stripe estimado',money42(l.processing))
  if(l.ref)label('UberXL histórico',money42(l.ref[3]))
  for(const warning of [...new Set(l.flags)])el(['previous','short','pin'].includes(warning)?p:section,'small',(index?'Vuelta':'Ida')+' · '+warnings[warning],'warn')
  }
@@ -2467,7 +2746,7 @@ function refreshOutlook(){
 function detail(r){
  if($('waiting47').open)$('waiting47').close()
  let p=$('content');const root=p,d=r.d
- p.dataset.id=r.id;p.dataset.status=[r.status,r.stage,r.payment,r.waitPayment,r.tipPayment,r.cents,r.tipCents,r.waitCents,r.additional,r.giftCount,r.cancellation?.refund].join('/')
+ p.dataset.id=r.id;p.dataset.status=[r.status,r.stage,r.payment,r.waitPayment,r.tipPayment,r.cents,r.tipCents,r.waitCents,r.additional,r.giftCount,r.cancellation?.refund,r.viewedAt,r.acceptedAt,r.changeAt,r.newDestination0,r.newDestination1,r.creditState].join('/')
  p.replaceChildren()
  $('ref46').textContent='Ref. '+r.id.slice(0,8)
  const bar=el(root,'div',null,'bar head46'),summary46=el(bar,'div')
@@ -2479,6 +2758,7 @@ function detail(r){
  el(p,'small',d.pickup.replace('T',' ')+' CT'+(d.back?' · Vuelta '+d.back.replace('T',' '):''))
  el(p,'small',d.miles+' mi · '+d.minutes+' min por trayecto'+(d.back?' · Ida y vuelta':''))
  if(r.payment==='review')el(p,'p','Pago en revisión. Comprueba el cobro antes de salir.','warn')
+ actions48(p,r)
  showWait(p,r)
  if(['arrived','return_arrived'].includes(r.stage)&&active(r)&&r.payment!=='review')btn(p,actions[r.stage],()=>{if(confirm('¿Iniciar el viaje y detener la espera?'))act('advance',r,{stage:r.stage})},'primary')
  if(active(r)){
@@ -2490,6 +2770,7 @@ function detail(r){
  const tabs=el(root,'div',null,'tabs46')
  tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Secciones de la reserva')
  const panels=['Viaje','Cobro','Cliente'].map((name,i)=>{
+ name=desk48('inner',i)
  const panel=el(root,'section',null,'pane46')
  panel.id='section46-'+i;panel.setAttribute('aria-label',name)
  const control=btn(tabs,name,()=>{tab46=i;select46();tabs.scrollIntoView?.({block:'nearest'})})
@@ -2578,7 +2859,7 @@ function detail(r){
  amount.oninput=()=>{
  if(!plan?.v)return
  const cents=Math.round(100*Number(amount.value.replace(',','.')))
- previewRate.textContent=cents?'Neto estimado · $'+RideModel.hourAt(plan,cents).toFixed(2)+'/h'+(cents<plan.floor?' · No cubre el mínimo':cents>plan.ceiling?' · Supera el tope competitivo':''):''
+ previewRate.textContent=cents?'Neto estimado · $'+RideModel.hourAt(plan,cents).toFixed(2)+'/h'+' · Stripe '+money42(RideModel.fee(plan,cents))+(cents<plan.floor?' · No cubre el mínimo':cents>plan.ceiling?' · Supera el tope competitivo':''):''
  }
  if(plan?.viable)btn(form,'Usar sugerido',()=>{amount.value=(plan.cents/100).toFixed(2);amount.oninput()})
  btn(form,r.status==='pending'?'Aprobar y solicitar pago':'Fijar total',()=>{
@@ -2676,7 +2957,25 @@ $('search').oninput=()=>renderList()
 $('reload').onclick=()=>view===3?feed(false):load()
 for(const evt of ['pointerdown','keydown','touchstart'])addEventListener(evt,()=>{last=Date.now()},{passive:true})
 function update(){if(demo||!token)return;if(Date.now()-last>=900000)return out();if(!document.hidden){load(true);if(view===3&&Date.now()-eventsChecked>120000)feed(false);refreshOutlook();refreshRoom()}}
+if(typeof globalThis.matchMedia==='function'){
+ const lang48=$('driverLang48')
+ try{lang48.value=localStorage.getItem('driverLang48')||'es'}catch{}
+ RideSuite.init(lang48,'driver',demo?'':location.origin)
+ lang48.onchange=()=>{document.documentElement.lang=lang48.value;try{localStorage.setItem('driverLang48',lang48.value)}catch{}if(!$('app').hidden)draw()}
+ if(demo&&typeof BroadcastChannel==='function'){
+ const ch=new BroadcastChannel('rides-preview-48')
+ ch.onmessage=({data})=>{
+ const r=samples.find(a=>a.id==='DR-00004')
+ if(!r||!['seen','accepted','paid','held','change'].includes(data?.kind))return
+ if(data.kind==='seen')r.viewedAt=Date.now()
+ if(data.kind==='accepted')r.acceptedAt=Date.now()
+ if(data.kind==='change'){r.changeAt=Date.now();r.changeRequest='Cambio de ejemplo'}
+ if(['paid','held'].includes(data.kind)){r.payment=data.kind;r.status='confirmed';r.paid=Date.now()}
+ load()
+ }
+ }
+}
 initialFilters()
-if(!demo){setInterval(update,10000);window.addEventListener('online',update);document.addEventListener('visibilitychange',update);if('serviceWorker' in navigator)navigator.serviceWorker.register('/driver-sw.js',{scope:'/driver'}).catch(()=>{})}
+if(!demo){setInterval(update,5000);window.addEventListener('online',update);document.addEventListener('visibilitychange',update);if('serviceWorker' in navigator)navigator.serviceWorker.register('/driver-sw.js',{scope:'/driver'}).catch(()=>{})}
 else{$('mode').textContent='DEMO';load()}
 </script></body></html>

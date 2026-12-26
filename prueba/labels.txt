@@ -138,3 +138,15 @@ resetNote47 Se borrarán la ruta, el horario, los datos de los pasajeros y la pr
 keep47 Conservar datos|Keep details|Conserver les données|Manter dados|Daten behalten
 discard47 Borrar y empezar de nuevo|Clear and start over|Effacer et recommencer|Apagar e recomeçar|Löschen und neu beginnen
 clear47 Borrador eliminado. Puedes iniciar otro viaje.|Draft cleared. Start a new trip.|Brouillon effacé. Vous pouvez saisir un nouveau trajet.|Rascunho apagado. Inicie uma nova viagem.|Entwurf gelöscht. Du kannst eine neue Fahrt planen.
+contact48 Tus datos|Your details|Vos coordonnées|Seus dados|Kontaktdaten
+must48 Obligatorios para solicitar el viaje|Required to request a ride|Obligatoires pour la demande|Obrigatórios para solicitar a viagem|Für die Buchungsanfrage erforderlich
+client48 Escribe el nombre del cliente.|Enter the customer's name.|Saisissez le nom du client.|Digite o nome do cliente.|Kundennamen eingeben.
+phone48 Escribe un teléfono con 7 a 15 dígitos.|Enter a phone number with 7 to 15 digits.|Saisissez un numéro de 7 à 15 chiffres.|Digite um telefone com 7 a 15 dígitos.|Telefonnummer mit 7 bis 15 Ziffern eingeben.
+email48 Escribe un correo válido, incluido el dominio.|Enter a valid email including the domain.|Saisissez un e-mail avec son domaine.|Digite um e-mail válido com o domínio.|Gültige E-Mail-Adresse mit Domain eingeben.
+private48 Mis lugares|My places|Mes lieux|Meus lugares|Meine Orte
+traffic48 Consultar tráfico|Check traffic|Vérifier le trafic|Ver trânsito|Verkehr prüfen
+trafficOff48 Sin tráfico verificado. Se conserva la ruta estimada.|Live traffic unavailable. Estimated route retained.|Trafic indisponible. Trajet estimé conservé.|Trânsito indisponível. Estimativa mantida.|Verkehrsdaten fehlen. Geschätzte Route bleibt erhalten.
+trafficPlan48 Tráfico previsto|Predicted traffic|Trafic prévu|Trânsito previsto|Verkehrsprognose
+vcf48 Guardar con foto|Save with photo|Enregistrer avec photo|Salvar com foto|Mit Foto speichern
+photo48 Descargar foto|Download photo|Télécharger la photo|Baixar foto|Foto laden
+policy48 Puedes solicitar cambios hasta 60 min antes de la recogida. La cancelación de la tarifa es gratuita con 60 min o más de antelación o durante los primeros 5 min tras pagar, antes de iniciar el viaje. Las propinas anticipadas no se devuelven si cancelas.|Request changes up to 60 min before pickup. Cancel the fare for free at least 60 min before pickup or within 5 min of payment before the ride starts. Advance tips are not refunded if you cancel.|Modifications jusqu’à 60 min avant le départ. Annulation du tarif sans frais au moins 60 min avant ou dans les 5 min après paiement avant départ. Pourboire anticipé non remboursé si vous annulez.|Alterações até 60 min antes. Cancele a tarifa sem custo com pelo menos 60 min de antecedência ou até 5 min após o pagamento antes do início. Gorjetas antecipadas não são devolvidas se você cancelar.|Änderungen bis 60 Min. vor Abholung anfragen. Kostenfrei bis 60 Min. vorher oder binnen 5 Min. nach Zahlung vor Fahrtbeginn stornieren. Bei eigener Stornierung bleibt das vorab gezahlte Trinkgeld einbehalten.

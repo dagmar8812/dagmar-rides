@@ -171,6 +171,9 @@ $('form').addEventListener('change',update45)
 function houston(ms){return new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Chicago',dateStyle:'short',timeStyle:'short',hourCycle:'h23'}).format(ms).replace(' ','T')}
 function instant(s){return [5,6].map(h=>Date.parse(s+'Z')+h*3600000).find(ms=>Number.isFinite(ms)&&houston(ms)===s)}
 function showStep(n){
+ $([ 'contactFirst48','contactQuote48','contactFinal48' ][n]).append($('identity48'))
+ $('identity48').hidden=$('reserve').disabled
+
  update45();DagmarCompact.close()
  step=n;Array.from($('form').querySelectorAll('fieldset')).forEach((e,i)=>e.hidden=i!==n)
  $('steps').innerHTML=['ride','cost','contact'].map((k,i)=>'<span class="'+(n===i?'cur':'')+'">'+(i+1)+' · '+t(k)+'</span>').join('')
@@ -182,8 +185,25 @@ function showStep(n){
 }
 $('prev').onclick=()=>showStep(step-1)
 $('form').noValidate=true
+function checkClient48(input,show){
+ const ok=RideIdentity[input.name](input.value.trim())&&input.validity.typeMismatch!==true
+ const note=$('invalid'+input.name)
+ note.hidden=ok||!show
+ input.setAttribute('aria-invalid',String(!note.hidden))
+ return ok
+}
+for(const key of ['client','phone','email']){
+ const input=F[key]
+ input.addEventListener('input',()=>checkClient48(input,input.getAttribute('aria-invalid')==='true'))
+ input.addEventListener('blur',()=>checkClient48(input,step===2||!!input.value.trim()))
+}
 function valid(){
+ if(step===2){
+ const invalid=['client','phone','email'].map(k=>F[k]).filter(x=>!checkClient48(x,true))
+ if(invalid.length){invalid[0].focus();invalid[0].scrollIntoView({block:'center'});return false}
+ }
  for(const el of $('form').querySelectorAll('fieldset:not([hidden]) input')){
+ if(el.closest('#identity48'))continue
  if(el.required&&!el.value.trim()){el.setCustomValidity('Required');el.addEventListener('input',()=>el.setCustomValidity(''),{once:true})}
  if(!el.checkValidity()){const fold=el.closest('details');if(fold)fold.open=true;el.reportValidity();return false}}
  return true
@@ -237,7 +257,7 @@ function initMap(){
 function captcha(){
  if(!window.turnstile||$('ride').hidden)return
  if(step===1&&estimateWidget==null)requestEstimate()
- if(config.traffic&&liveWidget==null&&step===0)liveWidget=turnstile.render('#verify',{sitekey:config.siteKey,size:'flexible',...(config.api&&config.traffic===config.api+'/route'?{action:'traffic'}:{}),callback:x=>liveToken=x,'expired-callback':()=>liveToken=''})
+ if(config.traffic&&liveWidget==null&&step===0)liveWidget=turnstile.render('#verify',{sitekey:config.siteKey,size:'flexible',...(config.api&&config.traffic===config.api+'/route'?{action:'traffic'}:{}),callback:x=>{liveToken=x;autoTraffic48()},'expired-callback':()=>liveToken=''})
  if(config.api&&bookWidget==null&&step===2)bookWidget=turnstile.render('#bookingCaptcha',{sitekey:config.siteKey,size:'flexible',action:'booking',callback:x=>bookToken=x,'expired-callback':()=>bookToken=''})
 }
 let selected=-1,focused=null
@@ -303,36 +323,56 @@ function draw(){
  }else if(bounds.length)map.fitBounds(bounds,{padding:[34,48],maxZoom:16,animate:false})
 }
 $('mapAll').onclick=()=>{focused=null;draw()}
+let autoKey48='',retry48=0
+function autoTraffic48(){
+ clearTimeout(retry48)
+ if(!liveToken||!config.traffic||step!==0||points.length!==2||!points.every(p=>p.xy))return
+ const key=JSON.stringify([points.map(p=>p.xy),F.time.value])
+ if(autoKey48===key)return
+ retry48=setTimeout(()=>{
+ if(!liveToken||step!==0||key!==JSON.stringify([points.map(p=>p.xy),F.time.value]))return
+ autoKey48=key;route(true)
+ },950)
+}
 function changed(){
+ clearTimeout(retry48);autoKey48=''
  $('compare').value=$('lyft').value=''
  version++;clearTimeout(timer);routes=[];selected=-1;F.miles.value='';$('options').replaceChildren();$('routeMsg').textContent='';draw()
  if(points.every(p=>p.xy))timer=setTimeout(()=>route(false),380)
 }
-F.time.onchange=()=>{if(routes.some(r=>r.live))changed()}
-F.miles.oninput=()=>{version++;clearTimeout(timer);selected=-1;draw();$('options').querySelectorAll('button').forEach(b=>b.classList.remove('active'))}
+F.time.onchange=()=>{if(routes.some(r=>r.live))changed();else autoTraffic48()}
+F.miles.oninput=()=>{clearTimeout(retry48);version++;clearTimeout(timer);selected=-1;draw();$('options').querySelectorAll('button').forEach(b=>b.classList.remove('active'))}
 async function route(live){
  if(!points.every(p=>p.xy)){$('routeMsg').textContent=t('manual');return}
  if(live&&(!config.traffic||points.length!==2))return
  if(live&&!liveToken){$('routeMsg').textContent=t(67);return}
- clearTimeout(timer);const id=++version,coords=points.map(p=>p.xy);$('routeMsg').textContent='…'
+ clearTimeout(timer);clearTimeout(retry48)
+ if(live)autoKey48=JSON.stringify([points.map(p=>p.xy),F.time.value])
+ const id=++version,coords=points.map(p=>p.xy);$('routeMsg').textContent='…'
  try{
  let all
  if(live){
  const r=await fetchJSON(config.traffic,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({origin:coords[0],destination:coords.at(-1),turnstileToken:liveToken,departAt:F.time.value?new Date(instant(F.time.value)).toISOString():null})})
- all=[{distance:r.distanceMeters,duration:r.durationSeconds,geometry:r.geometry,live:true},...routes.filter(x=>!x.live)]
+ if(r.geometry?.type!=='LineString'||!Array.isArray(r.geometry.coordinates)||!r.geometry.coordinates.every(RideMaps.valid)||!Number.isFinite(r.durationSeconds)||r.durationSeconds<=0||!Number.isFinite(r.distanceMeters)||r.distanceMeters<804.672||r.distanceMeters>804672)throw Error()
+ const planned=instant(F.time.value)>Date.now()+45*60000
+ const delay=Number.isFinite(r.trafficDelaySeconds)?Math.ceil(Math.max(0,r.trafficDelaySeconds)/60):null
+ all=[{distance:r.distanceMeters,duration:r.durationSeconds,geometry:r.geometry,live:true,planned,delay,checked:houston(Date.now()).slice(11)},...routes.filter(x=>!x.live)]
  }else{
  const d=await fetchJSON(config.routing+coords.map(p=>p.join(',')).join(';')+'?overview=full&geometries=geojson&alternatives=true')
  all=d.routes
  }
  if(id!==version||step!==0)return
- all=all.filter(r=>r.distance>=804.672&&r.distance<=804672&&r.duration>0)
+ all=all.filter(r=>r.geometry?.type==='LineString'&&Array.isArray(r.geometry.coordinates)&&r.geometry.coordinates.every(RideMaps.valid)&&r.distance>=804.672&&r.distance<=804672&&r.duration>0)
  if(!all.length)throw Error()
  routes=all;$('options').replaceChildren()
- routes.forEach((r,i)=>make('button',$('options'),(r.live?'TomTom':'OSRM')+' · '+(r.distance/1609.344).toFixed(1)+' mi · '+Math.round(r.duration/60)+' min',()=>{
+ routes.forEach((r,i)=>make('button',$('options'),(r.live?'TomTom · '+t(r.planned?'trafficPlan48':'realTraffic')+(r.delay==null?'':' +'+r.delay+' min')+' · '+r.checked+' CT':'OSRM')+' · '+(r.distance/1609.344).toFixed(1)+' mi · '+Math.round(r.duration/60)+' min',()=>{
  if(!focused||selected!==-1)focused=null;selected=i;F.miles.value=(r.distance/1609.344).toFixed(1);Array.from($('options').children).forEach((b,j)=>b.classList.toggle('active',j===i));draw()}))
- $('options').firstChild.click();$('routeMsg').textContent=''
- }catch{if(id===version)$('routeMsg').textContent=routes.length?'TomTom —':t('manual')}
- finally{if(live){liveToken='';turnstile.reset(liveWidget)}}
+ $('options').firstChild.click();$('routeMsg').textContent=(!live&&config.traffic&&(!liveToken||points.length!==2))?t('trafficOff48'):''
+ }catch{if(id===version)$('routeMsg').textContent=live||routes.length?t('trafficOff48'):t('manual')}
+ finally{if(live){
+ liveToken='';if(liveWidget!=null)turnstile.reset(liveWidget)
+ if(id===version&&step===0&&!routes.length&&points.every(p=>p.xy))route(false)
+ }else if(id===version)autoTraffic48()}
 }
 $('live').onclick=()=>route(true)
 let periods=[]
@@ -475,7 +515,7 @@ $('discardDraft47').onclick=()=>{
  for(const widget of [estimateWidget,liveWidget,bookWidget]){
  if(widget!=null)try{window.turnstile?.remove(widget)}catch{}
  }
- estimateWidget=liveWidget=bookWidget=null;liveToken=bookToken=''
+ clearTimeout(retry48);autoKey48='';estimateWidget=liveWidget=bookWidget=null;liveToken=bookToken=''
  verifiedPrice=null;periods=[];tripSkyKey47='';forecasts47.clear()
  guest44=null;focused=null;chosen=0;routes=[];selected=-1
  for(const form of [$('form'),$('guestForm44')]){
@@ -483,6 +523,7 @@ $('discardDraft47').onclick=()=>{
  for(const field of form.querySelectorAll('input,select,textarea'))field.setCustomValidity('')
  for(const section of form.querySelectorAll('details'))section.open=false
  }
+ for(const key of ['client','phone','email'])checkClient48(F[key],false)
  $('club44').value=initialClub47
  $('round').checked=false;F.returnAt.required=false;$('back').hidden=$('backHint').hidden=true
  $('manual45').open=!config.api
@@ -499,6 +540,7 @@ $('discardDraft47').onclick=()=>{
 $('form').addEventListener('input',()=>{if(!step)$('gpsmsg').textContent=''})
 
 function draft(sms){
+ if(step!==2||$('reserve').disabled)return
  if(!valid())return
  const d=payload()
  const body=encodeURIComponent(['Ride request · Please confirm',d.name,d.phone,d.email,summary(),t('party')+' · '+d.passengers+' / '+t('luggage')+' · '+d.bags,d.flight,d.notes,summary44(),d.gps.map(p=>p?.slice().reverse().join(',')).join(' → '),d.details].join('\n'))
@@ -507,6 +549,7 @@ function draft(sms){
 $('mail').onclick=()=>draft(false);$('sms').onclick=()=>draft(true)
 $('online').hidden=!config.api;$('manual45').open=!config.api
 $('reserve').onclick=async()=>{
+ if(step!==2||$('reserve').disabled)return
  if(!$('club44').value)$('club44').value=randomClub()
  if(!valid())return
  if(!(instant(F.time.value)>Date.now())){showStep(0);$('routeMsg').textContent=t('invalid');return}
@@ -524,7 +567,7 @@ $('reserve').onclick=async()=>{
  $('saveLink').hidden=false
  try{sessionStorage.setItem('myTrip',res.access)}catch{}}
  $('tipFold45').hidden=$('bookingWarning45').hidden=$('manual45').hidden=$('bookingTip').hidden=true;requestId=crypto.randomUUID();$('form').reset();points=[{value:''},{value:''}];addresses();changed();$('back').hidden=true;F.returnAt.required=false;$('review').textContent=''
- $('mail').hidden=$('sms').hidden=$('online').hidden=true; $('prev').disabled=false;$('prev').textContent=t('home');$('prev').onclick=()=>{location.hash='home';location.reload()}
+ $('identity48').hidden=$('mail').hidden=$('sms').hidden=$('online').hidden=true; $('prev').disabled=false;$('prev').textContent=t('home');$('prev').onclick=()=>{location.hash='home';location.reload()}
  }catch{$('result').textContent=t('fail');$('draftActions47').hidden=false;$('prev').disabled=false;$('reserve').disabled=false}
  finally{bookToken='';turnstile.reset(bookWidget)}
 }
@@ -552,6 +595,10 @@ async function boot(){
  Object.assign(dict.es,{11:'🌦️ Pronóstico para la hora del viaje',47:'☀️ Seco',48:'🌧️ Lluvia',49:'⛈️ Adverso'})
  localEvents=calendar.eventos.slice();originalShips=calendar.cruceros.escalas;calendar.cruceros.escalas=RideOutlook.mergeShips(originalShips,ops.port)
  points=[{value:''},{value:''}];translate()
+ if(document.createElement('dialog').showModal&&typeof globalThis.matchMedia==='function'){
+ RideSuite.init($('language'),'ride',config.api)
+ RidePrivate.init()
+ }
  const reload47=()=>{if(!document.hidden)RideAgenda.load(false,agenda).catch(()=>{})}
  reload47()
  if(typeof setInterval==='function')setInterval(reload47,1800000)
@@ -574,4 +621,17 @@ if(typeof matchMedia==='function'&&matchMedia('(hover:hover) and (prefers-reduce
  pane.style.setProperty('--py',Math.round(e.clientY-box.top)+'px')
  },{passive:true})
  }
+}
+
+if(typeof globalThis.matchMedia==="function"){
+ document.querySelector('[data-action48="0"]').onclick=()=>{showPayment('paypal')}
+ document.querySelector('[data-action48="1"]').onclick=()=>{showPayment('zelle')}
+ document.querySelector('[data-action48="2"]').onclick=()=>{selectPaypal('email')}
+ document.querySelector('[data-action48="3"]').onclick=()=>{selectPaypal('qr')}
+ document.querySelector('[data-action48="4"]').onclick=()=>{selectZelle('phone')}
+ document.querySelector('[data-action48="5"]').onclick=()=>{selectZelle('email')}
+ document.querySelector('[data-action48="6"]').onclick=()=>{selectZelle('qr')}
+ document.querySelector('[data-action48="7"]').onclick=()=>{copyPhone()}
+ document.querySelector('[data-action48="8"]').onclick=()=>{copyPayment()}
+ document.querySelector('[data-action48="9"]').onclick=()=>{document.getElementById('dialog').close()}
 }
