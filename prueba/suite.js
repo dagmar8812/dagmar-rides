@@ -10,6 +10,11 @@ globalThis.RideSuite=(()=>{
  '<rect width="30" height="20" fill="#db3544"/><path d="M0 0h30v7H0z"/><path fill="#ffd32c" d="M0 13h30v7H0z"/>'
  ][i]+'</svg>'
  const lines={
+ book:'Reservar viaje|Book a ride|Réserver|Reservar viagem|Fahrt buchen',
+ mine:'Mis reservas|My reservations|Mes réservations|Minhas reservas|Meine Buchungen',
+ pending:'Solicitudes pendientes|Pending requests|Demandes en attente|Pedidos pendentes|Offene Anfragen',
+ events:'Eventos y cruceros|Events and cruises|Événements et croisières|Eventos e cruzeiros|Events und Kreuzfahrten',
+ contact:'Contacto|Contact us|Contact|Contato|Kontakt',
   install:'Instalar app|Install app|Installer|Instalar app|App installieren',
   installed:'Ya está instalada|Already installed|Déjà installée|Já instalado|Bereits installiert',
   ios:'Safari → Compartir → Añadir a pantalla de inicio|Safari → Share → Add to Home Screen|Safari → Partager → Sur l’écran d’accueil|Safari → Compartilhar → Adicionar à Tela de Início|Safari → Teilen → Zum Home-Bildschirm',
@@ -61,17 +66,24 @@ globalThis.RideSuite=(()=>{
  install.id='install48'
  const nav=tool('',()=>{
  open('Dagmar')
- const home=role==='ride'?'./':api?'__RIDES_HOME__':'./'
+ const local=/[/-]demo[.]html$/.test(location.pathname)?'./docs/':'./'
+ const home=role==='ride'?local:api?'__RIDES_HOME__':local
  const link=(title,url)=>{const a=el(modal,'a',title+'  ↗',null,'item48');a.href=url;a.rel='noreferrer';a.onclick=()=>modal.close()}
- link('Dagmar Rides',home+'#home')
- if(role!=='pay')link(tr('pay')+(api?'':' · Demo'),api?home+'#pay':'./pagos.html')
- if(role!=='driver')link('Dagmar Driver'+(api?'':' · Demo'),api?api+'/driver':'./conductor.html')
+ const privateBase=api?api+'/':local
+ link('Dagmar Rides',home+'home.html')
+ link(tr('book'),home+'bookaride.html')
+ link(tr('pending'),privateBase+'pending.html?lang='+sel.value)
+ link(tr('mine'),privateBase+'myreservations.html?lang='+sel.value)
+ link(tr('pay'),home+'paymentmethods.html')
+ link(tr('events'),home+'events.html')
+ link(tr('contact'),home+'contactus.html')
+ if(role!=='driver')link('Dagmar Driver'+(api?'':' · Demo'),privateBase+'driver.html')
  },'M4 7h16M4 12h12M4 17h16')
  function refresh(){
  language.innerHTML=flag(index())+' '+langs[index()].toUpperCase()
  for(const [b,k] of [[language,'language'],[install,'install'],[nav,'menu']])b.setAttribute('aria-label',b.title=tr(k))
  }
- sel.addEventListener('change',refresh);refresh()
+ sel.addEventListener('change',()=>{if(role!=='driver')try{localStorage.setItem('dagmar_lang',sel.value)}catch{}refresh()});refresh()
  if(!api&&role!=='ride'&&'serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{})
  }
  return {init,el,langs}

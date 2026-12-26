@@ -47,7 +47,10 @@ function summary44(){
  return [guest44?.name,guest44?.phone,guest44?.senior?t('senior44'):'',t(p.air+'44'),t('music44')+' · '+t(p.music+'44'),t(p.chat+'44'),p.size==='none'?t('none44'):p.size].filter(Boolean).join(' · ')
 }
 
+const links50={home:'home.html',ride:'bookaride.html',agenda:'events.html',pay:'paymentmethods.html',contact:'contactus.html'}
+const titles50={home:'Home',ride:'Book a Ride',agenda:'Events & Cruises',pay:'Payment Methods',contact:'Contact Us'}
 function translate(){
+ if(!config.api)$('reserve').dataset.t='test50'
  DagmarCompact.refresh(current)
  displayGuest()
  const home=$('findHome'),quick=$('useHome')
@@ -62,7 +65,7 @@ function translate(){
  $('payWait').textContent=$('waitCost').textContent=RideWait.text(current,'rule');$('reserveRule').textContent=RideWait.text(current,'first')
  document.querySelectorAll('[data-t]').forEach(n=>n.textContent=t(n.dataset.t))
  document.querySelectorAll('[data-icon]').forEach(n=>n.innerHTML=icon(n.dataset.icon))
- document.querySelector('nav').innerHTML=pages.map(k=>'<a href="#'+k+'">'+icon(k)+t(k)+'</a>').join('')
+ document.querySelector('nav').innerHTML=pages.map(k=>'<a href="'+links50[k]+'">'+icon(k)+t(k)+'</a>').join('')
  $('shortcuts').replaceChildren()
  presets.forEach(([a,b,x,y],i)=>{make('button',$('shortcuts'),null,()=>destination(a+' · '+b,[x,y])).innerHTML=icon(i===2?'ship':'plane')+'<span>'+a+'<small>'+b+'</small></span>'+icon('chev')})
  $('factors').replaceChildren()
@@ -71,9 +74,14 @@ function translate(){
  addresses();agenda();simulateCancel();showStep(step);page();weather();
 }
 function page(){
- const key=pages.find(x=>location.hash==='#'+x)||'home'
+ const file=location.pathname?.split('/').pop(),legacy=pages.find(x=>location.hash==='#'+x)
+ const key=legacy||pages.find(k=>links50[k]===file||links50[k]===file+'.html')||'home'
+ document.title=titles50[key]+' · Dagmar Rides | Houston & Galveston'
+ if(legacy&&globalThis.history?.replaceState&&location.protocol!=='file:')history.replaceState(null,'',links50[key]+location.search)
+ const canonical=document.querySelector('link[rel=canonical]')
+ if(canonical&&location.protocol==='https:')canonical.href=new URL(links50[key],location.href).href
  document.querySelector('nav').style.setProperty('--tab',pages.indexOf(key))
- pages.forEach(id=>{$(id).hidden=id!==key;document.querySelector('nav a[href="#'+id+'"]').classList.toggle('on',key===id)})
+ pages.forEach(id=>{$(id).hidden=id!==key;const a=document.querySelector('nav a[href="'+links50[id]+'"]');a.classList.toggle('on',key===id);if(key===id)a.setAttribute('aria-current','page');else a.removeAttribute?.('aria-current')})
  if(key==='ride'){initMap();setTimeout(draw,150)}
  window.scrollTo(0,0)
 }
@@ -88,6 +96,7 @@ async function syncEvents(){
  if(!config.api||document.hidden)return
  try{
  const response=await fetchJSON(config.api+'/events')
+ channels50(response.channels)
  $('tipFold45').hidden=$('bookingTip').hidden=response.tipping===false||$('reserve').disabled
  ops={...response.ops,port:response.ops?.port||portSnapshot}
  calendar.cruceros.escalas=RideOutlook.mergeShips(originalShips,ops.port)
@@ -526,7 +535,6 @@ $('discardDraft47').onclick=()=>{
  for(const key of ['client','phone','email'])checkClient48(F[key],false)
  $('club44').value=initialClub47
  $('round').checked=false;F.returnAt.required=false;$('back').hidden=$('backHint').hidden=true
- $('manual45').open=!config.api
  bookingTip.reset();$('bookingWarning45').hidden=true
  for(const key of ['price','review','reviewOps','outlook','forecast','pinAddress','pinDetail','pinAlert45','pinTitle','estimateState','selectedTip45','result','pointNav','openMaps47','options'])$(key).replaceChildren()
  $('outlook').hidden=$('reviewOps').hidden=$('mapInfo').hidden=true
@@ -539,37 +547,45 @@ $('discardDraft47').onclick=()=>{
 }
 $('form').addEventListener('input',()=>{if(!step)$('gpsmsg').textContent=''})
 
-function draft(sms){
- if(step!==2||$('reserve').disabled)return
- if(!valid())return
- const d=payload()
- const body=encodeURIComponent(['Ride request · Please confirm',d.name,d.phone,d.email,summary(),t('party')+' · '+d.passengers+' / '+t('luggage')+' · '+d.bags,d.flight,d.notes,summary44(),d.gps.map(p=>p?.slice().reverse().join(',')).join(' → '),d.details].join('\n'))
- location.href=(sms?'sms:+13464984822'+(/iPhone|iPad/.test(navigator.userAgent)?'&':'?'):'mailto:dagmar8812@gmail.com?subject=Dagmar%20Rides&')+'body='+body
+function channels50(options={}){
+ const sel=$('channel50')
+ for(const o of Array.from(sel.options||[]))o.disabled=o.value!=='app'&&!!config.api&&!options[o.value]
+ if(sel.selectedOptions?.[0]?.disabled)sel.value='app'
+ sel.onchange=()=>{
+ const sms=sel.value==='sms'
+ $('smsOpt50').hidden=!sms;$('opt50').required=sms
+ if(!sms)$('opt50').checked=false
+ }
+ sel.onchange()
 }
-$('mail').onclick=()=>draft(false);$('sms').onclick=()=>draft(true)
-$('online').hidden=!config.api;$('manual45').open=!config.api
+channels50()
+$('form').addEventListener('reset',()=>setTimeout(()=>$('channel50').onchange(),0))
+$('demo50').hidden=!!config.api
+$('my50').href=(config.api?config.api+'/':'')+'myreservations.html'
 $('reserve').onclick=async()=>{
  if(step!==2||$('reserve').disabled)return
  if(!$('club44').value)$('club44').value=randomClub()
  if(!valid())return
  if(!(instant(F.time.value)>Date.now())){showStep(0);$('routeMsg').textContent=t('invalid');return}
- if(!bookToken){$('result').textContent=t('check');return}
+ if(config.api&&!bookToken){$('result').textContent=t('check');return}
  const tip=$('bookingTip').hidden?0:bookingTip.value()
  if(!$('bookingTip').hidden&&bookingTip.value()==null)$('tipFold45').open=true
  if(!$('bookingTip').hidden&&!bookingTip.approve())return
  $('draftActions47').hidden=true;$('prev').disabled=true;$('reserve').disabled=true;$('result').textContent='…'
  try{
- const res=await fetchJSON(config.api+'/book',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...payload(),tip,tipConfirmed:tip>0,token:bookToken}),signal:AbortSignal.timeout(32000)})
+ const booking={...payload(),tip,tipConfirmed:tip>0,language:current,comm:$('channel50').value,smsConsent:$('opt50').checked}
+ if(!config.api){
+ const id=RidePreview.create(booking)
+ location.assign((location.protocol==='file:'&&location.pathname.endsWith('rides-demo.html')?'docs/':'')+'pending.html?request='+id+'&lang='+current);return
+ }
+ const res=await fetchJSON(config.api+'/book',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...booking,token:bookToken}),signal:AbortSignal.timeout(32000)})
  $('result').textContent=t('ok')+' · '+res.id.slice(0,8)
  try{localStorage.setItem('rides44.member',$('club44').value)}catch{}
- if(res.access){const link=config.api+'/trip?lang='+current+'#'+res.access
- for(const k of ['follow','savedTrip']){$(k).hidden=false;$(k).href=link}
- $('saveLink').hidden=false
- try{sessionStorage.setItem('myTrip',res.access)}catch{}}
- $('tipFold45').hidden=$('bookingWarning45').hidden=$('manual45').hidden=$('bookingTip').hidden=true;requestId=crypto.randomUUID();$('form').reset();points=[{value:''},{value:''}];addresses();changed();$('back').hidden=true;F.returnAt.required=false;$('review').textContent=''
- $('identity48').hidden=$('mail').hidden=$('sms').hidden=$('online').hidden=true; $('prev').disabled=false;$('prev').textContent=t('home');$('prev').onclick=()=>{location.hash='home';location.reload()}
+ if(!res.access)throw Error('access')
+
+ location.replace(config.api+'/pending.html?lang='+current+'#'+res.access)
  }catch{$('result').textContent=t('fail');$('draftActions47').hidden=false;$('prev').disabled=false;$('reserve').disabled=false}
- finally{bookToken='';turnstile.reset(bookWidget)}
+ finally{bookToken='';if(config.api)turnstile.reset(bookWidget)}
 }
 function simulateCancel(){
  const amount=Math.min(99999999,Math.max(0,Math.round(100*Number($('paidExample').value))))
@@ -606,9 +622,20 @@ async function boot(){
  if(typeof setInterval==='function')setInterval(()=>{if(!document.hidden)weather()},900000)
  if(config.api){
  syncEvents();setInterval(syncEvents,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncEvents()})
- try{const access=sessionStorage.getItem('myTrip');if(access){$('savedTrip').href=config.api+'/trip?lang='+current+'#'+access;$('savedTrip').hidden=false}}catch{}}
+ try{const access=sessionStorage.getItem('myTrip');if(/^[0-9a-f]{64}$/.test(access||'')){$('savedTrip').href=config.api+'/pending.html?lang='+current+'#'+access;$('savedTrip').hidden=false;sessionStorage.removeItem('myTrip')}}catch{}}
  $('language').addEventListener('change',()=>{const vals=Array.from($('factors').querySelectorAll('select'),e=>e.value);translate();Array.from($('factors').querySelectorAll('select')).forEach((e,i)=>e.value=vals[i]);if(step===1)requestEstimate();if(step===2){$('review').textContent=summary();const q=verifiedPrice||RideModel.fare(quoteData());showTip45(q)}})
  window.onhashchange=page
+ window.onpopstate=page
+ document.addEventListener('click',e=>{
+ const link=e.target.closest?.('a[href]')
+ if(!link||e.defaultPrevented||e.metaKey||e.shiftKey||e.ctrlKey||e.altKey||link.target||e.button)return
+ const k=pages.find(k=>links50[k]===link.getAttribute('href')?.replace(/^\.\//,''))
+ if(!k)return
+ e.preventDefault()
+ if(location.protocol==='file:'){location.hash=k;return}
+ if(!location.pathname.endsWith('/'+links50[k]))history.pushState(null,'',links50[k])
+ page()
+ })
  if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js')
 }
 boot().catch(e=>{console.error(e);make('p',document.querySelector('header'),'Reload · HTTPS')})

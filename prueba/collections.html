@@ -1,0 +1,48 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#08131f"><meta name="robots" content="noindex,nofollow"><meta name="apple-mobile-web-app-title" content="Dagmar Driver"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><title>Collections · Dagmar Rides · Demo</title>
+
+<link rel="stylesheet" href="driver-preview.css"><link rel="manifest" href="driver.webmanifest"><link rel="apple-touch-icon" href="192.png"></head><body>
+<header><div class="brand"><svg width="33" height="33" viewBox="0 0 64 64"><rect width="64" height="64" rx="17" fill="#55e2c9"/><path d="M13 15H38C62 15 55 49 32 49H9L14 40H32C43 40 48 24 36 24H9ZM7 28H33L28 36H3Z" fill="#081522"/></svg>Dagmar<span>Driver</span></div><div class="flex"><select id="driverLang48" aria-label="Language"><option>es</option><option>en</option><option>fr</option><option>pt</option><option>de</option></select><button id="driverTheme" aria-label="Modo claro u oscuro" type="button">☀</button><span id="mode" class="badge good">Privado</span><button id="logout" hidden>Salir</button></div></header>
+<form class="panel" id="login"><small>ACCESO DEL CONDUCTOR</small><h1>Hola, Dagmar</h1><p>Consulta tus solicitudes y organiza los viajes de Houston y Galveston.</p><label>Clave privada<input type="password" id="key" required autocomplete="current-password"></label><button class="primary">Entrar</button><small>La sesión se cierra tras 15 minutos de inactividad.</small><details id="iphoneHelp"><summary>Instalar en mi iPhone</summary><p>Desde Safari, toca Compartir, Agregar a pantalla de inicio y Abrir como app web. Toca Agregar y abre el icono Dagmar Driver.</p><small>Usa tu clave de administrador. Las reservas se consultan en línea.</small></details></form>
+<dialog id="members44"><div id="directory44"></div></dialog><main hidden id="app"><div class="intro bar"><div><div class="sub" id="date"></div><h1 id="title">Tus viajes</h1><div id="sync"></div></div><div class="account"><button id="clients44">Clientes</button><button id="costs">Mis costos</button><button id="reload">↻ Actualizar</button></div></div>
+<section id="today48" hidden></section><div id="stats" class="stats"></div>
+<section id="filters43">
+<div class="tools45"><input class="filter" id="search" placeholder="Buscar un viaje" aria-label="Buscar por pasajero, dirección, vuelo, teléfono o referencia">
+<button id="filterToggle45" aria-expanded="false" aria-controls="advanced45"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 7h5m4 0h11M2 17h11m4 0h5"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg><span id="nFilters45">Filtros</span></button><button type="button" class="hint45" data-help="searchGuide45" data-topic="guide" aria-label="Información"></button><span id="searchGuide45" hidden class="helpText45">Busca por nombre, teléfono, correo, referencia, dirección o vuelo. Toca Filtros para elegir semana, mes, fechas, estado, tipo de viaje, cobro y orden.</span></div>
+<div class="pills" id="periods43"></div>
+<div id="advanced45" hidden><div class="fields43">
+<label>Día exacto<input type="date" id="exact43"></label><label>Desde<input type="date" id="dateFrom"></label>
+<label>Hasta<input type="date" id="dateTo"></label>
+<label>Estado<select id="phase"><option value="">Todos</option><option value="pending">Solicitud</option><option value="awaiting_payment">Pendiente de pago</option><option value="active">Confirmado o en curso</option><option value="arrived">En espera</option><option value="done">Finalizado</option><option value="cancelled">Cancelado</option></select></label>
+<label>Servicio<select id="type43"><option value="">Todos</option><option value="air">Aeropuerto</option><option value="port">Crucero</option><option value="back">Ida y vuelta</option><option value="stops">Con paradas</option></select></label>
+<label>Cobro<select id="cash43"><option value="">Todos</option><option value="paid">Pagado</option><option value="held">Tarjeta autorizada</option><option value="due">Saldo pendiente</option><option value="tip">Con propina pagada</option><option value="wait">Con espera facturada</option><option value="waitDue">Espera por pagar</option><option value="refund">Devuelto o en revisión</option></select></label>
+<label>Orden<select id="sort43"><option value="auto">Prioridad</option><option value="asc">Más temprano</option><option value="desc">Más reciente</option><option value="amount">Mayor cobro</option><option value="income">Mayor neto</option></select></label>
+</div>
+<button id="apply45">Ver resultados</button></div>
+<div class="tools45"><details class="fold45" id="recap45"><summary id="totals45" aria-live="polite">Totales</summary><div id="summary43" class="bar"></div></details>
+<button id="clear43">Limpiar</button></div></section>
+<section id="balance43" hidden>
+<div id="kpis43"></div><button id="more45" aria-expanded="false" aria-controls="kpis43 daily43">Más métricas</button>
+<div class="panel">
+<div class="bar"><div class="line45"><h2>Ingresos por día</h2><button type="button" class="hint45" data-help="balanceHelp45" data-topic="guide" aria-label="Información"></button><span id="balanceHelp45" hidden class="helpText45"><small>Fechas de servicio en Houston. La ida y el regreso se asignan a sus respectivos días. El cobrado incluye anticipos verificados y descuenta devoluciones procesadas. El neto resta gastos y comisiones estimados en tramos cerrados, antes de impuestos. Las horas y millas son estimadas. Solo se incluyen los registros conservados.</small></span></div><div class="flex"><button id="dailyCSV" class="primary">CSV diario</button><button id="tripCSV">CSV de viajes</button></div></div>
+<label class="check42"><input id="personalCSV" type="checkbox"> Incluir contactos, recorrido y notas en el CSV de viajes</label>
+<div id="daily43"></div>
+
+</div></section>
+
+<section class="layout" id="rides"><div id="browse"><div id="tabs" class="tabs"></div><div id="list"></div></div>
+<article id="detail" aria-label="Detalle de la reserva" hidden>
+<div id="detailTop46"><button id="close" type="button">← Volver a viajes</button><small id="ref46"></small></div>
+<div id="content" class="panel"></div></article></section>
+<section id="events" hidden><div class="bar"><h2>Houston y Galveston</h2><button id="refresh">Sincronizar agenda</button></div><details class="fold45"><summary id="feedSummary45" aria-live="polite">Estado de la agenda</summary><p id="feedInfo"></p><div class="flex" id="sources47"></div></details><input id="find" class="filter" placeholder="Buscar artista, recinto o ciudad" aria-label="Buscar eventos"><div id="shows"></div></section>
+<details class="fold45" id="services45"><summary>Estado de servicios</summary><div class="flex" id="integrations"></div></details>
+<nav id="nav"></nav></main><div id="notice" role="status"></div>
+<dialog id="waiting47" aria-labelledby="waitTitle47" aria-describedby="waitNote47">
+<small id="waitName47"></small><h2 id="waitTitle47">¿Cancelar la reserva?</h2>
+<p id="waitNote47"></p>
+<button type="button" id="stay47" class="primary" autofocus>Seguir esperando</button>
+<button type="button" id="confirmWait47" class="warn">Cancelar sin penalizar al cliente</button>
+<div id="absent47" hidden><label><input type="checkbox" id="attest47"> Intenté contactar al pasajero y no se presentó.</label>
+<button type="button" id="noShow47" disabled>Registrar ausencia</button></div>
+</dialog>
+<dialog class="sheet48" id="edit48"></dialog><dialog id="costDialog"><div class="bar"><h2>Mis costos</h2><button id="dismissCosts">Cerrar</button></div><div id="costBody"></div></dialog>
+<script src="driver-preview.js"></script></body></html>

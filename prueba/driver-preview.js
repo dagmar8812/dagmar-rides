@@ -1,0 +1,2702 @@
+
+'use strict'
+globalThis.RideSuite=(()=>{
+ const langs=['es','en','fr','pt','de'],names=['Español','English','Français','Português','Deutsch']
+ const flags=['🇪🇸','🇺🇸','🇫🇷','🇧🇷','🇩🇪']
+ // Inline flags render even where the OS font substitutes a two-letter code.
+ const flag=i=>'<svg aria-hidden="true" width="21" height="15" viewBox="0 0 30 20" style="border-radius:3px;vertical-align:middle;margin-right:4px">'+[
+ '<rect width="30" height="20" fill="#c9233a"/><path fill="#ffcf27" d="M0 5h30v10H0z"/><path fill="#ae253a" d="M8 8h4v4l-2 1-2-1z"/>',
+ '<rect width="30" height="20" fill="#fff"/><path stroke="#bd304a" stroke-width="1.55" d="M0 1h30M0 4h30M0 7h30M0 10h30M0 13h30M0 16h30M0 19h30"/><path fill="#243565" d="M0 0h14v11H0z"/><path stroke="white" stroke-dasharray="1 2" d="M2 2h11M2 5h11M2 8h11"/>',
+ '<rect width="30" height="20" fill="#fff"/><path fill="#204998" d="M0 0h10v20H0z"/><path fill="#e4424a" d="M20 0h10v20H20z"/>',
+ '<rect width="30" height="20" fill="#159358"/><path fill="#ffdc3f" d="M2 10 15 2l13 8-13 8z"/><circle cx="15" cy="10" r="4.5" fill="#243c8b"/><path stroke="white" fill="none" d="M11 9q5 0 8 3"/>',
+ '<rect width="30" height="20" fill="#db3544"/><path d="M0 0h30v7H0z"/><path fill="#ffd32c" d="M0 13h30v7H0z"/>'
+ ][i]+'</svg>'
+ const lines={
+ book:'Reservar viaje|Book a ride|Réserver|Reservar viagem|Fahrt buchen',
+ mine:'Mis reservas|My reservations|Mes réservations|Minhas reservas|Meine Buchungen',
+ pending:'Solicitudes pendientes|Pending requests|Demandes en attente|Pedidos pendentes|Offene Anfragen',
+ events:'Eventos y cruceros|Events and cruises|Événements et croisières|Eventos e cruzeiros|Events und Kreuzfahrten',
+ contact:'Contacto|Contact us|Contact|Contato|Kontakt',
+  install:'Instalar app|Install app|Installer|Instalar app|App installieren',
+  installed:'Ya está instalada|Already installed|Déjà installée|Já instalado|Bereits installiert',
+  ios:'Safari → Compartir → Añadir a pantalla de inicio|Safari → Share → Add to Home Screen|Safari → Partager → Sur l’écran d’accueil|Safari → Compartilhar → Adicionar à Tela de Início|Safari → Teilen → Zum Home-Bildschirm',
+  mac:'Safari → Archivo → Añadir al Dock|Safari → File → Add to Dock|Safari → Fichier → Ajouter au Dock|Safari → Arquivo → Adicionar ao Dock|Safari → Ablage → Zum Dock hinzufügen',
+  other:'Chrome / Edge → ⋮ → Instalar aplicación o añadir a pantalla de inicio|Chrome / Edge → ⋮ → Install app or Add to Home Screen|Chrome / Edge → ⋮ → Installer ou Ajouter à l’écran d’accueil|Chrome / Edge → ⋮ → Instalar ou Adicionar à Tela de Início|Chrome / Edge → ⋮ → App installieren oder Zum Startbildschirm',
+  close:'Cerrar|Close|Fermer|Fechar|Schließen',
+  pay:'Mis pagos|My payments|Mes paiements|Pagamentos|Zahlungen',
+  menu:'Menú|Menu|Menu|Menu|Menü',language:'Idioma|Language|Langue|Idioma|Sprache'
+ }
+ let prompt
+ globalThis.addEventListener?.('beforeinstallprompt',e=>{e.preventDefault();prompt=e})
+ globalThis.addEventListener?.('appinstalled',()=>{prompt=null})
+ function el(p,tag,txt,fn,cls=''){
+ const b=document.createElement(tag);if(txt)b.textContent=txt
+ if(tag==='button'){b.type='button';b.onclick=fn}
+ b.className=cls;p.append(b);return b
+ }
+ function init(sel,role,api){
+ const header=document.querySelector('header'),index=()=>Math.max(0,langs.indexOf(sel.value)),tr=k=>lines[k].split('|')[index()]
+ document.body.classList.add('suite48',role+'48')
+ const tools=el(header,'div','','','tools48')
+ const modal=el(document.body,'dialog','','','sheet48')
+ function open(title){
+ modal.replaceChildren();modal.setAttribute('aria-label',title)
+ const bar=el(modal,'div','','','head48')
+ el(bar,'strong',title);el(bar,'button','×',()=>modal.close()).ariaLabel=tr('close')
+ modal.showModal();return modal
+ }
+ modal.onclick=e=>{if(e.target===modal&&e.clientX<modal.getBoundingClientRect().x)modal.close()}
+ function tool(text,fn,path){
+ const b=el(tools,'button',text,fn)
+ if(path)b.innerHTML='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>'
+ return b
+ }
+ sel.classList.add('langNative48');sel.tabIndex=-1;sel.setAttribute('aria-hidden','true')
+ Array.from(sel.options).forEach(o=>{const i=langs.indexOf(o.value);if(i>=0){o.value=langs[i];o.textContent=flags[i]+' '+names[i]}})
+ const language=tool('',()=>{
+ open(tr('language'))
+ langs.forEach((s,i)=>{const option=el(modal,'button','',()=>{
+ modal.close();sel.value=s;sel.dispatchEvent(new Event('change',{bubbles:true}))
+ },'item48'+(index()===i?' chosen48':''));option.innerHTML=flag(i)+' '+names[i]+(index()===i?'   ✓':'')})
+ })
+ const install=tool('',async()=>{
+ if(prompt){const p=prompt;prompt=null;await p.prompt();await p.userChoice;return}
+ const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1)
+ const key=navigator.standalone||matchMedia('(display-mode: standalone)').matches?'installed':ios?'ios':/Mac/.test(navigator.platform)&&!navigator.userAgent.includes('Chrome')?'mac':'other'
+ el(open(tr('install')),'p',tr(key))
+ },'M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4')
+ install.id='install48'
+ const nav=tool('',()=>{
+ open('Dagmar')
+ const local=/[/-]demo[.]html$/.test(location.pathname)?'./docs/':'./'
+ const home=role==='ride'?local:api?'__RIDES_HOME__':local
+ const link=(title,url)=>{const a=el(modal,'a',title+'  ↗',null,'item48');a.href=url;a.rel='noreferrer';a.onclick=()=>modal.close()}
+ const privateBase=api?api+'/':local
+ link('Dagmar Rides',home+'home.html')
+ link(tr('book'),home+'bookaride.html')
+ link(tr('pending'),privateBase+'pending.html?lang='+sel.value)
+ link(tr('mine'),privateBase+'myreservations.html?lang='+sel.value)
+ link(tr('pay'),home+'paymentmethods.html')
+ link(tr('events'),home+'events.html')
+ link(tr('contact'),home+'contactus.html')
+ if(role!=='driver')link('Dagmar Driver'+(api?'':' · Demo'),privateBase+'driver.html')
+ },'M4 7h16M4 12h12M4 17h16')
+ function refresh(){
+ language.innerHTML=flag(index())+' '+langs[index()].toUpperCase()
+ for(const [b,k] of [[language,'language'],[install,'install'],[nav,'menu']])b.setAttribute('aria-label',b.title=tr(k))
+ }
+ sel.addEventListener('change',()=>{if(role!=='driver')try{localStorage.setItem('dagmar_lang',sel.value)}catch{}refresh()});refresh()
+ if(!api&&role!=='ride'&&'serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{})
+ }
+ return {init,el,langs}
+})()
+;
+// Google Maps URLs only. Build a link locally. Never fetch Maps, redirect pasted links or send booking data.
+globalThis.RideMaps=(()=>{
+ const maps='https://www.google.com/maps/'
+ const external=s=>/(?:https?:\/\/|www\.|maps\.app\.goo\.gl|goo\.gl\/maps|(?:^|\s)\w+:\/\/)/i.test(String(s||''))
+ const valid=a=>Array.isArray(a)&&a.length===2&&a.every(Number.isFinite)&&Math.abs(a[0])<=180&&Math.abs(a[1])<=85
+ const coord=a=>valid(a)?a.slice().reverse().map(n=>n.toFixed(6)).join(','):''
+ const tidy=s=>String(s||'').replace(/(?:,?\s+(?:apartment|apt\.?|suite|ste\.?|unit|apto\.?|apartamento|piso|floor|fl\.)\s*#?\s*[\w-]+|\s+#\s*[\w-]+)/ig,'').replace(/\s+/g,' ').trim().slice(0,190)
+ function point(raw){
+ let s=String(raw||'').trim()
+ if(s.length>4096)return
+ if(external(s)){
+ let u
+ try{u=new URL(s)}catch{return}
+ if(u.protocol!=='https:'||!['google.com','www.google.com','maps.google.com'].includes(u.hostname)||u.port||u.username||u.password)return
+ if(!/^\/maps(?:\/|$)/.test(u.pathname)&&!(u.hostname==='maps.google.com'&&u.pathname==='/'))return
+ // The @ pair is a camera center, never a destination.
+ s=u.searchParams.get('query')||u.searchParams.get('q')||u.searchParams.get('destination')||''
+ if(!s){
+ let path
+ try{path=decodeURIComponent(u.pathname)}catch{return}
+ if(!/^\/maps\/place\//.test(path))return
+ const hits=Array.from(path.matchAll(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)(?=!|\/|$)/g))
+ s=hits.length===1?hits[0][1]+','+hits[0][2]:path.split('/')[3]
+ }
+ }
+ const m=s?.match(/^([+-]?\d{1,2}(?:\.\d+)?)\s*,\s*([+-]?\d{1,3}(?:\.\d+)?)$/)
+ if(!m)return
+ const pair=[Number(m[2]),Number(m[1])]
+ // Continental US, Alaska (including the Aleutians), Hawaii and US Caribbean.
+ const [x,y]=pair
+ if(!valid(pair)||!(x>=-125.5&&x<=-66&&y>=24&&y<=50||Math.abs(x)>=129&&y>=50&&y<=72||x>=-161&&x<=-154&&y>=18&&y<=23||x>=-68.5&&x<=-64&&y>=17&&y<=19.5))return
+ return pair
+ }
+ function query(value){
+ const q=valid(value)?coord(value):external(value)?'':tidy(value)
+ return q?maps+'search/?api=1&query='+encodeURIComponent(q):''
+ }
+ function target(p){
+ if(valid(p?.xy))return coord(p.xy)
+ const text=tidy(p?.value||p?.name)
+ return text&&!external(text)&&!text.includes('|')?text:''
+ }
+ function directions(items,start=false){
+ const way=items.map(target)
+ if(!way.length||way.some(x=>!x)||way.length>(start?4:5)||(!start&&way.length<2))return ''
+ const dest=way.pop(),origin=start?'':way.shift()
+ const parts=[['destination',dest],['travelmode','driving']]
+ if(origin)parts.push(['origin',origin])
+ if(way.length)parts.push(['waypoints',way.join('|')])
+ if(start)parts.push(['dir_action','navigate'])
+ const url=maps+'dir/?api=1&'+parts.map(([k,v])=>k+'='+encodeURIComponent(v)).join('&')
+ return url.length<=2048?url:''
+ }
+ // Mobile web supports at most three intermediate stops. Overlap the end and start of sections.
+ function sections(points,back=false){
+ const all=back?[...points].reverse():points
+ const out=[]
+ for(let i=0;i<all.length-1;){
+ let end=Math.min(i+4,all.length-1),url=''
+ while(end>i&&!(url=directions(all.slice(i,end+1))))end--
+ if(!url)return []
+ out.push({url,from:i,to:end})
+ i=end
+ }
+ return out
+ }
+ function anchor(root,name,url,css=''){
+ if(!url)return
+ const a=document.createElement('a')
+ a.className=css;a.href=url;a.textContent=name+' ↗︎'
+ a.target='_blank';a.rel='noopener noreferrer';a.referrerPolicy='no-referrer'
+ root.append(a);return a
+ }
+ return {valid,coord,query,tidy,point,external,directions,sections,anchor}
+})()
+;
+globalThis.DagmarDevice=(()=>{
+ const root=document.documentElement
+ function setSize(){
+ const width=globalThis.innerWidth||1024
+ root.setAttribute('data-layout',width<700?'mobile':width<1100?'tablet':'desktop')
+ }
+ setSize()
+ globalThis.addEventListener?.('resize',setSize,{passive:true})
+ function language(){
+ const list=navigator.languages?.length?navigator.languages:[navigator.language||'es']
+ return list.map(s=>s.toLowerCase().split(/[-_]/)[0]).find(s=>['es','en','pt','de','fr'].includes(s))||'es'
+ }
+ function theme(key,button,paint){
+ const media=globalThis.matchMedia?.('(prefers-color-scheme: light)')
+ let saved
+ try{saved=localStorage.getItem(key)}catch{}
+ const apply=light=>{
+ root.classList.toggle('light',light)
+ const meta=document.querySelector?.('meta[name="theme-color"]')
+ if(meta)meta.content=light?'#f2f6fa':'#08131f'
+ button.setAttribute('aria-pressed',String(light))
+ if(paint)paint(light);else button.textContent=light?'☾':'☀'
+ }
+ function follow(){if(!saved)apply(!!media?.matches)}
+ media?.addEventListener?.('change',follow)
+ apply(saved?saved==='light':!!media?.matches)
+ button.onclick=()=>{saved=root.classList.contains('light')?'dark':'light';const change=()=>apply(saved==='light');if(document.startViewTransition&&!globalThis.matchMedia?.('(prefers-reduced-motion:reduce)').matches)document.startViewTransition(change);else change();try{localStorage.setItem(key,saved)}catch{}}
+ }
+ return {theme,language}
+})()
+;
+// Shared help. The source stays in the translated page. Only text enters the floating layer.
+globalThis.DagmarCompact=(()=>{
+ const lang=()=>document.documentElement.lang||'es'
+ const choose=(line,l=lang())=>line.split('|')[Math.max(0,['es','en','fr','pt','de'].indexOf(l))]
+ const words={
+ help:'Más información|More information|Plus d’informations|Mais informações|Weitere Informationen',
+ rules:'Espera y cancelación|Waiting and cancellation|Attente et annulation|Espera e cancelamento|Wartezeit und Storno',
+ fees:'5 min gratis · 15 en aeropuerto o puerto. Luego $0.50/min, máximo $15 por recogida.|5 min free · 15 at airports or ports. Then $0.50/min, up to $15 per pickup.|5 min offertes · 15 à l’aéroport ou au port. Puis 0,50 $/min, max. 15 $ par départ.|5 min grátis · 15 no aeroporto ou porto. Depois US$ 0,50/min, até US$ 15 por embarque.|5 Min. frei · 15 am Flughafen oder Hafen. Danach 0,50 $/Min., max. 15 $ pro Abholung.',
+ cancel:'Cancelación en la última hora · 35–75 %. Ausencia confirmada · 100 %.|Cancel within 1 hour · 35–75%. Confirmed no-show · 100%.|Dernière heure · 35–75 %. Absence confirmée · 100 %.|Última hora · 35–75%. Não comparecimento confirmado · 100%.|Letzte Stunde · 35–75 %. Bestätigtes Nichterscheinen · 100 %.',
+ hold:'Retener en la tarjeta|Place a hold|Préautorisation|Pré-autorização|Betrag reservieren',
+ detail:'Ver detalles|View details|Détails|Ver detalhes|Details',
+ compare:'Comparar con UberXL y Lyft XL|Compare with UberXL and Lyft XL|Comparer à UberXL et Lyft XL|Comparar com UberXL e Lyft XL|UberXL und Lyft XL vergleichen',
+ options:'Ajustar condiciones del viaje|Adjust trip conditions|Modifier les conditions|Ajustar condições|Fahrtbedingungen ändern',
+ price:'Desglose del precio|Fare breakdown|Détail du tarif|Detalhes da tarifa|Preisdetails',
+ notes:'Vuelo, crucero o instrucciones|Flight, cruise or notes|Vol, croisière ou consignes|Voo, cruzeiro ou instruções|Flug, Kreuzfahrt oder Hinweise',
+ other:'Correo o SMS|Email or text|E-mail ou SMS|E-mail ou SMS|E-Mail oder SMS',
+ terms:'Condiciones|Terms|Conditions|Condições|Bedingungen',
+ wallet:'Tarjeta · Apple Pay · Google Pay*|Card · Apple Pay · Google Pay*|Carte · Apple Pay · Google Pay*|Cartão · Apple Pay · Google Pay*|Karte · Apple Pay · Google Pay*',
+ app:'Instalación y privacidad|Install and privacy|Installation et confidentialité|Instalação e privacidade|Installation und Datenschutz',
+ gps:'Mi ubicación|My location|Ma position|Minha localização|Mein Standort',
+ distance:'Distancia de ida|One-way distance|Distance aller|Distância de ida|Einfache Strecke',
+ tip:'Propina opcional|Optional tip|Pourboire facultatif|Gorjeta opcional|Freiwilliges Trinkgeld',
+ keep:'Si cancelas, la propina no se devuelve.|Tips are nonrefundable if you cancel.|Si vous annulez, pourboire non remboursé.|Se cancelar, a gorjeta não será devolvida.|Bei eigener Stornierung keine Erstattung des Trinkgelds.',
+ airport:'Direcciones y mapa|Addresses and map|Adresses et carte|Endereços e mapa|Adressen und Karte',
+ notify:'El texto se envía al buscador.|Text goes to the search provider.|Texte transmis au service de recherche.|Texto enviado ao buscador.|Text geht an den Suchdienst.',
+ guide:'Cómo funciona|How it works|Mode d’emploi|Como funciona|So funktioniert’s',
+ settings:'Preferencias|Preferences|Préférences|Preferências|Wünsche',
+ changes:'Opciones elegidas|Selected options|Options choisies|Opções escolhidas|Gewählte Optionen',
+ where:'Punto de encuentro|Meeting point|Point de rencontre|Ponto de encontro|Treffpunkt',
+ km:'Fecha y hora · Houston|Date and time · Houston|Date et heure · Houston|Data e hora · Houston|Datum und Uhrzeit · Houston',
+ sets:'Sin propina|No tip|Sans pourboire|Sem gorjeta|Kein Trinkgeld',
+ back:'Ida y vuelta|Round trip|Aller-retour|Ida e volta|Hin und zurück',
+ before:'La reserva se confirma al pagar.|Payment confirms your booking.|Le paiement confirme la réservation.|O pagamento confirma sua reserva.|Zahlung bestätigt die Buchung.'
+ }
+ const t=(key,l)=>choose(words[key],l)
+ let active,layer,pinned=false,timer
+ function close(){
+ clearTimeout(timer)
+ if(active){active.setAttribute('aria-expanded','false');active=null}
+ layer?.remove();layer=null;pinned=false
+ }
+ function position(){
+ if(!active||!active.isConnected)return close()
+ const a=active.getBoundingClientRect(),h=layer.offsetHeight,w=layer.offsetWidth
+ if(a.bottom<0||a.top>innerHeight||a.width===0)return close()
+ layer.style.left=Math.max(10,Math.min(innerWidth-w-10,a.left+a.width/2-w/2))+'px'
+ const y=innerHeight-a.bottom>h+14?a.bottom+5:Math.max(10,a.top-h-5)
+ layer.style.top=Math.min(innerHeight-h-10,y)+'px'
+ }
+ const hideLater=()=>{if(!pinned){clearTimeout(timer);timer=setTimeout(close,170)}}
+ function display(b,lock=false){
+ clearTimeout(timer)
+ if(active===b){if(lock)pinned=true;return}
+ close()
+ const src=document.getElementById(b.dataset.help)
+ if(!src)return
+ active=b;pinned=lock
+ b.setAttribute('aria-expanded','true')
+ layer=document.createElement('div')
+ layer.className='bubble45'
+ layer.setAttribute('aria-hidden','true')
+ layer.textContent=Array.from(src.children).map(n=>n.textContent.trim()).filter(Boolean).join('\n\n')||src.textContent
+ layer.onpointerenter=()=>clearTimeout(timer)
+ layer.onpointerleave=hideLater
+ ;(b.closest('dialog[open]')||document.body).append(layer)
+ position()
+ }
+ function refresh(l=lang()){
+ close()
+ document.querySelectorAll?.('[data-c45]').forEach(n=>n.textContent=t(n.dataset.c45,l))
+ document.querySelectorAll?.('button[data-help]').forEach(b=>{
+ b.setAttribute('aria-label',t('help',l)+' · '+(b.dataset.topic?t(b.dataset.topic,l):b.dataset.label||'Dagmar Rides'))
+ b.setAttribute('aria-describedby',b.dataset.help)
+ b.setAttribute('aria-expanded','false')
+ })
+ }
+ function help(parent,id,label){
+ const b=document.createElement('button')
+ b.className='hint45';b.type='button';b.dataset.help=id;b.dataset.label=label
+ b.setAttribute('aria-label',t('help')+' · '+label);b.setAttribute('aria-describedby',id);b.setAttribute('aria-expanded','false')
+ parent.append(b);return b
+ }
+ function fold(parent,label,open=false){
+ const row=document.createElement('details'),summary=document.createElement('summary')
+ row.className='fold45';summary.textContent=label;row.append(summary);row.open=open;parent.append(row)
+ return row
+ }
+ const target=e=>e.target?.closest?.('button[data-help]')
+ document.addEventListener?.('pointerover',e=>{const b=target(e);if(b&&e.pointerType==='mouse'&&!pinned)display(b)})
+ document.addEventListener?.('pointerout',e=>{if(target(e)===active)hideLater()})
+ document.addEventListener?.('focusin',e=>{const b=target(e);if(b&&b.matches(':focus-visible'))display(b);else if(active&&b!==active)close()})
+ document.addEventListener?.('focusout',e=>{if(active&&target(e)===active&&!pinned)hideLater()})
+ document.addEventListener?.('click',e=>{
+ const b=target(e)
+ if(b){if(active===b&&pinned)close();else display(b,true)}
+ else close()
+ })
+ document.addEventListener?.('keydown',e=>{if(e.key==='Escape'&&active){e.preventDefault();close()}},true)
+ document.addEventListener?.('invalid',e=>{
+ for(let p=e.target.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true
+ },true)
+ document.addEventListener?.('scroll',()=>{if(active)position()},true)
+ globalThis.addEventListener?.('resize',()=>{if(active)position()})
+ globalThis.addEventListener?.('hashchange',close)
+ return {t,refresh,help,fold,close}
+})()
+;
+// The travel bulletin is independent from displayed and locked financial amounts.
+globalThis.RideOutlook=(()=>{
+ const min=60000
+ const fmt=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Chicago',dateStyle:'short',timeStyle:'short',hourCycle:'h23'})
+ const ct=ms=>fmt.format(ms).replace(' ','T')
+ const parse=s=>[5,6].map(h=>Date.parse(s+'Z')+h*3600000).find(n=>Number.isFinite(n)&&ct(n)===s)
+ const site=(s,p)=>{
+ const near=(x,y,km)=>p&&Math.hypot((x-p[0])*96,(y-p[1])*111)<km
+ if(/\bIAH\b|bush intercontinental/i.test(s)||near(-95.3414,29.987,3))return 'IAH'
+ if(/\bHOU\b|\bhobby airport\b/i.test(s)||near(-95.2789,29.654,1.8))return 'HOU'
+ if(/(port of galveston|galveston.*cruise|puerto de galveston|galveston.*terminal)/i.test(s)||near(-94.7963,29.308,0.7))return 'GLS'
+ }
+ function mergeShips(local,port){
+ const days=port?.days||[]
+ const map=new Map((local||[]).filter(x=>!port?.start||x.fecha<port.start||x.fecha>=port.end).map(x=>[x.fecha,x]))
+ for(const row of days)map.set(row.fecha,row)
+ return Array.from(map.values()).sort((a,b)=>a.fecha.localeCompare(b.fecha))
+ }
+ // Shortest distance to the sampled route, with an approximate time along the segment.
+ function match(point,path){
+ let best=1.5,fraction
+ for(let i=1;i<path.length;i++){
+ const a=path[i-1],b=path[i];if(!a||!b)continue
+ const dx=(b[0]-a[0])*96,dy=(b[1]-a[1])*111,px=(point[0]-a[0])*96,py=(point[1]-a[1])*111
+ const t=Math.max(0,Math.min(1,(px*dx+py*dy)/(dx*dx+dy*dy||1)))
+ const d=Math.hypot(px-dx*t,py-dy*t)
+ if(d<best){best=d;fraction=(i-1+t)/(path.length-1)}
+ }
+ return fraction
+ }
+ function make(d,models,events,ships,ops={},now=Date.now()){
+ const legs=[]
+ for(const [i,time] of [d.pickup,d.back].filter(Boolean).entries()){
+ const start=parse(time)
+ if(!start)continue
+ const route=[...d.route],gps=[...(d.gps||[])],path=[...(d.routePath||[])]
+ if(i){route.reverse();gps.reverse();path.reverse()}
+ const travel=models?.[i]?.travel||{},minutes=Math.max(1,Math.round(travel.minutes||d.minutes||1))
+ const end=start+minutes*min,seen=new Set(),hubs=[],nearby=[]
+ for(const [j,name] of route.entries()){
+ const hub=site(name,gps[j])
+ if(!hub||seen.has(hub))continue
+ seen.add(hub)
+ const at=start+minutes*min*j/(route.length-1),local=ct(at),hour=+local.slice(11,13)
+ if(hub==='GLS'){
+ const day=ships.find(s=>s.fecha===local.slice(0,10))
+ hubs.push({hub,ships:day?.buques||[],peak:!!day&&hour>=7&&hour<15,at:ops.port?.fresh,stale:ops.port?.stale})
+ }else{
+ const faa=ops.faa,applicable=at-now<3*60*min&&at-now>=-2*60*min
+ const valid=applicable&&faa&&!faa.stale&&now-faa.at<15*min
+ hubs.push({hub,peak:hour>=6&&hour<9||hour>=16&&hour<20,at:valid?faa.at:null,alerts:valid?faa.alerts[hub]:null,applicable})
+ }
+ }
+ for(const e of events){
+ if(!e.hora_inicio||!e.recinto||e.oculto||!e.nombre)continue
+ const at=parse(e.fecha+'T'+e.hora_inicio)
+ if(!at||start>at+4*60*min||end<at-150*min)continue
+ const idx=route.findIndex((n,k)=>n.toLowerCase().includes(e.recinto.toLowerCase())||e.gps&&gps[k]&&Math.hypot((e.gps[0]-gps[k][0])*96,(e.gps[1]-gps[k][1])*111)<1.5)
+ const f=idx>=0?idx/(route.length-1):e.gps&&path.length>=2?match(e.gps,path):undefined
+ if(f===undefined)continue
+ const pass=start+minutes*min*f
+ if(pass<at-150*min||pass>at+240*min)continue
+ if(!nearby.some(x=>x.name===e.nombre&&x.at===at))nearby.push({name:e.nombre,venue:e.recinto,at,source:e.origen})
+ }
+ const kind=travel.source==='live'&&now-(travel.checked||ops.trafficAt||0)<10*min?'live':['historical','tomtom'].includes(travel.source)?'history':'model'
+ const delay=kind!=='model'&&Number.isFinite(travel.delay)?Math.max(0,Math.round(travel.delay)):null
+ legs.push({i,start,end,minutes,kind,delay,trafficAt:travel.checked||ops.trafficAt,hubs,nearby:nearby.slice(0,3),busy:nearby.length>0||hubs.some(h=>h.peak||h.alerts?.length)||delay>=10})
+ }
+ return {legs,checked:now,tm:ops.tm}
+ }
+ const msg={
+ title:'Previsión del trayecto|Trip outlook|Prévisions de trajet|Previsão do trajeto|Streckenprognose',
+ go:'Ida|Outbound|Aller|Ida|Hinfahrt',back:'Regreso|Return|Retour|Volta|Rückfahrt',
+ eta:'Llegada estimada|Estimated arrival|Arrivée estimée|Chegada prevista|Geplante Ankunft',
+ live:'Tráfico actual|Live traffic|Trafic actuel|Trânsito atual|Live-Verkehr',
+ history:'Tráfico previsto|Predicted traffic|Trafic prévu|Trânsito previsto|Verkehrsprognose',
+ model:'Estimación sin tráfico en vivo|Estimate without live traffic|Estimation sans trafic en direct|Estimativa sem trânsito ao vivo|Schätzung ohne Live-Verkehr',
+ free:'frente a vía libre|vs free flow|par rapport au trafic fluide|sobre via livre|ggü. freier Fahrt',
+ risk:'Prevé más tiempo|Allow extra time|Prévoyez plus de temps|Reserve mais tempo|Mehr Zeit einplanen',
+ hours:'Horas de mayor actividad estimada|Estimated busy hours|Heures de pointe estimées|Horários de pico estimados|Geschätzte Stoßzeiten',
+ port:'Puerto de Galveston|Port of Galveston|Port de Galveston|Porto de Galveston|Hafen Galveston',
+ ship:'Escalas previstas, sin hora de atraque confirmada|Scheduled calls, docking time unconfirmed|Escales prévues, heure à confirmer|Escalas previstas, hora a confirmar|Geplante Anläufe, Zeit unbestätigt',
+ empty:'Sin escala verificada|No verified call|Aucune escale vérifiée|Sem escala verificada|Kein bestätigter Anlauf',
+ faa:'Aviso general del aeropuerto|Airport-wide advisory|Avis général de l’aéroport|Aviso geral do aeroporto|Flughafenhinweis',
+ clear:'Sin aviso general de la FAA. Verifica tu vuelo.|No general FAA advisory. Check your flight.|Pas d’avis général FAA. Vérifiez le vol.|Sem alerta geral FAA. Confira o voo.|Keine allgemeine FAA-Warnung. Flug prüfen.',
+ none:'Sin datos actuales de la FAA|No current FAA data|Données FAA indisponibles|Sem dados atuais da FAA|Keine aktuellen FAA-Daten',
+ later:'Confirma el vuelo el día del viaje|Check the flight on travel day|Vérifiez le vol le jour du voyage|Confira o voo no dia da viagem|Flug am Reisetag prüfen',
+ event:'Evento cerca de la ruta|Event near route|Événement sur le trajet|Evento perto da rota|Veranstaltung an der Route',
+ old:'Última copia|Last saved|Dernière copie|Última cópia|Letzter Stand',
+ note:'Hora de Houston. Esta previsión no cambia tu reserva ni el total acordado.|Houston time. This forecast does not change your booking or agreed fare.|Heure de Houston. Prévision sans effet sur le prix convenu ou la réservation.|Hora de Houston. A previsão não altera a reserva nem o preço combinado.|Houston-Zeit. Prognose ohne Änderung von Buchung oder vereinbartem Preis.'
+ }
+ function render(el,info,lang='es'){
+ const i=['es','en','fr','pt','de'].indexOf(lang),t=k=>msg[k].split('|')[i<0?0:i]
+ if(!el)return
+ const old=el.querySelector?.('details'),wasOpen=!!old?.open,restore=old&&document.activeElement===old.querySelector('summary')
+ const key=JSON.stringify([lang,info?.legs,info?.tm])
+ if(el._outlook45===key)return
+ el._outlook45=key
+ el.replaceChildren();el.hidden=!info?.legs?.length
+ if(el.hidden)return
+ const fold=document.createElement('details'),summary=document.createElement('summary'),eta=document.createElement('span'),infoBox=document.createElement('div')
+ fold.className='fold45';fold.open=wasOpen;eta.className='eta45';infoBox.className='info45'
+ el.append(fold);fold.append(summary);summary.append(eta);fold.append(infoBox)
+ if(restore)summary.focus({preventScroll:true})
+ const put=(type,s,css='')=>{const n=document.createElement(type);n.textContent=s;n.className=css
+ const main=type==='strong'||css==='caution'&&type==='b'
+ ;(main?eta:infoBox).append(n)}
+ const stamp=n=>n?' · '+ct(n).replace('T',' ')+' CT':''
+ put('b',t('title'),'outTitle')
+ for(const leg of info.legs){
+ put('strong',(leg.i?t('back'):t('go'))+' · '+leg.minutes+' min · '+t('eta')+' '+ct(leg.end).slice(11)+(ct(leg.start).slice(0,10)!==ct(leg.end).slice(0,10)?' ('+ct(leg.end).slice(0,10)+')':''))
+ if(leg.busy)put('b',t('risk')+(leg.delay>=10?' · +'+leg.delay+' min':'')+(leg.hubs.some(h=>h.alerts?.length)?' · FAA':''),'caution')
+ put('span',t(leg.kind)+(leg.delay!=null?' · +'+leg.delay+' min '+t('free'):'')+(leg.kind==='model'?'':' · TomTom'+stamp(leg.trafficAt)))
+ for(const h of leg.hubs){
+ const port=h.hub==='GLS'
+ put('span',(port?t('port'):h.hub)+' · '+t('hours')+' '+(port?'07:00–15:00':'06:00–09:00 / 16:00–20:00'),h.peak?'caution':'')
+ if(port)put('small',(h.ships.length?t('ship')+' · '+h.ships.join(' / '):t('empty'))+(h.stale?' · '+t('old'):'')+stamp(h.at))
+ else put('small',(!h.applicable?t('later'):!h.alerts?t('none'):h.alerts.length?'FAA · '+t('faa')+' · '+h.alerts.join(' / '):t('clear'))+stamp(h.at))
+ }
+ for(const n of leg.nearby)put('span',t('event')+' · '+n.name+' · '+n.venue+stamp(n.at)+(n.source?' · '+n.source:''))
+ }
+ if(info.tm)put('small','Ticketmaster'+stamp(info.tm))
+ put('small',t('note'))
+ }
+ return {make,render,mergeShips,site,match}
+})()
+;
+// All trip tools use the authenticated, same-origin API. No third-party JS is loaded.
+globalThis.RideRoom=(()=>{
+ const msg={
+ share:'Compartir mi ubicación|Share my location|Partager ma position|Compartilhar localização|Standort teilen',
+ stop:'Dejar de compartir|Stop sharing|Arrêter le partage|Parar de compartilhar|Freigabe beenden',
+ where:'Punto de encuentro|Meet-up|Point de rencontre|Ponto de encontro|Treffpunkt',
+ prompt:'Tu posición se verá en el enlace privado y el panel del conductor durante la recogida. Mantén esta pantalla abierta. Los puntos caducan en 45 s. ¿Compartir?|Your location will be visible in the private link and driver panel at pickup. Keep this screen open. Pins expire in 45 s. Share?|Position visible sur le lien privé et par le chauffeur. Gardez cette page ouverte. Expiration après 45 s. Partager ?|Seu local aparecerá no link privado e no painel. Mantenha a tela aberta. Expira em 45 s. Compartilhar?|Position über privaten Link und beim Fahrer sichtbar. Seite offen lassen. Ablauf nach 45 s. Teilen?',
+ live:'Ubicación compartida · en esta pantalla|Sharing while this screen is open|Partage actif sur cet écran|Compartilhando nesta tela|Standortfreigabe aktiv',
+ window:'Disponible desde una hora antes de la recogida hasta iniciar el trayecto, máximo 90 min después de la hora prevista.|Available from 1 hour before pickup until boarding, up to 90 minutes after pickup time.|Disponible de 1 h avant la prise en charge jusqu’au départ, 90 min de retard maximum.|Disponível de 1 h antes do embarque até a partida, no máximo 90 min depois do horário.|Ab 1 Stunde vor Abholung bis zum Einstieg, höchstens 90 Min. nach der Abholzeit.',
+ offline:'Sin ubicación reciente|No recent location|Aucune position récente|Sem localização recente|Kein aktueller Standort',
+ gps:'Revisa el permiso de ubicación y la conexión.|Check location access and connectivity.|Vérifiez les autorisations et le réseau.|Verifique a permissão e a conexão.|Standortfreigabe und Netzwerk prüfen.',
+ driver:'Conductor|Driver|Chauffeur|Motorista|Fahrer',
+ passenger:'Pasajero|Passenger|Passager|Passageiro|Fahrgast',
+ stars:'Valora tu viaje|Rate your trip|Évaluer le trajet|Avalie a viagem|Fahrt bewerten',
+ advice:'Comentarios o recomendaciones para Dagmar|Comments or suggestions for Dagmar|Conseils ou commentaires pour Dagmar|Comentários ou sugestões para Dagmar|Feedback für Dagmar',
+ save:'Guardar valoración|Save rating|Enregistrer|Salvar avaliação|Bewertung speichern',
+ saved:'Valoración guardada|Rating saved|Avis enregistré|Avaliação salva|Bewertung gespeichert',
+ failure:'No se guardó. Inténtalo de nuevo.|Could not save. Please retry.|Échec de sauvegarde. Réessayez.|Não foi salvo. Tente novamente.|Speichern fehlgeschlagen. Erneut versuchen.',
+ points:'puntos|points|points|pontos|Punkte',
+ deal:'Descuento de lealtad|Loyalty discount|Remise fidélité|Desconto de fidelidade|Treuerabatt',
+ goal:'5 puntos · $5 en tarifas elegibles|5 points · $5 on eligible fares|5 points · 5 $ sur les tarifs éligibles|5 pontos · US$ 5 nas tarifas elegíveis|5 Punkte · 5 $ bei passenden Tarifen',
+ demo:'Ejemplo · ubicaciones simuladas|Demo · simulated locations|Démo · positions simulées|Demo · localizações simuladas|Demo · simulierte Standorte',
+ wallet:'Tarjeta, Apple Pay o Google Pay si están disponibles en Stripe Checkout.|Card, Apple Pay or Google Pay when available at Stripe Checkout.|Carte, Apple Pay ou Google Pay si disponibles sur Stripe Checkout.|Cartão, Apple Pay ou Google Pay quando disponíveis no Stripe Checkout.|Karte, Apple Pay oder Google Pay je nach Verfügbarkeit bei Stripe Checkout.',
+ gifts:'Propinas adicionales|Additional tips|Pourboires supplémentaires|Gorjetas adicionais|Weitere Trinkgelder',
+ warning:'Si cancelas, las propinas anticipadas no se devuelven, incluso con tarifa de cancelación de $0. Si cancela el conductor se devuelven.|Prepaid tips are nonrefundable if you cancel, even with a $0 fee. Driver cancellations refund tips.|Si vous annulez, les pourboires ne sont pas remboursés, même sans frais. Remboursés si le chauffeur annule.|Se você cancelar, gorjetas não são reembolsadas, mesmo sem taxa. São devolvidas se o motorista cancelar.|Bei eigener Stornierung keine Trinkgelderstattung, auch ohne Gebühr. Bei Absage durch den Fahrer erfolgt die Erstattung.',
+ repeat:'Puedes volver a dejar propina antes y después del viaje.|You may tip again before and after the ride.|Vous pouvez laisser plusieurs pourboires avant et après la course.|Pode dar gorjetas antes e depois da viagem.|Weitere Trinkgelder vor und nach der Fahrt möglich.'
+ }
+ const tr=(lang,k)=>msg[k]?.split('|')[Math.max(0,['es','en','fr','pt','de'].indexOf(lang))]||k
+ function node(parent,tag,title,cls){
+ const e=document.createElement(tag)
+ if(title!=null)e.textContent=title
+ if(cls)e.className=cls
+ if(tag==='button')e.type='button'
+ parent.append(e);return e
+ }
+ let session=null
+ function stop(){
+ if(!session)return
+ const s=session;session=null;clearInterval(s.timer)
+ if(s.watch!=null)navigator.geolocation.clearWatch(s.watch)
+ if(!s.demo)s.work.catch(()=>{}).then(()=>s.api({stop:true})).catch(()=>{})
+ s.button.textContent=s.t('share');s.note.textContent='';s.button.setAttribute('aria-pressed','false')
+ }
+ globalThis.addEventListener?.('pagehide',stop)
+ document.addEventListener?.('visibilitychange',()=>{if(document.hidden)stop()})
+ function location(root,config,db){
+ const {lang,api,side,demo,id}=config,t=k=>tr(lang,k)
+ if(!db?.allowed){if(session?.id===id)stop();root.replaceChildren();root.room=null;root.hidden=!db;if(db)node(root,'small',t('window'));return}
+ const sid=id+'/'+db.leg
+ if(session&&session.sid!==sid)stop()
+ root.hidden=false
+ if(!root.room||root.room.key!==sid+lang){
+ root.replaceChildren()
+ node(root,'b',t('where'))
+ const note=node(root,'small',demo?t('demo'):'')
+ const button=node(root,'button',t('share'),'share44')
+ const targets=node(root,'div')
+ const room={sid,id,button,note,t,api,demo,work:Promise.resolve(),key:sid+lang,targets}
+ root.room=room
+ button.onclick=()=>{
+ if(session?.sid===sid){stop();db.list=[];show([]);return}
+ if(!demo&&!confirm(t('prompt')))return
+ stop();session=room
+ button.textContent=t('stop');button.setAttribute('aria-pressed','true')
+ if(demo){note.textContent=t('demo');db.list=[{x:-95.364,y:29.754,side:'driver',accuracy:12,seen:Date.now()},{x:-95.3634,y:29.7547,side:'passenger',accuracy:18,seen:Date.now()}];show(db.list);return}
+ if(!navigator.geolocation){stop();note.textContent=t('gps');return}
+ const fail=()=>{if(session===room){stop();note.textContent=t('gps')}}
+ let latest=null,last=0,sending=false
+ const tick=()=>{
+ if(session!==room||!root.isConnected||document.hidden){if(session===room)stop();return}
+ if(!latest||sending||Date.now()-last<4900)return
+ if(Date.now()-latest.timestamp>30000){fail();return}
+ last=Date.now();sending=true
+ const {longitude,latitude,accuracy}=latest.coords
+ room.work=api({share:true,xy:[longitude,latitude],accuracy}).then(x=>{
+ if(session!==room)return
+ if(!x.allowed)return stop()
+ note.textContent=t('live');show(x.list||[])
+ }).catch(fail).finally(()=>{sending=false})
+ }
+ room.watch=navigator.geolocation.watchPosition(p=>{latest=p;tick()},fail,{enableHighAccuracy:true,maximumAge:5000,timeout:25000})
+ room.timer=setInterval(tick,5000)
+ }
+ if(session?.sid===sid&&session!==room)stop()
+ }
+ function show(rows){
+ const box=root.room.targets;box.replaceChildren()
+ if(!rows?.length){box.dataset.key='';node(box,'small',t('offline'));return}
+ const map=node(box,'div',null,'locator44')
+ const z=16,scale=2**z
+ const coords=rows.map(p=>[(p.x+180)/360*scale,(1-Math.asinh(Math.tan(p.y*Math.PI/180))/Math.PI)/2*scale])
+ const other=rows.findIndex(p=>p.side!==side)
+ const [cx,cy]=coords[Math.max(0,other)]
+ const key=rows.map(p=>p.seen).join()
+ for(let i=Math.floor(cx)-1;i<=Math.floor(cx)+1;i++)for(let j=Math.floor(cy)-1;j<=Math.floor(cy)+1;j++){
+ if(demo)continue
+ const tile=node(map,'img');tile.onerror=()=>tile.remove();tile.alt='';tile.referrerPolicy='origin';tile.src='https://tile.openstreetmap.org/'+z+'/'+i+'/'+j+'.png'
+ tile.style.left='calc(50% + '+Math.round((i-cx)*256)+'px)';tile.style.top='calc(50% + '+Math.round((j-cy)*256)+'px)'
+ }
+ rows.forEach((p,i)=>{
+ const [x,y]=coords[i],marker=node(map,'b',t(p.side)[0],'marker44 '+p.side)
+ marker.style.left='calc(50% + '+Math.round((x-cx)*256)+'px)';marker.style.top='calc(50% + '+Math.round((y-cy)*256)+'px)'
+ if(demo){node(box,'small',t(p.side)+' · ±'+p.accuracy+' m');return}
+ const a=node(box,'a',t(p.side)+' · ±'+p.accuracy+' m ↗');a.href=RideMaps.query([p.x,p.y]);a.target='_blank';a.rel='noopener noreferrer'
+ })
+ if(demo){map.classList.add('mock44');return}
+ const credit=node(map,'a','© OpenStreetMap');credit.href='https://www.openstreetmap.org/copyright';credit.target='_blank';credit.rel='noreferrer'
+ box.dataset.key=key
+ if(!demo)setTimeout(()=>{if(box.dataset.key===key&&box.isConnected)show([])},Math.max(100,45000-Math.max(0,(db.now||0)-Math.min(...rows.map(p=>p.seen)))))
+ }
+ show(db.list)
+ }
+ function rating(root,lang,driver,record,save){
+ const t=k=>tr(lang,k)
+ if(root.dataset.lang===lang)return
+ root.dataset.lang=lang;root.replaceChildren()
+ node(root,'b',driver?'Valorar al pasajero · privado':t('stars'))
+ const line=node(root,'div',null,'rating44'),buttons=[]
+ let score=(driver?record.driverScore:record.passengerScore)||0
+ const pick=n=>{score=n;buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i<score)));saveButton.disabled=!score}
+ for(let i=1;i<=5;i++){const b=node(line,'button','★');b.setAttribute('aria-label',i+' / 5');b.onclick=()=>pick(i);buttons.push(b)}
+ const area=node(root,'textarea');area.maxLength=450;area.rows=3;area.placeholder=driver?'Comportamiento y notas privadas':t('advice')
+ area.value=(driver?record.behavior:record.comment)||''
+ const saveButton=node(root,'button',t('save')),note=node(root,'small')
+ pick(score)
+ saveButton.onclick=async()=>{saveButton.disabled=true;try{await save({stars:score,text:area.value});note.textContent=t('saved')}catch{note.textContent=t('failure')}finally{saveButton.disabled=false}}
+ }
+ return {location,stop,rating,tr}
+})()
+;
+/* Shared passenger/driver pricing, version 4.1. Prices in integer US cents. */
+globalThis.DR=(()=>{
+const policy='DR-2026-12-v2'
+const schedule=[[60,0],[30,35],[15,50],[-Infinity,75]]
+const refs=[
+ ['IAH → Houston',21,30,7900],['HOU → Houston',17,29,5800],
+ ['HOU → Galveston',42,52,10700],['Houston → Galveston',54,64,18000]
+]
+function reference(route,miles){
+ if(route.length!==2)return null
+ const [a,b]=route.map(x=>x.toLowerCase()),airport=/\biah\b|bush intercontinental/.test(a)?1:/\bhou\b|hobby airport/.test(a)?2:0
+ if(/\b(iah|hou)\b|airport|intercontinental/.test(b))return null
+ const index=/galveston/.test(b)?(airport===2?2:!airport&&/houston/.test(a)?3:-1):/houston/.test(b)?airport-1:-1
+ const ref=refs[index]
+ return ref&&Math.abs(miles/ref[1]-1)<=.15?ref:null
+}
+function leg({time,miles,minutes,route,traffic,weather,holiday,event,live,period}){
+ const h=Number(time.slice(11,13)),wd=new Date(time.slice(0,10)+'T12:00Z').getUTCDay()%6!==0
+ const rush=wd&&((h>=7&&h<9)||(h>=16&&h<19))
+ const night=!period||period==='auto'?h<6||h>=22:period==='dawn'||period==='night'
+ const tr=live?0:traffic==='heavy'?7:traffic==='medium'?3:traffic==='normal'?0:rush?7:wd&&(h===6||h===9||h===15||h===19)?3:0
+ const wx=weather==='severe'?6:weather==='rain'?3:0
+ const factors=[night?4:0,tr,wx,event?6:0,holiday?4:0]
+ const percent=Math.min(15,factors.reduce((a,b)=>a+b,0))
+ const duration=minutes+Math.max(0,route.length-2)*3
+ const floor=Math.max(1400,Math.ceil((76*miles*1.2+40*(duration+10)+30)/.971))
+ const base=Math.round((450+130*miles+35*duration)*(100+percent)/100)
+ const ref=reference(route,miles)
+ const target=ref?Math.floor(.9*ref[3]):Infinity
+ return {floor,base,ref,percent,factors,cents:Math.max(floor,Math.min(base,target))}
+}
+function quote(d){
+ const legs=[d.pickup,d.back].filter(Boolean).map((time,i)=>{
+ const a=d.inputs?.[i]||{}
+ return leg({time,miles:d.miles,minutes:d.minutes,route:i?d.route.slice().reverse():d.route,traffic:a.traffic,weather:a.weather,period:a.period,live:!i&&a.live===true,event:a.event===true,holiday:a.holiday===true})
+ })
+ return {legs,cents:legs.reduce((s,a)=>s+a.cents,0),floor:legs.reduce((s,a)=>s+a.floor,0)}
+}
+function cancel({total,returnCents=0,first,second,paidAt,stage,arrivedAt,driver,now}){
+ const back=stage.startsWith('return_')
+ if(['riding','return_riding','done'].includes(stage))return null
+ const time=back?second:first
+ const minutes=(time-now)/60000
+ const basis=back?returnCents:total-returnCents
+ const late=now>time+600000&&(!arrivedAt||arrivedAt>time+600000)
+ const free=driver||!paidAt||now-paidAt<300000||late
+ const [,rate]=free?schedule[0]:schedule.find(([lower])=>minutes>=lower)
+ const fee=Math.round(basis*rate/100)
+ return {rate,basis,fee,refund:paidAt?(back?returnCents:total)-fee:0,late,back}
+}
+function noShow(opts){
+ const p=cancel(opts)
+ if(!p||p.late||!opts.paidAt||!opts.arrivedAt||!['arrived','return_arrived'].includes(opts.stage)||opts.now-opts.paidAt<300000)return null
+ const t=p.back?opts.second:opts.first
+ if(opts.now<Math.max(opts.arrivedAt,t)+600000)return null
+ return {...p,rate:100,fee:p.basis,refund:p.refund+p.fee-p.basis}
+}
+return {policy,schedule,refs,reference,leg,quote,cancel,noShow}
+})()
+;
+// Shared 4.2 estimator. Currency inputs are USD. Monetary results use cents.
+globalThis.RideModel=(()=>{
+const defaults={
+ mode:'itemized',perMile:.76,gas:2.91,mpg:22,maintenance:.0929,tires:.025,depreciation:.3173,
+ insurance:152.75,fixed:69.58,monthlyMiles:3000,hourly:30,minimumHourly:25,startup:1.5,prep:7,boarding:3,
+ stop:3,airport:7,port:8,fallbackMiles:5,fallbackMins:12,standby:45,
+ minimum:14,base:4.5,mileRate:1.30,minuteRate:.35,cardPct:2.9,cardFixed:.30,discount:8,
+ emptyAfter:0,baseGPS:null,dayGPS:null,change:10,useGPS:false
+}
+const bounds={change:[0,24],perMile:[.05,10],gas:[.1,25],mpg:[1,150],maintenance:[0,5],tires:[0,5],depreciation:[0,10],insurance:[0,30000],fixed:[0,30000],monthlyMiles:[1,50000],minimumHourly:[25,300],hourly:[25,300],startup:[0,150],prep:[0,120],boarding:[0,120],stop:[0,120],airport:[0,120],port:[0,120],fallbackMiles:[0,500],fallbackMins:[0,720],standby:[0,360],minimum:[1,500],base:[0,200],mileRate:[0,20],minuteRate:[0,10],cardPct:[0,15],cardFixed:[0,5],discount:[0,25],emptyAfter:[0,100]}
+const point=p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&Math.abs(p[0])<=180&&Math.abs(p[1])<=90
+function config(v={}){
+ const p={...defaults}
+ for(const [k,[min,max]] of Object.entries(bounds)){
+ const n=v[k]??p[k]
+ if(!Number.isFinite(n)||n<min||n>max)throw Error(k)
+ p[k]=n
+ }
+ if(p.hourly<p.minimumHourly)throw Error('hourly')
+ p.mode=v.mode==='flat'?'flat':'itemized'
+ if(v.baseGPS!=null&&!point(v.baseGPS))throw Error('baseGPS')
+ if(v.dayGPS!=null&&!point(v.dayGPS))throw Error('dayGPS')
+ p.dayGPS=v.dayGPS||null;p.baseGPS=v.baseGPS||null;p.useGPS=v.useGPS===true
+ return p
+}
+function costs(p){
+ const fuel=p.gas/p.mpg,fixed=(p.insurance+p.fixed)/p.monthlyMiles
+ const unit=p.mode==='flat'?p.perMile:fuel+fixed+p.maintenance+p.tires+p.depreciation
+ return {unit,fuel,fixed}
+}
+const fmt=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Chicago',dateStyle:'short',timeStyle:'short',hourCycle:'h23'})
+const ct=ms=>fmt.format(ms).replace(' ','T')
+function instant(s){
+ if(!s)return
+ return [5,6].map(h=>Date.parse(s+'Z')+h*3600000).find(ms=>Number.isFinite(ms)&&ct(ms)===s)
+}
+function traffic(time,manual){
+ if(manual==='normal')return 0
+ if(manual==='heavy')return .25
+ if(manual==='medium')return .12
+ const m=+time.slice(11,13)*60+Number(time.slice(14,16)),day=new Date(time.slice(0,10)+'T12:00Z').getUTCDay()
+ if(day===0||day===6)return m>=660&&m<1140?.08:0
+ return m>=420&&m<540||m>=960&&m<1140?.23:m>=360&&m<600||m>=900&&m<1200?.1:0
+}
+function fallback(mi,minutes,time,manual,source='model'){
+ const pct=traffic(time,manual)
+ return {miles:mi,minutes:Math.ceil(minutes*(1+pct)),free:minutes,source,delay:Math.ceil(minutes*pct)}
+}
+function weather(period){
+ if(!period)return 'unknown'
+ const sky=(period.shortForecast||'').toLowerCase()
+ const mph=Math.max(0,...(String(period.windSpeed||'').match(/\d+/g)||[]).map(Number))
+ return /thunder|tornado|hail|freezing|sleet|hurricane|blizzard|flood|snow/.test(sky)||mph>=45?'severe':/rain|shower|drizzle/.test(sky)||period.probabilityOfPrecipitation?.value>=55?'rain':'clear'
+}
+function zones(text){
+ return {airport:/\b(iah|hou|airport|aeropuerto|intercontinental|george bush)\b/i.test(text),
+ port:/cruise|crucero|port of galveston|puerto de galveston|terminal (10|16|25|28)/i.test(text)}
+}
+function fare(d,models=[],settings={},now=Date.now()){
+ const p=config(settings),{unit}=costs(p),hr=p.hourly/60
+ const legs=[]
+ for(const [i,time] of [d.pickup,d.back].filter(Boolean).entries()){
+ const when=instant(time),a=d.inputs?.[i]||{},m=models[i]||{}
+ const route=i?d.route.slice().reverse():d.route
+ const travel=m.travel||(!i&&a.live?{miles:d.miles,minutes:d.minutes,source:'proxy'}:fallback(d.miles,d.minutes,time,a.traffic))
+ const zonesHere=zones(route.join(' ')),pick=zones(route[0])
+ const gap=i?Math.round((when-legs[0].end)/60000):null
+ const stay=!!i&&gap>=0&&gap<=p.standby
+ let approach=stay?{miles:0,minutes:0,source:'standby'}:m.approach||fallback(p.fallbackMiles,p.fallbackMins,time,'auto','allowance')
+ const wait=stay?gap:0,prep=stay?0:p.prep
+ const stopMinutes=Math.max(0,route.length-2)*p.stop
+ const load=stay?0:p.boarding+Math.max(pick.airport?p.airport:0,pick.port?p.port:0)
+ const returnEmpty=!!d.back&&!i?0:p.emptyAfter/100
+ const reposition=m.reposition||{miles:travel.miles*returnEmpty,minutes:Math.round(travel.minutes*returnEmpty)}
+ const miles=travel.miles+approach.miles+reposition.miles
+ const drive=travel.minutes+stopMinutes
+ const totalMins=prep+load+approach.minutes+drive+wait+reposition.minutes
+ const depart=when-(prep+load+approach.minutes)*60000
+ const end=when+(drive+reposition.minutes)*60000
+ const tight=i&&gap>=0&&!stay&&depart<legs[0].end
+ const hour=+time.slice(11,13),day=new Date(time.slice(0,10)+'T12:00Z').getUTCDay()
+ const late=!a.period||a.period==='auto'?hour<6||hour>=22:['night','dawn'].includes(a.period)
+ const weather=m.weather||a.weather||'unknown'
+ const event=m.event??a.event
+ const short=(when-now)/60000
+ const factors={night:late?4:0,weekend:(day===5&&hour>=19||day===6&&hour>=17||day===0&&hour<3)?3:0,
+ urgent:short>=0&&short<90?3:0,holiday:m.holiday||a.holiday?4:0,
+ event:event?6:0,weather:weather==='severe'?6:weather==='rain'?3:0}
+ const percent=Math.min(15,Object.values(factors).reduce((a,b)=>a+b,0))
+ const fees=m.fees||{tolls:0,parking:0,access:0}
+ const extras=fees.tolls+fees.parking+fees.access
+ const vehicle=unit*miles,labor=totalMins*hr,start=stay?0:p.startup
+ const feeFixed=i?0:p.cardFixed
+ // Hourly protection is based on the whole job, including unpaid time.
+ const vehicleCents=Math.round(vehicle*100),startupCents=Math.round(start*100),extraCents=Math.round(extras*100)
+ const operating=vehicleCents+startupCents+extraCents
+ const gross=(outlay,minutes,rate)=>Math.max(Math.ceil(p.minimum*100),Math.ceil((outlay+Math.ceil(minutes*rate*100/60)+Math.round(feeFixed*100))/(1-p.cardPct/100)))
+ const floor=gross(operating,totalMins,p.minimumHourly)
+ const aim=gross(operating,totalMins,p.hourly)
+ const moving=travel.miles*p.mileRate+drive*p.minuteRate
+ const base=Math.round(100*((stay?0:p.base)+moving+extras))
+ // A long approach is a dispatch problem, not an unrestricted customer supplement.
+ const standardMi=Math.min(approach.miles,3),standardMin=Math.min(approach.minutes,8)
+ const normal=gross(Math.round(unit*(travel.miles+standardMi)*100)+startupCents+extraCents,prep+load+standardMin+drive+wait,p.hourly)
+ const add=Math.max(0,Math.round(moving*percent))
+ const fair=Math.max(normal,Math.min(base,normal+200))+Math.min(400,Math.ceil(Math.max(0,aim-normal)*.20))+add
+ const ref=DR.reference(route,travel.miles)
+ const baseOffer=Math.min(aim+add,fair)
+ const cents=Math.max(floor,baseOffer)
+ const processing=Math.round(cents*p.cardPct/100+100*feeFixed)
+ const net=cents-processing-operating
+ const flags=[]
+ if((gap!==null&&gap<0)||tight)flags.push('overlap')
+ if(!stay&&depart<now)flags.push('short')
+ if(m.previousEnd&&depart<m.previousEnd&&!stay)flags.push('previous')
+ if(weather==='severe')flags.push('severe')
+ if(!m.weather||weather==='unknown')flags.push('forecast')
+ if(approach.source==='allowance')flags.push('base')
+ 
+ if(m.conflict)flags.push('overlap')
+ if(m.tollRoad&&!fees.tolls)flags.push('toll')
+ const centsOf=x=>Math.round(x*100)
+ legs.push({cents,floor,base,ref,fair,baseOffer,aim,operating,when,depart:stay?legs[0].end:depart,end,travel,approach,reposition,origin:stay?'standby':m.origin||'allowance',
+ miles,totalMins,drive,prep,wait,load,stopMinutes,percent,factors,weather,event:m.eventName||a.eventName||'',
+ components:p.mode==='itemized'?{fuel:centsOf(miles*p.gas/p.mpg),maintenance:centsOf(miles*p.maintenance),tires:centsOf(miles*p.tires),depreciation:centsOf(miles*p.depreciation),insurance:centsOf(miles*p.insurance/p.monthlyMiles),fixed:centsOf(miles*p.fixed/p.monthlyMiles)}:null,
+ vehicle:centsOf(vehicle),labor:centsOf(labor),startup:centsOf(start),processing,fees,extras:centsOf(extras),net,margin:net-centsOf(labor),
+ flags:[...new Set(flags)],unit,airport:zonesHere.airport,port:zonesHere.port})
+ }
+ const sum=k=>legs.reduce((s,l)=>s+l[k],0)
+ const floor=sum('floor'),minutes=sum('totalMins'),aim=sum('aim')
+ const provided=['uber','lyft'].map(k=>d.market?.[k]).filter(n=>Number.isSafeInteger(n)&&n>=100&&n<=9999999)
+ const historical=legs.every(l=>l.ref)?legs.reduce((s,l)=>s+l.ref[3],0):null
+ const benchmark=provided.length?Math.min(...provided):historical
+ const marketCap=benchmark?Math.floor(benchmark*(1-p.discount/100)):null
+ const softCap=Math.min(sum('fair'),marketCap??Infinity)
+ // A supplied equivalent XL quote can support a smaller discount, never a loss.
+ const ceiling=provided.length&&floor>softCap&&floor<=Math.floor(benchmark*.99)?floor:softCap
+ const viable=ceiling>=floor
+ const cents=viable?Math.max(floor,Math.min(sum('baseOffer'),ceiling)):floor
+ const common=cents-floor
+ const weights=legs.map(l=>Math.max(0,l.cents-l.floor))
+ const delta=weights.reduce((a,b)=>a+b,0)
+ // One checkout covers both legs. Split the rounded percentage, never the fixed cost.
+ const processing=fee({pct:p.cardPct,fixed:p.cardFixed},cents)
+ let unassigned=processing
+ let left=common
+ legs.forEach((l,i)=>{
+ const plus=i===legs.length-1?left:Math.min(left,Math.round(common*weights[i]/(delta||1)))
+ l.cents=l.floor+plus;left-=plus
+ l.processing=i===legs.length-1?unassigned:Math.round(l.cents*p.cardPct/100)+Math.round(p.cardFixed*100)
+ unassigned-=l.processing
+ l.costWithStripe=l.operating+l.processing
+ l.net=l.cents-l.processing-l.operating;l.margin=l.net-l.labor
+ })
+ const net=sum('net'),netHour=net*60/Math.max(1,minutes)
+ const suggestedHour=Math.round(netHour)/100
+ const thresholdHour=hourAt({minutes,operating:sum('operating'),pct:p.cardPct,fixed:p.cardFixed},ceiling)
+ const gap=Math.max(0,floor-ceiling)
+ const perMinute=(p.minimumHourly/60+unit*25/60)*100
+ const trim=Math.ceil(gap*(1-p.cardPct/100)/perMinute)
+ return {v:42,at:now,processing,costWithStripe:sum("operating")+processing,legs,cents,floor,aim,viable,ceiling,benchmark,historical:!provided.length&&!!historical,market:d.market||{},discount:p.discount,trim,gap,thresholdHour,suggestedHour,minimumHourly:p.minimumHourly,hourly:p.hourly,operating:sum('operating'),pct:p.cardPct,fixed:p.cardFixed,net,margin:sum('margin'),miles:sum('miles'),minutes}
+}
+function fee(q,cents){
+ if(!cents)return 0
+ return Math.round(cents*(q.pct??2.9)/100+1e-8)+Math.round(100*(q.fixed??.30))
+}
+function hourAt(q,cents){
+ const net=cents-fee(q,cents)-q.operating
+ return Math.round(net*60/Math.max(1,q.minutes))/100
+}
+return {config,defaults,bounds,costs,point,ct,instant,traffic,fallback,weather,zones,fare,hourAt,fee}
+})()
+;
+globalThis.baseEvents47=[{"id":"toyota-2026-12-27-1","nombre":"Houston Rockets vs Oklahoma City Thunder","categoria":"deportivo","fecha":"2026-12-27","hora_inicio":"14:30","zona_horaria":"America/Chicago","recinto":"Toyota Center","ciudad":"Houston","estado":"TX","estado_verificacion":"confirmado_en_calendario_oficial","fuente":"https://www.toyotacenter.com/events/detail/houston-rockets-vs-oklahoma-city-thunder-12","recargo_sugerido_porcentaje":20},{"id":"toyota-2027-01-01-2","nombre":"Houston Rockets vs Dallas Mavericks","categoria":"deportivo","fecha":"2027-01-01","hora_inicio":"19:30","zona_horaria":"America/Chicago","recinto":"Toyota Center","ciudad":"Houston","estado":"TX","estado_verificacion":"confirmado_en_calendario_oficial","fuente":"https://www.toyotacenter.com/events/detail/houston-rockets-v-dallas-mavericks","recargo_sugerido_porcentaje":20},{"id":"toyota-2027-01-03-3","nombre":"Houston Rockets vs Cleveland Cavaliers","categoria":"deportivo","fecha":"2027-01-03","hora_inicio":"18:00","zona_horaria":"America/Chicago","recinto":"Toyota Center","ciudad":"Houston","estado":"TX","estado_verificacion":"confirmado_en_calendario_oficial","fuente":"https://www.toyotacenter.com/events/detail/houston-rockets-v-cleveland-cavaliers","recargo_sugerido_porcentaje":20},{"id":"toyota-2027-01-05-4","nombre":"Houston Rockets vs Minnesota Timberwolves","categoria":"deportivo","fecha":"2027-01-05","hora_inicio":"19:00","zona_horaria":"America/Chicago","recinto":"Toyota Center","ciudad":"Houston","estado":"TX","estado_verificacion":"confirmado_en_calendario_oficial","fuente":"https://www.toyotacenter.com/events/detail/houston-rockets-v-minnesota-timberwolves","recargo_sugerido_porcentaje":20},{"id":"toyota-2027-01-09-5","nombre":"Harlem Globetrotters: Rivalry Tour","categoria":"deportivo","fecha":"2027-01-09","hora_inicio":"14:00","zona_horaria":"America/Chicago","recinto":"Toyota Center","ciudad":"Houston","estado":"TX","estado_verificacion":"confirmado_en_calendario_oficial","fuente":"https://www.toyotacenter.com/events/detail/harlem-globetrotters-2027","recargo_sugerido_porcentaje":20},{"id":"toyota-2027-02-07-6","nombre":"Andrea Bocelli: Romanza 30th Anniversary World Tour","categoria":"musical","fecha":"2027-02-07","hora_inicio":"20:00","zona_horaria":"America/Chicago","recinto":"Toyota Center","ciudad":"Houston","estado":"TX","estado_verificacion":"confirmado_en_calendario_oficial","fuente":"https://www.toyotacenter.com/events/detail/andrea-bocelli-2026","recargo_sugerido_porcentaje":20}];globalThis.txSchedule={
+ "Houston": {
+  "checked": 1798245744624,
+  "events": [
+   {
+    "id": "tx-17c49e09c055822335b3",
+    "nombre": "Handel's Organ Concerto",
+    "recinto": "Wortham Center, 501 Texas Avenue",
+    "fecha": "2027-01-09",
+    "hora_inicio": "20:00"
+   },
+   {
+    "id": "tx-7ff52a41460fc423bdb1",
+    "nombre": "Handel's Organ Concerto",
+    "recinto": "Wortham Center, 501 Texas Avenue",
+    "fecha": "2027-01-10",
+    "hora_inicio": "14:30"
+   },
+   {
+    "id": "tx-d9a208037dcd519080ec",
+    "nombre": "Dog Man: The Musical",
+    "recinto": "Wortham Center, 501 Texas Avenue",
+    "fecha": "2027-01-14",
+    "hora_inicio": ""
+   },
+   {
+    "id": "tx-ebe8bfe8f1bae6ffcf79",
+    "nombre": "Viennese Dreamers",
+    "recinto": "Hobby Center, 800 Bagby Street",
+    "fecha": "2027-01-15",
+    "hora_inicio": "19:00"
+   },
+   {
+    "id": "tx-1c696b9035df6d7c8fdd",
+    "nombre": "An Evening with Audra McDonald",
+    "recinto": "Hobby Center, 800 Bagby Street",
+    "fecha": "2027-01-16",
+    "hora_inicio": "19:30"
+   },
+   {
+    "id": "tx-1db5229e4c25c64e413d",
+    "nombre": "STOMP",
+    "recinto": "Jones Hall, 615 Louisiana",
+    "fecha": "2027-01-19",
+    "hora_inicio": ""
+   },
+   {
+    "id": "tx-ff190e7d43cd59372356",
+    "nombre": "Angel Stanislav Wang, piano",
+    "recinto": "Wortham Center, 501 Texas Avenue",
+    "fecha": "2027-02-04",
+    "hora_inicio": "19:30"
+   },
+   {
+    "id": "tx-154a2d942d9845131465",
+    "nombre": "The King's Singers: Food, Glorious Food",
+    "recinto": "Wortham Center, 501 Texas Avenue",
+    "fecha": "2027-02-05",
+    "hora_inicio": "19:30"
+   },
+   {
+    "id": "tx-dd49c4eb91b707cdfff4",
+    "nombre": "Thomas Dunford Plays Vivaldi",
+    "recinto": "Wortham Center, 501 Texas Avenue",
+    "fecha": "2027-02-13",
+    "hora_inicio": "20:00"
+   },
+   {
+    "id": "tx-af50c67521777ab27d3b",
+    "nombre": "Thomas Dunford Plays Vivaldi",
+    "recinto": "Wortham Center, 501 Texas Avenue",
+    "fecha": "2027-02-14",
+    "hora_inicio": "14:30"
+   },
+   {
+    "id": "tx-e481be4ffbd5bb584805",
+    "nombre": "Marvel Studios’ Black Panther in Concert",
+    "recinto": "Hobby Center, 800 Bagby Street",
+    "fecha": "2027-02-15",
+    "hora_inicio": "19:30"
+   },
+   {
+    "id": "tx-921cbf7c5ee9e699ffdc",
+    "nombre": "Kodo",
+    "recinto": "Jones Hall, 615 Louisiana",
+    "fecha": "2027-02-25",
+    "hora_inicio": "19:30"
+   },
+   {
+    "id": "tx-0cb964ff8e3b50f8176f",
+    "nombre": "Aida Cuevas: 50 Years Singing to Mexico",
+    "recinto": "Jones Hall, 615 Louisiana",
+    "fecha": "2027-02-26",
+    "hora_inicio": "19:30"
+   },
+   {
+    "id": "tx-ef14516f10db5bab6c4b",
+    "nombre": "Chicka Chicka Boom Boom: The Musical",
+    "recinto": "Wortham Center, 501 Texas Avenue",
+    "fecha": "2027-03-07",
+    "hora_inicio": "13:00"
+   },
+   {
+    "id": "tx-cb30de09d6acd36fde13",
+    "nombre": "Chicka Chicka Boom Boom: The Musical",
+    "recinto": "Wortham Center, 501 Texas Avenue",
+    "fecha": "2027-03-07",
+    "hora_inicio": "16:00"
+   },
+   {
+    "id": "tx-7c10e89957dcaf1ecbd3",
+    "nombre": "Sam Green & Yo La Tengo: Trees",
+    "recinto": "Wortham Center, 501 Texas Avenue",
+    "fecha": "2027-03-10",
+    "hora_inicio": "19:30"
+   },
+   {
+    "id": "tx-4d4b2ca222c8548f3b49",
+    "nombre": "Avi Avital, mandolin & Ksenija Sidorova, accordion",
+    "recinto": "Wortham Center, 501 Texas Avenue",
+    "fecha": "2027-03-16",
+    "hora_inicio": "19:30"
+   },
+   {
+    "id": "tx-01333d624e63fd0aad01",
+    "nombre": "Broadway, My Way",
+    "recinto": "Hobby Center, 800 Bagby Street",
+    "fecha": "2027-03-20",
+    "hora_inicio": "19:30"
+   },
+   {
+    "id": "tx-ff9d3f51cb996f7b6151",
+    "nombre": "Hayato Sumino, piano",
+    "recinto": "Jones Hall, 615 Louisiana",
+    "fecha": "2027-03-22",
+    "hora_inicio": "19:30"
+   },
+   {
+    "id": "tx-02ee4a096111d2ee51bb",
+    "nombre": "Cirque Alice",
+    "recinto": "Jones Hall, 615 Louisiana",
+    "fecha": "2027-03-23",
+    "hora_inicio": ""
+   },
+   {
+    "id": "tx-77e96f994f69e42378b5",
+    "nombre": "Théotime Langlois de Swarte, violin with Justin Taylor, harpsichord",
+    "recinto": "Wortham Center, 501 Texas Avenue",
+    "fecha": "2027-03-23",
+    "hora_inicio": "19:30"
+   },
+   {
+    "id": "tx-45e25db89dd73b04b2bb",
+    "nombre": "Théo Ould, accordion",
+    "recinto": "Wortham Center, 501 Texas Avenue",
+    "fecha": "2027-04-08",
+    "hora_inicio": "19:30"
+   },
+   {
+    "id": "tx-496b6e81513a3d651869",
+    "nombre": "Alvin Ailey American Dance Theater",
+    "recinto": "Jones Hall, 615 Louisiana",
+    "fecha": "2027-04-16",
+    "hora_inicio": "19:30"
+   },
+   {
+    "id": "tx-4d693c69f904e35f5914",
+    "nombre": "Alvin Ailey American Dance Theater",
+    "recinto": "Jones Hall, 615 Louisiana",
+    "fecha": "2027-04-17",
+    "hora_inicio": "14:00"
+   },
+   {
+    "id": "tx-0b488eacda5b09ac2d3d",
+    "nombre": "Alvin Ailey American Dance Theater",
+    "recinto": "Jones Hall, 615 Louisiana",
+    "fecha": "2027-04-17",
+    "hora_inicio": "19:30"
+   },
+   {
+    "id": "tx-88275b30e277a500c3fc",
+    "nombre": "The Other Four Seasons",
+    "recinto": "Wortham Center, 501 Texas Avenue",
+    "fecha": "2027-04-17",
+    "hora_inicio": "20:00"
+   },
+   {
+    "id": "tx-aa6d310088e033c442bc",
+    "nombre": "The Other Four Seasons",
+    "recinto": "Wortham Center, 501 Texas Avenue",
+    "fecha": "2027-04-18",
+    "hora_inicio": "14:30"
+   },
+   {
+    "id": "tx-04eeac0b02f821c938ec",
+    "nombre": "Alvin Ailey American Dance Theater",
+    "recinto": "Jones Hall, 615 Louisiana",
+    "fecha": "2027-04-18",
+    "hora_inicio": "15:00"
+   },
+   {
+    "id": "tx-8e81e26a3df896705a2f",
+    "nombre": "Ukulele Orchestra of Great Britain",
+    "recinto": "Wortham Center, 501 Texas Avenue",
+    "fecha": "2027-04-20",
+    "hora_inicio": "19:30"
+   },
+   {
+    "id": "tx-c96d0c91b15de3956b48",
+    "nombre": "NoGravity Theatre: Divine Comedy Reloaded",
+    "recinto": "Wortham Center, 501 Texas Avenue",
+    "fecha": "2027-04-23",
+    "hora_inicio": "00:00"
+   },
+   {
+    "id": "tx-4496a900da51d7027292",
+    "nombre": "NoGravity Theatre: Divine Comedy Reloaded",
+    "recinto": "Wortham Center, 501 Texas Avenue",
+    "fecha": "2027-04-24",
+    "hora_inicio": "19:30"
+   },
+   {
+    "id": "tx-8287ef987f1c0eafb09b",
+    "nombre": "Monteverdi’s Vespers",
+    "recinto": "Wortham Center, 501 Texas Avenue",
+    "fecha": "2027-05-15",
+    "hora_inicio": "20:00"
+   },
+   {
+    "id": "tx-57bd09d5e2642cac2032",
+    "nombre": "MOMIX: Botanica",
+    "recinto": "Jones Hall, 615 Louisiana",
+    "fecha": "2027-06-18",
+    "hora_inicio": "19:30"
+   },
+   {
+    "id": "tx-a4e73c292b863fae801e",
+    "nombre": "MOMIX: Botanica",
+    "recinto": "Jones Hall, 615 Louisiana",
+    "fecha": "2027-06-19",
+    "hora_inicio": "19:30"
+   },
+   {
+    "id": "tx-97e593c02ae82e71c0cf",
+    "nombre": "Stories for a Saturday Night: An Evening with Ira Glass",
+    "recinto": "Jones Hall, 615 Louisiana",
+    "fecha": "2027-07-10",
+    "hora_inicio": "19:30"
+   }
+  ]
+ },
+ "Galveston": {
+  "checked": 1798245750438,
+  "events": []
+ }
+}
+;
+// Descripciones breves de NOAA / NWS. Las condiciones originales se conservan para el cálculo.
+globalThis.RideWeather=(()=>{
+ const languages=['es','en','fr','pt','de']
+ const words={
+ clear:'Despejado|Clear|Ciel dégagé|Céu limpo|Klar',
+ sunny:'Soleado|Sunny|Ensoleillé|Ensolarado|Sonnig',
+ mostlySunny:'Mayormente soleado|Mostly sunny|Généralement ensoleillé|Predominantemente ensolarado|Überwiegend sonnig',
+ mostlyClear:'Mayormente despejado|Mostly clear|Plutôt dégagé|Céu quase limpo|Überwiegend klar',
+ part:'Parcialmente nublado|Partly cloudy|Partiellement nuageux|Parcialmente nublado|Teilweise bewölkt',
+ partSun:'Parcialmente soleado|Partly sunny|Éclaircies|Parcialmente ensolarado|Teils sonnig',
+ cloud:'Nublado|Cloudy|Nuageux|Nublado|Bewölkt',
+ overcast:'Cubierto|Overcast|Ciel couvert|Céu encoberto|Bedeckt',
+ mostlyCloudy:'Mayormente nublado|Mostly cloudy|Très nuageux|Predominantemente nublado|Überwiegend bewölkt',
+ fog:'Niebla|Fog|Brouillard|Nevoeiro|Nebel',
+ freezingFog:'Niebla helada|Freezing fog|Brouillard givrant|Nevoeiro congelante|Gefrierender Nebel',
+ mist:'Neblina|Mist|Brume|Névoa|Dunst',
+ haze:'Calima|Haze|Brume sèche|Névoa seca|Dunst',
+ drizzle:'Llovizna|Drizzle|Bruine|Garoa|Nieselregen',
+ freezingDrizzle:'Llovizna helada|Freezing drizzle|Bruine verglaçante|Garoa congelante|Gefrierender Nieselregen',
+ freezingRain:'Lluvia helada|Freezing rain|Pluie verglaçante|Chuva congelante|Gefrierender Regen',
+ rain:'Lluvia|Rain|Pluie|Chuva|Regen',
+ shower:'Chubascos|Showers|Averses|Pancadas de chuva|Regenschauer',
+ storms:'Tormentas eléctricas|Thunderstorms|Orages|Trovoadas|Gewitter',
+ thunder:'Tormentas fuertes|Severe thunderstorms|Orages violents|Tempestades fortes|Schwere Gewitter',
+ tropical:'Tormenta tropical|Tropical storm|Tempête tropicale|Tempestade tropical|Tropensturm',
+ hurricane:'Huracán|Hurricane|Ouragan|Furacão|Hurrikan',
+ tornado:'Tornado|Tornado|Tornade|Tornado|Tornado',
+ floods:'Inundaciones|Flooding|Inondations|Inundações|Überschwemmungen',
+ snow:'Nieve|Snow|Neige|Neve|Schnee',
+ flurry:'Ráfagas de nieve|Flurries|Averses de neige|Rajadas de neve|Schneeschauer',
+ blizzard:'Ventisca|Blizzard|Tempête de neige|Nevasca|Schneesturm',
+ sleet:'Aguanieve|Sleet|Grésil|Aguaneve|Schneeregen',
+ mix:'Precipitación invernal mixta|Wintry mix|Précipitations mixtes|Precipitação mista|Winterlicher Niederschlagsmix',
+ ice:'Hielo|Ice|Verglas|Gelo|Glatteis',
+ hail:'Granizo|Hail|Grêle|Granizo|Hagel',
+ frost:'Escarcha|Frost|Gelée|Geada|Frost',
+ dust:'Polvo en suspensión|Blowing dust|Poussière en suspension|Poeira no ar|Staub',
+ smoke:'Humo|Smoke|Fumée|Fumaça|Rauch',
+ windy:'Viento fuerte|Windy|Venteux|Vento forte|Windig',
+ breeze:'Brisa|Breezy|Brise|Brisa|Leichter Wind',
+ hot:'Calor|Hot|Chaleur|Calor|Heiß',
+ cold:'Frío|Cold|Froid|Frio|Kalt',
+ low:'Baja probabilidad|Slight chance|Faible probabilité|Baixa probabilidade|Geringe Wahrscheinlichkeit',
+ chance:'Posibilidad|Chance|Risque|Possibilidade|Möglich',
+ likely:'Probable|Likely|Probable|Provável|Wahrscheinlich',
+ patchy:'Por zonas|Patchy|Par endroits|Em algumas áreas|Stellenweise',
+ widespread:'Generalizado|Widespread|Généralisé|Generalizado|Verbreitet',
+ isolated:'Aislado|Isolated|Localisé|Isolado|Vereinzelt',
+ scattered:'Disperso|Scattered|Épars|Disperso|Örtlich',
+ light:'Intensidad leve|Light|Faible intensité|Intensidade baixa|Leicht',
+ heavy:'Intensidad fuerte|Heavy|Forte intensité|Intensidade alta|Stark',
+ dense:'Visibilidad reducida|Dense|Visibilité réduite|Visibilidade reduzida|Dicht',
+ then:'después|then|puis|depois|danach',
+ or:'o|or|ou|ou|oder',
+ and:'y|and|et|e|und',
+ none:'Consulta el pronóstico de NWS|See the NWS forecast|Consultez les prévisions du NWS|Consulte a previsão do NWS|Siehe NWS-Prognose',
+ wind:'Viento|Wind|Vent|Vento|Wind',
+ calm:'En calma|Calm|Vent calme|Calmaria|Windstill',
+ gusts:'Ráfagas|Gusts|Rafales|Rajadas|Böen',
+ updated:'Actualizado|Updated|Mise à jour|Atualizado|Aktualisiert',
+ }
+ function t(key,lang){return words[key].split('|')[Math.max(0,languages.indexOf(lang))]}
+ const conditions=[
+ [/tornado/,'tornado'],[/hurricane/,'hurricane'],[/tropical storm/,'tropical'],[/flood/,'floods'],
+ [/severe (?:thunder|t-?storm)|strong thunder/,'thunder'],[/thunder|t-?storm/,'storms'],
+ [/freezing fog/,'freezingFog'],[/freezing drizzle/,'freezingDrizzle'],[/freezing rain/,'freezingRain'],
+ [/hail/,'hail'],[/wintry mix|winter mix/,'mix'],[/blizzard/,'blizzard'],[/sleet|ice pellets/,'sleet'],
+ [/flurr/,'flurry'],[/snow/,'snow'],[/ice|icy/,'ice'],[/drizzle/,'drizzle'],[/shower/,'shower'],[/rain/,'rain'],
+ [/fog/,'fog'],[/mist/,'mist'],[/haze|hazy/,'haze'],[/smoke/,'smoke'],[/dust|sand/,'dust'],[/frost/,'frost'],
+ [/mostly sunny/,'mostlySunny'],[/mostly clear/,'mostlyClear'],[/partly sunny/,'partSun'],[/mostly cloudy/,'mostlyCloudy'],
+ [/partly cloud|few cloud|scattered cloud/,'part'],[/overcast/,'overcast'],[/cloud/,'cloud'],[/sunny/,'sunny'],
+ [/clear|fair/,'clear'],[/windy|gusty/,'windy'],[/breezy/,'breeze'],[/hot/,'hot'],[/cold/,'cold']
+ ]
+ const modifiers=[[/slight chance/,'low'],[/chance|possible/,'chance'],[/likely/,'likely'],[/patchy|areas of/,'patchy'],[/widespread/,'widespread'],[/isolated/,'isolated'],[/scattered(?! cloud)/,'scattered'],[/light/,'light'],[/heavy/,'heavy'],[/dense/,'dense']]
+ function summary(text,lang){
+ const raw=String(text||'').trim()
+ if(lang==='en'&&raw)return raw
+ return raw.toLowerCase().split(/\s+(then|and|or|&)\s+/).map((s,i)=>{
+ if(i%2)return t(s==='&'?'and':s,lang)
+ const key=conditions.find(([re])=>re.test(s))?.[1]
+ if(!key)return t('none',lang)
+ const extras=modifiers.filter(([re])=>re.test(s)).map(([,k])=>t(k,lang).toLocaleLowerCase(lang))
+ return t(key,lang)+(extras.length?' ('+extras.join(', ')+')':'')
+ }).join(' ')
+ }
+ function wind(text,lang){
+ if(/calm/i.test(text))return t('calm',lang)
+ const groups=String(text||'').split(/gusts?/i)
+ const pieces=groups.map((s,i)=>{
+ const numbers=s.match(/\d+(?:\.\d+)?/g)
+ if(!numbers)return ''
+ const unit=s.match(/mph|km\/h|m\/s|kt/i)?.[0]||''
+ return t(i?'gusts':'wind',lang)+' '+numbers.slice(0,2).join('–')+' '+unit
+ })
+ return pieces.filter(Boolean).join(' · ')
+ }
+ function stamp(date,lang){
+ if(!date||!Number.isFinite(Date.parse(date)))return ''
+ const time=new Intl.DateTimeFormat(lang,{timeZone:'America/Chicago',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).format(new Date(date))
+ return t('updated',lang)+' '+time+' CT'
+ }
+ return {summary,wind,stamp}
+})()
+;
+// Agenda de acceso público. Las URL de salida y las coordenadas no proceden del texto iCalendar.
+globalThis.RideAgenda=(()=>{
+ const pages={Houston:'https://www.houstontx.gov/events',Galveston:'https://www.galvestontx.gov/calendar.aspx?CID=26'}
+ // Puntos de referencia de COH SiteAddresses, municipio Houston, TX 77002.
+ const sites={
+ 'Wortham Center, 501 Texas Avenue':[-95.365680,29.763563],
+ 'Hobby Center, 800 Bagby Street':[-95.369399,29.761674],
+ 'Jones Hall, 615 Louisiana':[-95.365080,29.760942]
+ }
+ const url='https://raw.githubusercontent.com/dagmar8812/dagmar-rides/main/prueba/agenda-tx.json'
+ const data={}
+ function merge(json){
+ for(const [ciudad,fuente] of Object.entries(pages)){
+ const item=json?.[ciudad],checked=item?.checked
+ if(!Number.isSafeInteger(checked)||checked<1||checked>Date.now()+86400000||checked<=(data[ciudad]?.checked||0)||!Array.isArray(item.events))continue
+ const events=item.events.slice(0,700).filter(e=>e&&/^tx-[a-f0-9]{20}$/.test(e.id)&&/^\d{4}-\d{2}-\d{2}$/.test(e.fecha)&&/^(?:\d{2}:\d{2})?$/.test(e.hora_inicio)&&[e.nombre,e.recinto].every(v=>typeof v==='string'&&v.length>0&&v.length<=160)).map(({id,nombre,recinto,fecha,hora_inicio})=>({
+ id,nombre,recinto,fecha,hora_inicio,ciudad,fuente,origen:'City of '+ciudad,gps:ciudad==='Houston'&&Object.hasOwn(sites,recinto)?sites[recinto]:null
+ }))
+ if(item.events.length===events.length)data[ciudad]={checked,events}
+ }
+ }
+ merge(globalThis.txSchedule)
+ function rows(base,today){
+ const all=[...base],normalize=s=>s.toLowerCase().split(',')[0].replace(/[^a-z0-9]/g,'')
+ for(const feed of Object.values(data))for(const a of feed.events){
+ if(a.fecha<today||all.some(b=>b.fecha===a.fecha&&b.hora_inicio===a.hora_inicio&&normalize(b.nombre||'')===normalize(a.nombre)&&normalize(b.recinto||'')===normalize(a.recinto)))continue
+ all.push(a)
+ }
+ return all
+ }
+ function stamp(ct,stale){
+ return Object.keys(pages).map(k=>{
+ const at=data[k]?.checked
+ return [k,at?ct(at).replace('T',' ')+' CT':'',!at||Date.now()-at>36*36e5?stale:''].filter(Boolean).join(' · ')
+ }).join(' / ')
+ }
+ let last=0
+ async function load(refresh,notify,privatePanel=false){
+ if(!refresh&&last&&Date.now()-last<1800000)return
+ last=Date.now()
+ const get=async path=>{
+ try{
+ const res=await fetch(path,{referrerPolicy:'no-referrer',credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(5800)})
+ if(!res.ok)return
+ merge(await res.json())
+ }catch{return}
+ notify?.()
+ }
+ if(location.protocol==='file:')return
+ if(privatePanel)return get('/agenda-tx.json')
+ await Promise.all([get('./agenda-tx.json'),...(location.hostname==='dagmar8812.github.io'?[get(url)]:[])])
+ }
+ function links(el){
+ el.replaceChildren()
+ for(const [name,url] of Object.entries({...pages,Ticketmaster:'https://www.ticketmaster.com/discover/houston'}))RideMaps.anchor(el,name,url)
+ }
+ return {load,rows,stamp,links}
+})()
+;
+globalThis.portSnapshot={"fresh":1798192299000,"days":[{"fecha":"2026-12-03","buques":["Liberty of the Seas · Terminal 10","Miracle · Terminal 25"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-04","buques":["Magic · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-05","buques":["Viva · Terminal 16","Breeze · Terminal 25","Dream · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-06","buques":["Symphony of the Seas · Terminal 10","Seascape · Terminal 16","Jubilee · Terminal 25"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-07","buques":["Liberty of the Seas · Terminal 10","Miracle · Terminal 25"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-09","buques":["Magic · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-10","buques":["Breeze · Terminal 25"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-11","buques":["7 Seas Splendor · Terminal 16"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-12","buques":["Liberty of the Seas · Terminal 10","Viva · Terminal 16","Jubilee · Terminal 25","Dream · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-13","buques":["Symphony of the Seas · Terminal 10","Seascape · Terminal 16","Magic · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-14","buques":["Breeze · Terminal 25"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-17","buques":["Liberty of the Seas · Terminal 10","Miracle · Terminal 25","Magic · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-18","buques":["Jubilee · Terminal 25"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-19","buques":["Viva · Terminal 16","Breeze · Terminal 25","Dream · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-20","buques":["Symphony of the Seas · Terminal 10","Seascape · Terminal 16"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-21","buques":["Liberty of the Seas · Terminal 10","Miracle · Terminal 25"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-22","buques":["Magic · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-23","buques":["Breeze · Terminal 25"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-26","buques":["Liberty of the Seas · Terminal 10","Viva · Terminal 16","Jubilee · Terminal 25","Miracle · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-27","buques":["Symphony of the Seas · Terminal 10","Seascape · Terminal 16","Dream · Terminal 25","Magic · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-28","buques":["7 Seas Splendor · Terminal 16","Breeze · Terminal 25"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-30","buques":["Miracle · Terminal 25"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2026-12-31","buques":["Liberty of the Seas · Terminal 10"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-02","buques":["Viva · Terminal 16","Breeze · Terminal 25","Dream · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-03","buques":["Magic · Terminal 28","Jubilee · Terminal 25","Symphony of the Seas · Terminal 10","Seascape · Terminal 16"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-04","buques":["Miracle · Terminal 25","Liberty of the Seas · Terminal 10"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-07","buques":["Magic · Terminal 28","Breeze · Terminal 25"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-09","buques":["Viva · Terminal 16","Jubilee · Terminal 25","Liberty of the Seas · Terminal 10"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-10","buques":["Symphony of the Seas · Terminal 10","Seascape · Terminal 16"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-11","buques":["Magic · Terminal 28","Breeze · Terminal 25"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-14","buques":["Miracle · Terminal 25","Liberty of the Seas · Terminal 10"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-15","buques":["Magic · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-16","buques":["Viva · Terminal 16","Breeze · Terminal 25","Dream · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-17","buques":["Jubilee · Terminal 25","Symphony of the Seas · Terminal 10","Seascape · Terminal 16"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-18","buques":["Miracle · Terminal 25","Liberty of the Seas · Terminal 10"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-20","buques":["Magic · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-21","buques":["Breeze · Terminal 25"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-23","buques":["Viva · Terminal 16","Jubilee · Terminal 25","Liberty of the Seas · Terminal 10"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-24","buques":["Magic · Terminal 28","Symphony of the Seas · Terminal 10","Seascape · Terminal 16"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-25","buques":["Breeze · Terminal 25"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-28","buques":["Miracle · Terminal 25","Liberty of the Seas · Terminal 10"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-30","buques":["Viva · Terminal 16","Breeze · Terminal 25","Dream · Terminal 28"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-01-31","buques":["Magic · Terminal 28","Jubilee · Terminal 25","Symphony of the Seas · Terminal 10","Seascape · Terminal 16"],"horarios_confirmados":false,"origen":"Port of Galveston"},{"fecha":"2027-02-01","buques":["Miracle · Terminal 25","Liberty of the Seas · Terminal 10"],"horarios_confirmados":false,"origen":"Port of Galveston"}],"stale":true};
+;
+globalThis.RideWait=(()=>{
+ const lines={
+ rule:'Espera por recogida. Los primeros 5 min son gratis, o 15 min en aeropuertos y puertos de cruceros. Después se suman $0.50 por minuto completo hasta $15. Cuenta desde la hora reservada o la llegada registrada, la que ocurra más tarde. Se paga aparte al finalizar si ya abonaste la tarifa. No se cobra en una recogida cancelada o por ausencia. No se declara ausencia antes de terminar la cortesía.|Each pickup includes 5 free minutes, or 15 at airports and cruise ports. Then $0.50 per full minute up to $15. Time starts at the later of scheduled pickup and recorded arrival. For prepaid fares, pay separately after the ride. No waiting charge for a cancelled pickup or no-show. A no-show cannot be declared during the free period.|5 min gratuites par prise en charge, 15 aux aéroports et ports de croisière. Puis 0,50 $ par minute entière, plafond de 15 $. Début à la plus tardive des deux heures, réservation ou arrivée enregistrée. Paiement séparé après la course. Aucun frais d’attente si annulation ou absence. Pas de constat d’absence pendant la période gratuite.|5 min grátis por embarque, 15 em aeroportos e portos de cruzeiros. Depois, US$ 0,50 por minuto completo até US$ 15. Começa no horário marcado ou na chegada registrada, o que vier depois. Pago separadamente no final. Sem cobrança de espera em cancelamentos ou ausências. Ausência só após a tolerância.|Je Abholung 5 Minuten frei, am Flughafen oder Kreuzfahrthafen 15. Danach 0,50 $ pro voller Minute bis 15 $. Beginn zum späteren Zeitpunkt von Termin und erfasster Ankunft. Separate Zahlung nach der Fahrt. Keine Wartekosten bei Stornierung oder Nichterscheinen. Nichterscheinen erst nach der kostenlosen Wartezeit melden.',
+ status:'Pendiente de pago|Awaiting payment|En attente de paiement|Aguardando pagamento|Zahlung ausstehend',
+ pending:'Dagmar aprobó el precio. Tu reserva solo quedará confirmada al verificar el pago.|Dagmar approved the fare. Your booking will be confirmed once payment is verified.|Tarif approuvé. Réservation confirmée uniquement après vérification du paiement.|Preço aprovado. Reserva confirmada somente após a verificação do pagamento.|Preis genehmigt. Erst nach verifizierter Zahlung wird die Buchung bestätigt.',
+ first:'La solicitud no confirma tu reserva. Al aprobarse el precio, paga desde el enlace privado para confirmarla.|This request does not confirm your booking. After fare approval, pay through the private link to confirm.|La demande ne confirme pas la réservation. Après validation du tarif, payez via le lien privé pour confirmer.|A solicitação não confirma a reserva. Após a aprovação do valor, pague pelo link privado para confirmar.|Die Anfrage ist keine Bestätigung. Nach Preisfreigabe über den privaten Link bezahlen, um zu bestätigen.',
+ wait:'Espera|Waiting time|Attente|Espera|Wartezeit',
+ free:'Gratis|Free|Gratuit|Grátis|Frei',
+ due:'Pagar espera|Pay for waiting time|Payer l’attente|Pagar espera|Wartezeit bezahlen',
+ start:'Comienza en|Starts in|Début dans|Começa em|Beginn in',
+ left:'Tiempo gratuito restante|Free time left|Temps gratuit restant|Tempo grátis restante|Freizeit übrig',
+ elapsed:'Tiempo desde la llegada|Time since arrival|Depuis l’arrivée|Tempo desde a chegada|Seit Ankunft',
+ bill:'Minutos cobrados|Billed minutes|Minutes facturées|Minutos cobrados|Berechnete Minuten'
+ }
+ const text=(lang,key)=>lines[key].split('|')[['es','en','fr','pt','de'].indexOf(lang)]||''
+ const span=n=>[Math.floor(Math.max(0,n)/60000),Math.floor(Math.max(0,n)/1000)%60].map(x=>String(x).padStart(2,'0')).join(':')
+ function current(r,now=Date.now(),index=r.stage?.startsWith('return_')?1:0){
+ const d=r.d||r,start=d.schedule?.[index],grace=d.grace?.[index],arrival=r['arrival'+index],board=r['board'+index]
+ if(!start||!arrival||!grace||!board&&(r.status!=='confirmed'||r.stage!==['arrived','return_arrived'][index]))return null
+ const at=board||now,base=Math.max(start,arrival),end=base+grace*60000
+ const mins=Math.min(30,Math.max(0,Math.floor((at-end)/60000)))
+ return {grace,base,end,elapsed:Math.max(0,at-arrival),early:Math.max(0,base-at),left:Math.max(0,end-Math.max(base,at)),mins,cents:board?r['amount'+index]:50*mins,stopped:!!board}
+ }
+ function canCancel(r,now=Date.now()){
+ if(r.status!=='confirmed'||!['arrived','return_arrived'].includes(r.stage)||!['paid','held'].includes(r.payment))return false
+ const w=current(r,now)
+ return !!w&&!w.stopped&&Number.isFinite(w.end)&&now>=w.end
+ }
+ return {text,span,current,canCancel}
+})()
+;
+/* Amounts are in USD cents. Attribute each leg to the scheduled date in Houston. */
+globalThis.Ledger=(()=>{
+ const captured=x=>['paid','partial','refunded'].includes(x)
+ function legs(r){
+ const d=r.d,q=r.pricing||{},cancelled=r.status==='cancelled',paid=captured(r.payment)
+ const fare=r.cents||0,tip=r.tipCents||0,extra=r.tipKind==='after'
+ const bookedTip=extra?0:tip,tipPaid=extra&&captured(r.tipPayment)
+ const original=paid?fare+bookedTip:0
+ const completedCredit=r.stage==='done'&&r.creditState==='succeeded'?r.routeCredit||0:0
+ const returned=Math.min(original,Math.max(r.refundState==='succeeded'?r.refund||0:0,completedCredit,r.payment==='refunded'?original:r.returned||0))
+ const tipRefund=extra&&tipPaid?Math.min(tip,r.tipPayment==='refunded'?tip:r.tipReturned||0):0
+ const firstDone=r.stage==='done'||r.stage?.startsWith('return_')
+ const back=d.back?Math.round(fare*(q.legs?.[1]?.cents??1)/(q.cents||2)):0
+ const dates=[d.pickup,d.back].filter(Boolean),pct=q.pct??2.9,fixed=q.fixed??.3
+ const commission=n=>n>0?Math.round(n*pct/100+1e-8)+Math.round(fixed*100):0
+ const fees=commission(r.holdMax?(paid?r.holdTarget:0):original),backFees=paid&&d.back?Math.min(fees,Math.round(back*pct/100)):0
+ const tipBack=cancelled&&!(d.tipPolicy==='T44'&&r.who!=='driver')?Math.min(bookedTip,returned):Math.min(bookedTip,Math.max(0,returned-fare))
+ const fareRefund=returned-tipBack
+ const toBack=Math.min(back,Math.max(0,fareRefund-(r.credit0||0)))
+ const waitPaid=captured(r.waitPayment),waitTotal=r.waitCents||0
+ const waitReturned=waitPaid?Math.min(waitTotal,r.waitPayment==='refunded'?waitTotal:r.waitReturned||0):0
+ const review=!!r.creditState&&r.creditState!=='succeeded'||r.waitPayment==='disputed'||['review','disputed'].includes(r.payment)||r.tipPayment==='disputed'||!!r.refund&&r.refundState!=='succeeded'||r.payment==='partial'&&r.returned==null&&r.refundState!=='succeeded'||r.tipPayment==='partial'&&r.tipReturned==null
+ return dates.map((date,i)=>{
+ const l=q.legs?.[i],ended=i?r.stage==='done':!!firstDone
+ const price=i?back:fare-back,refunded=i?toBack:fareRefund-toBack
+ const onTip=extra?i===dates.length-1:!i
+ const bonus=(i?0:r.additional||0)+ (onTip?(extra?tipPaid?tip-tipRefund:0:paid?bookedTip-tipBack:0):0)
+ const wait=r['amount'+i]||0
+ const waitRefund=i?Math.min(waitReturned,wait):Math.max(0,waitReturned-(r.amount1||0))
+ const waitCollected=waitPaid?wait-waitRefund:0
+ const waitDue=!r.holdMax&&['due','open','creating'].includes(r.waitPayment)?wait:0
+ const waitFee=waitPaid&&!r.holdMax?(i?Math.round((r.amount1||0)*pct/100)+(r.amount0?0:Math.round(100*fixed)):commission(waitTotal)-(r.amount1?Math.round(r.amount1*pct/100)+(r.amount0?0:Math.round(100*fixed)):0)):0
+ const waitInfo=RideWait.current(r,Date.now(),i)
+ const extraMins=waitInfo?.stopped?Math.floor(Math.max(0,r['board'+i]-waitInfo.base)/60000):0
+ const released=r.holdMax&&r.holdTarget!=null&&onTip&&['released','paid'].includes(r.payment)?r.holdMax-r.holdTarget:0
+ const refund=(i?0:r.giftRefund||0)+waitRefund+(r.holdMax?0:refunded)+(onTip?(extra?tipRefund:r.holdMax?0:tipBack):0)
+ const collected=waitCollected+(paid?price-refunded:0)+bonus
+ const fee=(i?0:Math.round((r.giftGross||0)*pct/100+(r.giftCount||0)*100*fixed))+waitFee+(i?backFees:fees-backFees)+(onTip&&tipPaid?commission(tip):0)
+ const estimate=Number.isFinite(l?.operating),closed=ended||cancelled
+ const interrupted=cancelled&&r.stage===(i?'return_riding':'riding')
+ const applicable=(ended||interrupted)&&estimate
+ const miles=r['changedMiles'+i]||l?.travel?.miles||0
+ const duration=r['changedMinutes'+i]||l?.drive||d.minutes
+ const expense=applicable?Math.max(0,l.operating+Math.round((miles-(l?.travel?.miles||0))*(l.unit||0)*100)):0
+ const missing=interrupted||ended&&!estimate||cancelled&&!ended&&['enroute','arrived','return_enroute','return_arrived'].includes(r.stage)||review
+ const net=closed?collected-fee-expense:0
+ const empty=applicable?l.approach.miles+l.reposition.miles:0
+ const trip=ended||interrupted?miles||d.miles:0
+ const minutes=ended||interrupted?extraMins+(l?.totalMins??d.minutes)+duration-(l?.drive||d.minutes):0
+ const due=waitDue+(!cancelled&&r.status==='awaiting_payment'&&['due','creating','open'].includes(r.payment)?price+(onTip?bookedTip:0):0)
+ return {r,i,released,wait,waitCollected,waitDue,extraMins,awaiting:+(r.status==='awaiting_payment'),date:date.slice(0,10),time:date.slice(11),ended:+ended,active:+(!closed&&r.status==='confirmed'),pending:+(r.status==='pending'),cancelled:+(cancelled&&!ended),fare:price,paidFare:paid?price-refunded:0,tip:bonus,collected,refund,fee:closed?fee:0,expense,net,minutes,empty,trip,due,missing:+missing,
+ pendingTip:onTip&&!cancelled&&(extra?!tipPaid:!paid)&&!review?tip:0,closed,route:i?d.route.slice().reverse():d.route}
+ })
+ }
+ function totals(items){
+ const s={count:items.length,bookings:new Set(items.map(x=>x.r.id)).size}
+ for(const k of ['ended','active','awaiting','released','wait','waitCollected','waitDue','extraMins','pending','cancelled','fare','paidFare','tip','collected','refund','fee','expense','net','minutes','empty','trip','due','missing','pendingTip'])s[k]=items.reduce((n,x)=>n+x[k],0)
+ s.hour=s.minutes?Math.round(60*s.net/s.minutes):null
+ return s
+ }
+ const daily=items=>[...new Set(items.map(x=>x.date))].sort().reverse().map(date=>({date,...totals(items.filter(x=>x.date===date))}))
+ function csv(matrix){
+ const cell=v=>{
+ if(typeof v==='number'&&Number.isFinite(v))return String(v)
+ let text=String(v??'').replace(/[\x00-\x1f\x7f]+/g,' ')
+ if(/^\s*[=+@\-＝＋＠－]/u.test(text))text="'"+text
+ return '"'+text.replaceAll('"','""')+'"'
+ }
+ return '\ufeff'+matrix.map(row=>row.map(cell).join(',')).join('\r\n')+'\r\n'
+ }
+ const usd=x=>Number((x/100).toFixed(2))
+ function exportData(items,detail=false,personal=false){
+ const columns=['Fecha Houston','Espera min','Espera cobrada USD','Espera pendiente USD','Tarifa cobrada USD','Propina cobrada USD','Cobrado tras devoluciones USD','Devoluciones USD','Liberado de retención USD','Por cobrar USD','Propina pendiente USD','Gastos de operación est. USD','Stripe est. USD','Neto cerrado est. USD','Minutos est.','Millas con pasajero est.','Millas sin pasajero est.','Revisar','Costo total con Stripe est. USD']
+ const values=x=>[x.date,x.extraMins,...[x.waitCollected,x.waitDue,x.paidFare,x.tip,x.collected,x.refund,x.released,x.due,x.pendingTip,x.expense,x.fee,x.net].map(usd),x.minutes,+x.trip.toFixed(2),+x.empty.toFixed(2),x.missing,usd(x.expense+x.fee)]
+ if(!detail)return csv([[...columns,'Reservas del día','Tramos','Terminados','En agenda','Esperando pago','Solicitudes','Cancelados','Neto por hora est. USD'],...daily(items).map(x=>[...values(x),x.bookings,x.count,x.ended,x.active,x.awaiting,x.pending,x.cancelled,x.hour==null?'':usd(x.hour)])])
+ const contacts=['Nombre','Teléfono','Correo','Itinerario','Vuelo o crucero','Notas']
+ return csv([[...columns,'Referencia','Hora CT','Tramo','Estado','Pago','Pasajeros','Maletas','Paradas','Tarifa acordada USD','Propina','Fecha de pago CT',...(personal?contacts:[])],
+ ...items.map(x=>{
+ const r=x.r,d=r.d
+ return [...values(x),r.id.slice(0,8),x.time,x.i?'Regreso':'Ida',x.ended?'Terminado':x.cancelled?'Cancelado':x.pending?'Solicitud':x.awaiting?'Pendiente de pago':'En agenda',r.payment,d.passengers,d.bags,d.route.length-2,usd(x.fare),r.tipCents?(r.tipKind==='after'?'Al terminar':'Reserva'):'',r.paid?RideModel.ct(r.paid):'',...(personal?[d.name,d.phone,d.email,x.route.join(' → '),d.flight,d.notes]:[])]
+ })])
+ }
+ return {legs,totals,daily,exportData}
+})()
+;
+// Map tiles receive only their map square and the site origin. No external scripts.
+const routeCache=new Map()
+function rideMap(parent,r,chooseTrip){
+ const tr=s=>r.passenger?lx48(s):s.split('|')[0]
+ const box=el(parent,'section',null,'mapWrap')
+ const line=el(box,'div',null,'bar')
+ el(line,'b',tr('Mapa del trayecto|Route map|Carte du trajet|Mapa do trajeto|Fahrtroute'))
+ const choices=el(line,'div',null,'flex')
+ const stage=el(box,'div',null,'rideMap')
+ stage.tabIndex=0;stage.setAttribute('role','region');stage.setAttribute('aria-label',tr('Ruta de tu reserva. Mueve con las flechas y usa más o menos para ampliar.|Route map. Use arrows and + or −.|Carte. Flèches et + ou −.|Mapa. Setas e + ou −.|Karte. Pfeile und + oder −.'))
+ const tiles=el(stage,'div',null,'mapTiles'),svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
+ stage.append(svg)
+ const controls=el(stage,'div',null,'mapTools')
+ const credit=el(stage,'a','© OpenStreetMap','mapCredit')
+ credit.href='https://www.openstreetmap.org/copyright';credit.target='_blank';credit.rel='noopener noreferrer'
+ const foot=el(box,'small'),legend=el(box,'small',null,'green')
+ const buttons=[],paths=[tr('Ida|Outbound|Aller|Ida|Hinfahrt'),tr('Regreso|Return|Retour|Volta|Rückfahrt')]
+ let animate=true,sequence=0,geo,back=!!returning(r),z=10,cx=.5,cy=.5,dirty=false,tileError=false
+ const merc=([x,y])=>[(x+180)/360,(1-Math.asinh(Math.tan(y*Math.PI/180))/Math.PI)/2]
+ const scale=()=>256*2**z
+ const size=()=>[stage.clientWidth||390,stage.clientHeight||285]
+ function fit(){
+ if(!geo)return
+ const shape=[...geo.points.filter(Boolean),...(geo.path||[])].map(merc)
+ if(!shape.length)shape.push(merc([-95.36,29.76]))
+ const [w,h]=size()
+ const x=shape.map(p=>p[0]),y=shape.map(p=>p[1])
+ cx=(Math.max(...x)+Math.min(...x))/2;cy=(Math.max(...y)+Math.min(...y))/2
+ const ratio=Math.min(Math.max(90,w-120)/(Math.max(...x)-Math.min(...x)||.0001),Math.max(110,h-95)/(Math.max(...y)-Math.min(...y)||.0001))
+ z=Math.min(16,Math.max(1,Math.floor(Math.log2(ratio/256))))
+ dirty=false;paint()
+ }
+ function draw(tag,attrs,text){
+ const n=document.createElementNS('http://www.w3.org/2000/svg',tag)
+ for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v))
+ if(text!=null)n.textContent=text
+ svg.append(n)
+ }
+ function paint(){
+ if(!geo)return
+ const [w,h]=size(),s=scale(),left=cx*s-w/2,top=cy*s-h/2
+ const px=point=>{const [x,y]=merc(point);return [x*s-left,y*s-top]}
+ const line=path=>path.map(p=>px(p).join(',')).join(' ')
+ const have=new Map([...tiles.children].map(img=>[img.dataset.key,img]))
+ if(!demo)for(let i=Math.floor(left/256);i<=(left+w)/256;i++)for(let j=Math.floor(top/256);j<=(top+h)/256;j++){
+ if(i<0||j<0||i>=2**z||j>=2**z)continue
+ const key=z+'/'+i+'/'+j
+ let img=have.get(key)
+ if(!img){
+ img=el(tiles,'img');img.alt='';img.dataset.key=key;img.draggable=false;img.referrerPolicy='origin'
+ img.onerror=()=>{img.hidden=true;if(!tileError){tileError=true;foot.textContent+=tr(' · Fondo de calles no disponible.| · Street map unavailable.| · Fond de carte indisponible.| · Mapa indisponível.| · Karte nicht verfügbar.')}}
+ img.src='https://tile.openstreetmap.org/'+key+'.png'
+ }
+ img.style.left=(i*256-left)+'px';img.style.top=(j*256-top)+'px';have.delete(key)
+ }
+ have.forEach(img=>img.remove())
+ svg.setAttribute('viewBox','0 0 '+w+' '+h)
+ svg.replaceChildren()
+ if(demo){
+ // Schematic regional overlay for the offline demonstration.
+ const roads=[[[-95.69,29.78],[-95.46,29.78],[-95.36,29.77],[-95.12,29.78]], [[-95.53,29.52],[-95.39,29.72],[-95.36,29.76],[-95.33,29.94],[-95.28,30.1]],[[-95.39,30.1],[-95.39,29.85],[-95.36,29.76],[-95.26,29.65],[-95.12,29.51],[-94.95,29.39],[-94.84,29.29]],[[-95.63,29.59],[-95.49,29.72],[-95.36,29.76],[-95.28,29.85]]]
+ for(const path of roads)draw('polyline',{points:line(path),fill:'none',stroke:'#315066','stroke-width':3})
+ for(const [name,x,y] of [['HOUSTON',-95.37,29.745],['IAH',-95.35,29.97],['HOBBY',-95.28,29.62],['GALVESTON',-94.82,29.26],['GOLFO',-94.87,29.13],['SUGAR LAND',-95.63,29.55]]){const [a,b]=px([x,y]);draw('text',{x:a,y:b,'font-size':10,fill:'#8ba8b8','text-anchor':'middle','letter-spacing':'1'},name)}
+ }
+ if(geo.path||geo.points.every(Boolean)){
+ const points=line(geo.path||geo.points)
+ for(const [stroke,width] of [['#051e2b',8],[geo.path?'#48ebc7':'#ffc275',4]])draw('polyline',{...(geo.path&&animate?{'data-route':'',pathLength:1}:{}),points,stroke,'stroke-width':width,'stroke-linejoin':'round','stroke-linecap':'round','stroke-dasharray':geo.path?animate?'1':'none':'7 7',fill:'none'})
+ }
+ animate=false
+ const pins=[]
+ geo.points.forEach((point,i)=>{
+ if(!point)return
+ let [x,y]=px(point)
+ const marker=i===0?'A':i===geo.points.length-1?'B':String(i)
+ const shift=pins.filter(p=>Math.hypot(p[0]-x,p[1]-y)<28).length
+ pins.push([x,y]);if(shift){draw('line',{x1:x,y1:y,x2:x+27*shift,y2:y-14,stroke:'white'});x+=27*shift;y-=14}
+ draw('circle',{cx:x,cy:y,r:13,fill:i===0?'#56e7cb':i===geo.points.length-1?'#ffbd72':'#f4f9ff',stroke:'#0a1b2a','stroke-width':2})
+ draw('text',{x,y:y+4,fill:'#0a1b2a','font-weight':800,'font-size':12,'text-anchor':'middle'},marker)
+ })
+ }
+ function zoom(delta){z=Math.min(18,Math.max(1,z+delta));dirty=true;paint()}
+ for(const [title,glyph,fn] of [[tr('Ampliar|Zoom in|Agrandir|Ampliar|Vergrößern'),'+',()=>zoom(1)],[tr('Reducir|Zoom out|Réduire|Reduzir|Verkleinern'),'−',()=>zoom(-1)],[tr('Ajustar ruta|Fit route|Cadrer|Ajustar|Anpassen'),'◎',fit]]){
+ const b=btn(controls,glyph,fn);b.setAttribute('aria-label',title);b.title=title
+ }
+ let pan
+ stage.onpointerdown=e=>{if(!geo||e.target.closest('button,a'))return;stage.setPointerCapture(e.pointerId);pan=[e.clientX,e.clientY,cx,cy]}
+ stage.onpointermove=e=>{if(!pan)return;dirty=true;cx=pan[2]-(e.clientX-pan[0])/scale();cy=pan[3]-(e.clientY-pan[1])/scale();paint()}
+ stage.onlostpointercapture=stage.onpointercancel=stage.onpointerup=()=>pan=null
+ stage.onkeydown=e=>{
+ if(!geo||e.target!==stage)return
+ if(['+','-','='].includes(e.key))zoom(e.key==='-'?-1:1)
+ if(!e.key.startsWith('Arrow'))return
+ e.preventDefault();dirty=true
+ cx+=((e.key==='ArrowRight')-(e.key==='ArrowLeft'))*40/scale()
+ cy+=((e.key==='ArrowDown')-(e.key==='ArrowUp'))*40/scale();paint()
+ }
+ async function loadLine(reverse,reload=false){
+ const ticket=++sequence,key=r.id+'-'+Number(reverse)
+ if(back!==reverse)chooseTrip?.(reverse)
+ back=reverse;buttons.forEach((b,i)=>b.className=+reverse===i?'chosenMap':'')
+ foot.textContent='Calculando recorrido…';legend.textContent='';tileError=false
+ geo=null;svg.replaceChildren();tiles.replaceChildren()
+ const names=back?r.d.route.slice().reverse():r.d.route
+ const saved=routeCache.get(key)
+ try{
+ const result=r.passenger?{points:reverse?[...r.d.gps].reverse():r.d.gps,path:r.d.routePath?.length?(reverse?[...r.d.routePath].reverse():r.d.routePath):null}:!reload&&!reverse&&r.d.routePath?{source:'Reserva',points:r.d.gps,path:r.d.routePath,miles:r.d.miles,minutes:r.d.minutes}:!reload&&saved&&Date.now()-saved.at<300000?saved.geo:await api('map',{id:r.id,back})
+ if(ticket!==sequence)return
+ animate=true;geo=result
+ if(!saved||saved.geo!==geo)routeCache.set(key,{geo,at:Date.now()})
+ const missing=geo.points.map((v,i)=>!v?(i===0?'A':i===names.length-1?'B':i):null).filter(x=>x!==null)
+ foot.textContent=r.passenger?(missing.length?tr('Coordenadas incompletas|Incomplete coordinates|Coordonnées incomplètes|Coordenadas incompletas|Unvollständige Koordinaten'):geo.path?tr('Recorrido aproximado|Approximate route|Trajet indicatif|Trajeto aproximado|Ungefähre Route'):tr('Línea directa entre puntos|Straight line between stops|Ligne directe entre les points|Linha direta entre pontos|Direkte Verbindung')):demo?'Ejemplo sin conexión · Trazado ilustrativo':missing.length?'Faltan coordenadas en '+missing.join(', ')+'. Verifica las direcciones.':geo.source==='direct'?'Línea directa entre puntos. No hay ruta vial disponible.':geo.source+' · '+geo.miles.toFixed(1)+' mi · '+geo.minutes+' min · '+(geo.source==='Reserva'?'Trazado del pasajero simplificado':'Ruta recalculada')+(geo.approximate?' · Puntos aproximados':'')
+ legend.textContent='A · '+names[0]+'   →   B · '+names.at(-1)
+ stage.hidden=!geo.points.some(Boolean);credit.hidden=demo
+ fit()
+ }catch{foot.textContent='No se pudo cargar el mapa. Prueba Actualizar mapa.'}
+ }
+ paths.slice(0,r.d.back?2:1).forEach((name,i)=>buttons.push(btn(choices,name,()=>loadLine(!!i))))
+ if(!r.passenger)btn(choices,'↻ Ruta',()=>loadLine(back,true)).title='Actualizar mapa'
+ const launch=btn(box,'Mostrar mapa',()=>{launch.hidden=true;stage.hidden=false;loadLine(back)},'primary')
+ stage.hidden=true
+ if(typeof ResizeObserver!=='undefined'){
+ const observer=new ResizeObserver(()=>{if(!stage.isConnected)return observer.disconnect();if(geo&&stage.clientWidth)dirty?paint():fit()})
+ observer.observe(stage)
+ }
+ if(r.passenger||demo||innerWidth>800||document.body.classList.contains('focus'))launch.onclick()
+ else foot.textContent='Abre la reserva para ver el mapa.'
+ return reverse=>{launch.hidden=true;stage.hidden=false;loadLine(reverse)}
+}
+;
+let reportItems=[],waitTimer,selectedWindow='Todo'
+const dateCT=()=>central().slice(0,10)
+const moveDate=(date,n)=>new Date(Date.parse(date+'T12:00Z')+86400000*n).toISOString().slice(0,10)
+function dateWindow(from,to,name=''){
+ $('exact43').value=from===to?from:'';$('dateFrom').value=from;$('dateTo').value=to;selectedWindow=name
+ for(const b of $('periods43').children){b.className=b.textContent===name?'on':'';b.setAttribute('aria-pressed',String(b.textContent===name))}
+}
+function initialFilters(){
+ const toggle=$('filterToggle45')
+ toggle.onclick=()=>{
+ const zone=$('advanced45')
+ zone.hidden=!zone.hidden;toggle.setAttribute('aria-expanded',String(!zone.hidden))
+ }
+ $('apply45').onclick=()=>{toggle.onclick();toggle.focus()}
+ $('more45').onclick=()=>{
+ const box=$('balance43'),more=$('more45'),all=box.dataset.more!=='yes'
+ box.dataset.more=all?'yes':'no';more.textContent=all?'Menos métricas':'Más métricas'
+ more.setAttribute('aria-expanded',String(all))
+ }
+ const periods=['Todo','Ayer','Hoy','Mañana','7 días','Esta semana','Este mes']
+ for(const n of periods)btn($('periods43'),n,()=>{
+ const a=dateCT(),weekday=(new Date(a+'T12:00Z').getUTCDay()+6)%7
+ const first=a.slice(0,8)+'01',lastDay=new Date(Date.UTC(+a.slice(0,4),+a.slice(5,7),0)).toISOString().slice(0,10)
+ const span=[['',''],[-1,-1],[0,0],[1,1],[-6,0],[-weekday,6-weekday],[first,lastDay]][periods.indexOf(n)]
+ dateWindow(...span.map(x=>typeof x==='number'?moveDate(a,x):x),n)
+ filter=0;selected=null;renderList()
+ })
+ for(const k of ['dateFrom','dateTo','phase','cash43','type43','sort43'])$(k).onchange=()=>{
+ if(k.startsWith('date'))dateWindow($('dateFrom').value,$('dateTo').value)
+ filter=0;selected=null;renderList()
+ }
+ $('exact43').onchange=()=>{dateWindow($('exact43').value,$('exact43').value);filter=0;selected=null;renderList()}
+ $('clear43').onclick=()=>{resetFilters();renderList()}
+ $('dailyCSV').onclick=()=>download43(false);$('tripCSV').onclick=()=>download43(true)
+ resetFilters()
+}
+function resetFilters(){
+ dateWindow('','','Todo');filter=0
+ for(const k of ['phase','type43','cash43','search'])$(k).value=''
+ $('sort43').value='auto';$('personalCSV').checked=false
+}
+function matches43(x){
+ const r=x.r,a=$('dateFrom').value,b=$('dateTo').value,ph=$('phase').value,kind=$('type43').value,cash=$('cash43').value
+ if(a&&x.date<a||b&&x.date>b)return false
+ if(ph&&!(ph==='active'?x.active:ph==='done'?x.ended:ph==='cancelled'?x.cancelled:ph==='arrived'?['arrived','return_arrived'].includes(r.stage)&&r.status==='confirmed':r.status===ph))return false
+ const z=RideModel.zones(r.d.route.join(' '))
+ if(kind&&!({air:z.airport,port:z.port,back:!!r.d.back,stops:r.d.route.length>2})[kind])return false
+ if(cash&&!({held:r.payment==='held',paid:r.payment==='paid',due:x.due>0,tip:x.tip>0,wait:x.wait>0,waitDue:x.waitDue>0,refund:!!x.refund||x.missing})[cash])return false
+ const q=$('search').value.trim().toLowerCase()
+ if(q&&![r.id,r.d.name,r.d.flight,r.d.phone,r.d.email,r.d.preferences?.guest?.name,r.d.preferences?.guest?.phone,...r.d.route].join(' ').toLowerCase().includes(q))return false
+ if(view===0)return [true,x.pending,x.active,x.ended||x.cancelled,x.awaiting][filter]
+ if(view===1)return [x.active,x.active&&x.date===dateCT(),x.ended][filter]
+ if(view===2)return !!r.cents&&[true,r.payment==='paid',x.due>0,x.missing||!!x.refund][filter]
+ return true
+}
+function byFilters(){
+ const mode=$('sort43').value
+ const rank=x=>x.r.stage==='arrived'||x.r.stage==='return_arrived'?0:x.pending?1:x.active?2:x.awaiting?3:4
+ reportItems=rows.flatMap(Ledger.legs).filter(matches43).sort((a,b)=>{
+ const chron=(a.date+a.time).localeCompare(b.date+b.time)
+ return mode==='asc'?chron:mode==='desc'?-chron:mode==='amount'?b.collected-a.collected:mode==='income'?b.net-a.net:rank(a)-rank(b)||chron
+ })
+ const unique=[...new Map(reportItems.map(x=>[x.r.id,x.r])).values()]
+ const s=Ledger.totals(reportItems),recap=$('summary43');recap.replaceChildren()
+ const from=$('dateFrom').value,to=$('dateTo').value
+ const count=['phase','type43','cash43'].filter(k=>$(k).value).length+Number(mode!=='auto')+Number(!selectedWindow&&!!(from||to))
+ $('nFilters45').textContent='Filtros'+(count?' · '+count:'')
+ $('clear43').hidden=!(count||from||to||$('search').value||filter)
+ const bad=from>to&&to,summary=$('totals45')
+ summary.textContent=bad?'Revisa las fechas':s.bookings+(s.bookings===1?' reserva':' reservas')+' · '+usd(s.collected)+' cobrado'
+ summary.className=bad?'warn':''
+ if(!selectedWindow&&(from||to)&&!bad)summary.textContent+=' · '+(from===to?from:(from||'…')+' – '+(to||'…'))
+ if(selectedWindow&&selectedWindow!=='Todo'&&innerWidth<600)summary.textContent+=' · '+selectedWindow
+ for(const t of [s.bookings+' reservas',s.count+' tramos','Cobrado '+usd(s.collected),'Propinas '+usd(s.tip),'Pendiente '+usd(s.due)])el(recap,'small',t)
+ if(view!==4)btn(recap,'Ver balance →',()=>{const prev=$('search').value;show(4);$('search').value=prev;renderList()})
+ if(view===4)balance43(s)
+ return unique
+}
+function balance43(s){
+ const root=$('kpis43');root.replaceChildren()
+ const clock=Math.floor(s.minutes/60)+' h '+s.minutes%60+' min'
+ for(const [name,value] of [['Neto estimado · cerrados',usd(s.net)],['Cobrado · tras devoluciones',usd(s.collected)],['Propinas cobradas',usd(s.tip)],['Espera cobrada',usd(s.waitCollected)],['Gastos del viaje',usd(s.expense)],['Stripe estimado',usd(s.fee)],['Costo total con Stripe',usd(s.expense+s.fee)],['Neto por hora',s.hour===null?'—':usd(s.hour)],['Tiempo de trabajo',clock],['Millas con pasajero',s.trip.toFixed(1)],['Millas sin pasajero',s.empty.toFixed(1)],['Devoluciones',usd(s.refund)],['Pendiente por espera',usd(s.waitDue)]]){
+ const k=el(root,'div',null,'kpi');el(k,'small',name);el(k,'b',value)
+ }
+ const table=$('daily43');table.replaceChildren()
+ if(s.missing)el(table,'p','Revisa '+s.missing+' tramos con datos incompletos, pagos en revisión o gastos sin estimar.','warn')
+ const days=Ledger.daily(reportItems),peak=Math.max(1,...days.map(x=>x.collected))
+ if(!days.length)el(table,'p','No hay viajes para estos filtros.')
+ $('dailyCSV').disabled=$('tripCSV').disabled=!days.length
+ for(const x of days){
+ const card=btn(table,'',()=>{dateWindow(x.date,x.date);show(0)},'day43')
+ const a=el(card,'div',null,'bar')
+ el(a,'b',new Intl.DateTimeFormat('es-US',{timeZone:'UTC',weekday:'short',day:'numeric',month:'short',year:'numeric'}).format(new Date(x.date+'T12:00Z')))
+ el(a,'b','Neto '+usd(x.net)+'  ›','green')
+ const bar=el(card,'div',null,'rail43');el(bar,'div').style.width=(x.collected/peak*100)+'%'
+ el(card,'small',x.bookings+' reservas · '+usd(x.collected)+' cobrado · '+usd(x.due)+' pendiente','dailyBrief45')
+ el(card,'small',x.bookings+' reservas · '+x.ended+' tramos terminados · '+x.active+' en agenda · '+x.awaiting+' pendientes de pago · '+x.cancelled+' cancelados')
+ el(card,'small','Cobrado '+usd(x.collected)+' · Propinas '+usd(x.tip)+' · Espera '+usd(x.waitCollected)+' · Por cobrar '+usd(x.due))
+ el(card,'small','Gasto y comisiones '+usd(x.expense+x.fee)+' · '+(x.trip+x.empty).toFixed(1)+' mi · '+x.minutes+' min'+(x.hour==null?'':' · '+usd(x.hour)+'/h'))
+ }
+}
+function download43(detail){
+ const personal=detail&&$('personalCSV').checked
+ if(!reportItems.length)return
+ if(personal&&!confirm('El archivo incluirá datos personales de pasajeros. Guárdalo en un lugar privado. ¿Continuar?'))return
+ const href=URL.createObjectURL(new Blob([Ledger.exportData(reportItems,detail,personal)],{type:'text/csv;charset=utf-8'}))
+ const a=el(document.body,'a')
+ a.href=href;a.download='Dagmar-'+(detail?'viajes':'diario')+'-'+($('dateFrom').value||'inicio')+'-'+($('dateTo').value||dateCT())+'.csv'
+ a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(href),2000)
+ $('personalCSV').checked=false
+}
+function waitDialog47(id){
+ const current=()=>rows.find(x=>x.id===id&&x.id===selected)
+ const r=current()
+ if(demo&&r)Object.assign(r,demoCancellation47(r))
+ if(!r||!r.cancellation||!RideWait.canCancel(r,waitNow47(r)))return toast('Actualiza el viaje y revisa el tiempo de espera.')
+ const dialog=$('waiting47'),refund=r.cancellation.refund,absent=r.absence
+ const hold=r.payment==='held',back=returning(r)
+ $('waitName47').textContent=r.d.name+' · '+(back?'Regreso':'Ida')+' · '+r.d.grace[back?1:0]+' min de cortesía'
+ $('waitTitle47').textContent=back?'¿Cancelar el regreso?':'¿Cancelar la reserva?'
+ const effect=hold?'Se descontarán '+usd(refund)+' del importe a capturar.':'Se solicitará devolver '+usd(refund)+'.'
+ $('waitNote47').textContent=(demo?'Simulación. ':'')+'Si cancelas como conductor no habrá penalización ni cargo de espera por esta recogida. '+effect+(back?' Se conserva la ida realizada.':r.d.back?' Se cancela también el regreso.':'')+' Avisa al pasajero.'
+ $('stay47').onclick=()=>dialog.close()
+ $('absent47').hidden=!absent
+ const check=$('attest47'),mark=$('noShow47')
+ mark.disabled=true;check.checked=false
+ check.onchange=()=>{mark.disabled=!check.checked}
+ if(absent)mark.textContent='Registrar ausencia · Retener '+usd(absent.fee)
+ function submit(noShow){
+ if(!dialog.open||noShow&&(!check.checked||!absent))return
+ const latest=current()
+ if(!latest||latest.stage!==r.stage||latest.payment!==r.payment||!RideWait.canCancel(latest,waitNow47(latest))||latest.cancellation?.refund!==refund||noShow&&(latest.absence?.fee!==absent.fee||latest.absence?.refund!==absent.refund)){
+ dialog.close();return toast('Cambió la reserva. Revisa los importes antes de continuar.')
+ }
+ if(noShow&&!confirm('¿Registrar ausencia y retener '+usd(absent.fee)+' por esta recogida? No se cobra la espera.'))return
+ dialog.close()
+ if(noShow)act('absence',latest,{attested:true,fee:absent.fee,refund:absent.refund})
+ else act('cancelWait',latest,{stage:r.stage,confirmed:true,fee:0,refund})
+ }
+ $('confirmWait47').onclick=()=>submit(false)
+ mark.onclick=()=>submit(true)
+ dialog.showModal()
+}
+function waitNow47(r){return Date.now()+(r.clock&&r.received?r.clock-r.received:0)}
+function showWait(p,r){
+ clearInterval(waitTimer)
+ const latest=()=>rows.find(item=>item.id===r.id)||r
+ const read=()=>RideWait.current(latest(),waitNow47(latest()))
+ if(!read()||read().stopped)return
+ const box=el(p,'div',null,'wait43')
+ el(box,'small','ESPERANDO AL PASAJERO · MIN : SEG')
+ const watch=el(box,'b'),sub=el(box,'small'),price=el(box,'strong')
+ const end=btn(box,returning(r)?'Cancelar regreso':'Cancelar reserva',()=>waitDialog47(r.id),'end47')
+ end.type='button';end.hidden=true;end.setAttribute('aria-haspopup','dialog')
+ const tick=()=>{
+ const row=latest(),w=read()
+ end.hidden=!w||!row.cancellation||!RideWait.canCancel(row,waitNow47(row))
+ if(!w||w.stopped)return
+ watch.textContent=RideWait.span(w.elapsed)
+ sub.textContent=w.early?'Llegaste antes · El conteo comienza en '+RideWait.span(Math.ceil(w.early/1000)*1000):w.left?'Tiempo gratis restante · '+RideWait.span(Math.ceil(w.left/1000)*1000):w.mins===30?'Máximo alcanzado':w.mins?w.mins+' min facturables':'Cortesía terminada'
+ price.textContent=money42(w.cents)+' · $0.50/min · máximo $15'
+ }
+ tick();waitTimer=setInterval(tick,1000)
+}
+function receipt43(money,r){
+ const s=Ledger.totals(Ledger.legs(r))
+ if(r.additional)settingLine(money,'Propinas adicionales',usd(r.additional))
+ if(r.discount)settingLine(money,'Descuento de lealtad',usd(r.discount))
+ if(r.tipCents)settingLine(money,'Propina · '+(r.tipKind==='after'?'al finalizar':'al reservar'),usd(r.tipCents)+' · '+(s.tip?'Cobrada':r.status==='cancelled'?'Cancelada':'Sin cobrar'))
+ if(r.waitCents)settingLine(money,'Espera · '+((r.waitCents||0)/50)+' min facturados',usd(r.waitCents)+' · '+(payments[r.waitPayment]||'Pendiente'))
+ if(r.holdMax)settingLine(money,'Autorización máxima',usd(r.holdMax))
+ if(r.holdMax&&r.holdTarget!=null&&r.holdSettled)settingLine(money,'Liberado de la retención',usd(r.holdMax-r.holdTarget))
+ if(r.captureBefore)el(money,'small','Vence · '+central(r.captureBefore).replace('T',' ')+' CT')
+ if(r.cents){
+ settingLine(money,'Total cobrado tras devoluciones',usd(s.collected))
+ if(s.due)settingLine(money,'Saldo pendiente',usd(s.due))
+ if(s.ended)settingLine(money,'Neto estimado de tramos cerrados',usd(s.net))
+ }
+ for(const i of [0,1]){
+ const w=RideWait.current(r,Date.now(),i)
+ if(w?.stopped)settingLine(money,'Espera registrada · '+(i?'Vuelta':'Ida'),RideWait.span(w.elapsed)+' · '+w.mins+' min facturados')
+ }
+ if(r.d.waitPolicy)el(money,'small','Espera gratis · '+r.d.grace.join(' / ')+' min · después $0.50/min hasta $15 por recogida.')
+}
+;
+// Loaded in the driver's private screen only.
+let currentCard=null
+function simulatedMember(r){
+ const old=samples.find(x=>x.id===r.id)||r
+ return old.club||=( {member:r.id,verified:true,balance:4,rides:4,rating:4.75,passengerScore:r.stage==='done'?5:null,comment:r.stage==='done'?'Excelente viaje, gracias.':'',blocked:false} )
+}
+async function blocking(m,b){
+ const block=!m.blocked
+ if(!confirm((block?'Bloquear nuevas solicitudes de ':'Permitir solicitudes de ')+m.member.slice(0,8)+'? Los viajes existentes se mantienen.'))return
+ try{
+ if(!demo)await api('block',{member:m.member,blocked:block})
+ m.blocked=block;b.textContent=block?'Desbloquear':'Bloquear'
+ toast(block?'Nuevas solicitudes bloqueadas':'Cliente habilitado')
+ }catch(e){toast(e.message)}
+}
+async function directory44(offset=0){
+ const dlg=$('members44'),box=$('directory44')
+ if(!dlg.open)dlg.showModal()
+ box.replaceChildren()
+ const heading=el(box,'div',null,'bar');el(heading,'h2','Clientes');btn(heading,'Cerrar',()=>dlg.close())
+ try{
+ const all=demo?samples.map(r=>{const c=simulatedMember(r);return {...c,id:r.id,name:JSON.parse(r.body).name}}):await api('directory',{offset})
+ if(!all.length)el(box,'p','Sin clientes en esta página.')
+ for(const item of all){
+ const c=demo?simulatedMember({id:item.id}):{...item,member:item.id}
+ const card=el(box,'div',null,'room44')
+ el(card,'b',item.name||'Cliente '+item.id.slice(0,8))
+ el(card,'small',item.id.slice(0,8)+' · '+item.rides+' viajes · '+item.balance+' puntos · '+(item.rating?Number(item.rating).toFixed(1)+' ★':'Sin valorar'))
+ const b=btn(card,c.blocked?'Desbloquear':'Bloquear',()=>blocking(c,b))
+ }
+ if(offset)btn(box,'Anterior',()=>directory44(offset-50))
+ if(all.length===50)btn(box,'Más clientes',()=>directory44(offset+50))
+ }catch(e){toast(e.message)}
+}
+document.getElementById('clients44').onclick=()=>directory44()
+const ruleText=p=>p.overlap?'Se solapan los horarios':p.slack==null?'Faltan coordenadas. Verifica el traslado.':p.slack<0?'Llegarías '+Math.abs(p.slack)+' min tarde':'Margen de '+p.slack+' min'
+async function checkSchedule(r){
+ if(demo)return r.status==='pending'?[{first:'DR-00002',next:r.id,warning:true,minutes:45,stops:0,travel:28,buffer:15,slack:-8,source:'model',pickup:RideModel.instant(r.d.pickup),arrival:RideModel.instant(r.d.pickup)+480000}]:[]
+ return (await api('schedule',{id:r.id})).pairs
+}
+async function renderSchedule(c){
+ c.checked=Date.now()
+ const box=c.schedule
+ try{
+ const pairs=await checkSchedule(c.r)
+ if(currentCard!==c)return
+ box.replaceChildren()
+ const risks=pairs.filter(p=>p.warning),summary=c.slot.children[0]
+ summary.textContent=risks.length?'⚠ '+ruleText(risks[0])+(risks.length>1?' · +'+(risks.length-1):''):pairs.length?'Agenda · '+ruleText(pairs.reduce((a,b)=>a.slack<b.slack?a:b)):'Agenda · Sin viajes cercanos'
+ summary.className=risks.length?'risk44':''
+ el(box,'b','Disponibilidad entre viajes')
+ if(!pairs.length)el(box,'small','Sin viajes cercanos en la agenda de reservas aprobadas.')
+ for(const p of pairs){
+ el(box,'small',p.first+' → '+p.next+(p.provisional?' · incluye oferta sin pagar':''))
+ el(box,'p',ruleText(p),p.warning?'risk44':'')
+ el(box,'small',p.minutes+' min de viaje + '+p.buffer+' de espera y margen + '+p.stops+' de paradas + '+(p.travel??'¿?')+' de traslado')
+ if(p.arrival)el(box,'small','Llegada '+central(p.arrival).slice(11)+' · Recogida '+central(p.pickup).slice(11)+' CT')
+ el(box,'small',(sources[p.source]||'Estimación')+(p.uncertain?' · Revisa los tramos sin tráfico verificado.':''))
+ }
+ btn(box,'Recalcular disponibilidad',()=>renderSchedule(c))
+ }catch{c.slot.children[0].textContent='⚠ Verifica tu agenda';c.slot.children[0].className='risk44';box.textContent='Revisa la agenda. No se pudo calcular el tiempo entre viajes.'}
+}
+async function approve44(r,cents){
+ try{
+ const list=await checkSchedule(r)
+ const warnings=list.filter(x=>x.warning)
+ if(warnings.length&&!confirm(warnings.map(p=>p.first+' → '+p.next+' · '+ruleText(p)).join('\n')+'\n¿Revisaste los horarios y quieres continuar?'))return
+ const m=demo?simulatedMember(r):(await api('club',{id:r.id})).club
+ if(m.blocked)return toast('Cliente bloqueado. Verifica su ficha.')
+ const discount=!demo&&m.verified&&m.balance>=5&&cents>=500+Math.max(r.pricing?.floor||0,100)?500:0
+ if(confirm('¿Aprobar '+usd(cents-discount)+' de tarifa'+(discount?' con $5 de descuento':'')+' más '+usd(r.tipCents||0)+' de propina? Quedará pendiente de pago o autorización.'))act('approve',r,{cents,version:r.pricing?.at,override:!!warnings.length})
+ }catch(e){toast(e.message)}
+}
+function showComfort(guest,d){
+ const p=d.preferences
+ if(!p)return
+ const x=p.guest
+ if(x){
+ el(guest,'b','Viaja '+x.name+(x.senior?' · Persona mayor':''))
+ const phone=el(guest,'a',x.phone);phone.href='tel:'+x.phone.replace(/[^0-9+]/g,'')
+ }
+ const choices={cold:'Fría',ambient:'Ambiente',warm:'Cálida',off:'Sin música',low:'Volumen bajo',medium:'Volumen medio',high:'Volumen alto',quiet:'Silencio',talk:'Conversar',any:'Sin preferencia',none:'Sin equipaje'}
+ el(guest,'small',[p.air,p.music,p.chat,p.size].map(v=>choices[v]||v).join(' · '))
+}
+function prepareRoom(p,r,end,timeline){
+ RideRoom.stop()
+ const pin=el(p,'div',null,'room44'),slot=DagmarCompact.fold(timeline,'Comprobando disponibilidad…'),club=DagmarCompact.fold(end,'Dagmar Club',true)
+ club.className='fold45 clubPanel45'
+ slot.children[0].setAttribute('aria-live','polite')
+ slot.hidden=r.status==='cancelled'||r.stage==='done'
+ const c=currentCard={r,pin,slot,club,schedule:el(slot,'div',null,'room44'),card:el(club,'div',null,'room44')}
+ if(!['cancelled'].includes(r.status)&&r.stage!=='done')renderSchedule(c)
+ refreshRoom(true)
+}
+async function refreshRoom(first=false){
+ const c=currentCard
+ if(!c||!first&&(!c.card.isConnected||view>2||c.r.id!==selected))return
+ const r=c.r,box=c.card
+ if(!first&&r.stage!=='done'&&r.status!=='cancelled'&&Date.now()-c.checked>120000)renderSchedule(c)
+ try{
+ const {club:m,pin,gifts}=demo?{club:simulatedMember(r),pin:{allowed:['enroute','arrived','waiting'].includes(r.stage),list:[],leg:0},gifts:[]}:await api('club',{id:r.id})
+ if(currentCard!==c)return
+ RideRoom.location(c.pin,{lang:'es',side:'driver',demo,id:r.id,api:x=>api('near',{id:r.id,...x})},r.stage!=='done'&&r.status==='confirmed'?pin:null)
+ c.club.hidden=!m.member
+ if(!m.member)return
+ c.club.children[0].textContent='Dagmar Club'+(m.blocked?' · Bloqueado':m.rating?' · '+Number(m.rating).toFixed(1)+' ★':'')+(r.stage==='done'?' · Valorar':'')+(r.additional||r.tipCents&&(r.tipKind==='after'?r.tipPayment==='paid':['paid','partial'].includes(r.payment))?' · Agradecer':'')
+ if(!first&&c.score===m.passengerScore&&c.comment===m.comment&&c.blocked===m.blocked)return
+ c.blocked=m.blocked
+ c.score=m.passengerScore;c.comment=m.comment
+ box.replaceChildren()
+ el(box,'b','Dagmar Club · '+m.member.slice(0,8).toUpperCase())
+ el(box,'small',m.rides+' viajes · '+Math.max(0,m.balance)+' puntos · '+(m.rating?Number(m.rating).toFixed(1)+' ★':'Sin valoración'))
+ if(!m.verified)el(box,'small','Código personal pendiente. Los puntos se conservan.')
+ if(m.discount)el(box,'small','Descuento aplicado · '+usd(m.discount))
+ if(m.passengerScore)el(box,'p','Tu valoración · '+m.passengerScore+' ★  '+(m.comment||''))
+ if(r.stage==='done'&&r.status==='confirmed')RideRoom.rating(el(box,'div'),'es',true,m,async x=>{
+ if(!demo)await api('review',{id:r.id,...x})
+ Object.assign(m,{driverScore:x.stars,behavior:x.text})
+ })
+ const b=btn(box,m.blocked?'Desbloquear':'Bloquear',()=>blocking(m,b))
+ if(gifts.length)el(box,'small','Aportes extra · '+gifts.map(g=>usd(g.cents)+' ('+g.payment+')').join(' / '))
+ if(r.additional||r.tipCents&&(r.tipKind==='after'?r.tipPayment==='paid':['paid','partial'].includes(r.payment))){
+ const note=el(box,'textarea');note.rows=3;note.maxLength=320
+ note.value=m.dedication||'¡Gracias por tu propina, '+r.d.name.trim().split(' ')[0]+'! Aprecio tu confianza. Espero volver a llevarte pronto. — Dagmar'
+ const send=btn(box,'♥  Dejar agradecimiento',async()=>{
+ if(!note.value.trim())return note.focus()
+ send.disabled=true
+ try{if(!demo)await api('thanks',{id:r.id,text:note.value})
+ m.dedication=note.value;send.classList.add('sent44');send.textContent='♥  Guardado para el cliente'
+ }catch(e){toast(e.message)}finally{send.disabled=false}
+ },'primary')
+ }
+ }catch(e){if(first)box.textContent='No se pudo abrir la ficha del cliente.'}
+}
+;
+const driverText48={
+ nav:['Viajes|Agenda|Cobros|Eventos|Balance','Rides|Schedule|Payments|Events|Balance','Trajets|Agenda|Paiements|Événements|Bilan','Viagens|Agenda|Pagamentos|Eventos|Saldo','Fahrten|Plan|Zahlungen|Events|Bilanz'],
+ stats:['Solicitudes|Para hoy|Cobrado total','Requests|Today|Collected','Demandes|Aujourd’hui|Encaissé','Pedidos|Hoje|Recebido','Anfragen|Heute|Einnahmen'],
+ top:['Clientes|Mis costos|Actualizar','Clients|My costs|Refresh','Clients|Mes frais|Actualiser','Clientes|Meus custos|Atualizar','Kunden|Kosten|Aktualisieren'],
+ title:['Tus viajes|Agenda de viajes|Control de cobros|Eventos cercanos|Balance diario','Your rides|Schedule|Payments|Local events|Daily balance','Vos trajets|Agenda|Paiements|Événements|Bilan quotidien','Suas viagens|Agenda|Pagamentos|Eventos locais|Saldo diário','Deine Fahrten|Fahrplan|Zahlungen|Events|Tagesbilanz'],
+ day:['Confirmadas hoy|Sin recogidas pendientes|Recogidas pendientes','Confirmed today|No pickups left|Pickups left','Confirmées ce jour|Aucune prise en charge|Départs à venir','Confirmadas hoje|Sem embarques|Embarques pendentes','Heute bestätigt|Keine Abholungen|Offene Abholungen'],
+ tab:['Todos|Solicitudes|Confirmados|Historial|Por pagar','All|Requests|Confirmed|History|Unpaid','Tous|Demandes|Confirmés|Passés|À payer','Todos|Pedidos|Confirmados|Histórico|A pagar','Alle|Anfragen|Bestätigt|Verlauf|Offen'],
+ inner:['Viaje|Cobro|Cliente','Ride|Payment|Rider','Trajet|Paiement|Client','Viagem|Pagamento|Cliente','Fahrt|Zahlung|Kunde']
+}
+const locale48=()=>$('driverLang48')?.value||'es'
+const desk48=(key,i)=>driverText48[key][Math.max(0,RideSuite.langs.indexOf(locale48()))].split('|')[i]
+function today48(){
+ const p=$('today48');p.hidden=view!==0
+ if(p.hidden)return
+ const legs=rows.flatMap(Ledger.legs).filter(x=>x.active&&x.date===central().slice(0,10)).sort((a,b)=>a.time.localeCompare(b.time))
+ const stamp=JSON.stringify([locale48(),legs.map(x=>[x.r.id,x.time,x.r.stage,x.route])])
+ if(p.dataset.stamp===stamp)return
+ p.dataset.stamp=stamp;p.replaceChildren()
+ const left=el(p,'div',null,'todayHero48')
+ el(left,'small','HOUSTON   /   CT')
+ el(left,'h2',desk48('day',0))
+ el(left,'strong',legs.length+'  ·  '+desk48('day',legs.length?2:1))
+ const list=el(p,'div',null,'timeline48')
+ if(!legs.length)list.hidden=true
+ for(const s of legs){
+ const b=btn(list,'',()=>{resetFilters();openRide46(s.r)})
+ el(b,'strong',s.time);const info=el(b,'div')
+ el(info,'b',s.r.d.name+(s.i?' · ↩':''))
+ el(info,'small',s.route[0]+' → '+s.route.at(-1));el(b,'span','›')
+ }
+}
+const marks48=r=>[r.viewedAt&&'Vista',r.acceptedAt&&'Aceptada',r.payment==='paid'&&'Pagada',r.payment==='held'&&'Autorizada',r.changeAt&&'Cambio solicitado'].filter(Boolean)
+function alert48(old,items){
+ if(!old.length&&firstLoad50)return
+ for(const r of items){
+ const was=old.find(a=>a.id===r.id)
+ if(!was&&r.status==='pending'&&typeof globalThis.matchMedia==='function'){
+ const text=['Solicitud pendiente','New ride request','Nouvelle demande','Novo pedido de viagem','Neue Fahrtanfrage'][Math.max(0,RideSuite.langs.indexOf(locale48()))]
+ const n=$('notice');n.setAttribute('role','status');n.setAttribute('tabindex','0')
+ toast(text+' · '+JSON.parse(r.body).name+'   →')
+ n.onclick=()=>{const row=rows.find(x=>x.id===r.id);if(row){if(view!==0)show(0);resetFilters();openRide46(row)}}
+ n.onkeydown=e=>{if(e.key==='Enter')n.click()};break
+ }
+ const added=was?marks48(r).filter(x=>!marks48(was).includes(x)):['Nueva reserva']
+ if(added.length||was?.changeAt!==r.changeAt)toast(r.id.slice(0,8)+' · '+(added.join(' · ')||'Cambio solicitado'))
+ }
+}
+function actions48(p,r){
+ if(demo&&r.demo){
+ const a=el(p,'a',['Ver como cliente','View as rider','Vue client','Ver como cliente','Fahrgastansicht'][Math.max(0,RideSuite.langs.indexOf(locale48()))]+' →','green')
+ a.classList.add('client50');a.href=RidePreview.path(r)
+ }
+ const marks=marks48(r)
+ if(marks.length)el(p,'small',marks.join('  ·  '),'green')
+ if(r.changeRequest)el(p,'p','Cambio solicitado · '+r.changeRequest,'amber')
+ if(demo&&r.id==='DR-00004'&&r.status==='awaiting_payment'){
+ const a=el(p,'a','Abrir pago de ejemplo ↗','green');a.href=(location.pathname?.endsWith('driver-demo.html')?'docs/':'./')+'payment.html?preview=4';a.target='_blank';a.rel='noopener'
+ }
+ if(r.newDestination0||r.newDestination1){
+ el(p,'p','Destino actualizado · '+(r.newDestination1||r.newDestination0)+' · '+(r.changedMinutes1||r.changedMinutes0)+' min · Tarifa ajustada '+usd(r.cents-(r.routeCredit||0))+(r.routeCredit?' · Crédito '+usd(r.routeCredit)+' · '+(r.creditState||'al cierre'):''))
+ }
+ if(!active(r)||!['riding','return_riding'].includes(r.stage)||!['paid','held'].includes(r.payment))return
+ const group=el(p,'div',null,'actions48')
+ if(!r[returning(r)?'changedMinutes1':'changedMinutes0'])btn(group,'Modificar destino',()=>edit48(r))
+ btn(group,'Cancelar viaje en curso',()=>edit48(r,true),'warn')
+}
+function edit48(r,stop=false){
+ const dlg=$('edit48');dlg.replaceChildren()
+ const bar=el(dlg,'div',null,'head48')
+ el(bar,'strong',stop?'Interrumpir viaje':'Modificar destino')
+ btn(bar,'×',()=>dlg.close()).ariaLabel='Cerrar'
+ dlg.showModal()
+ if(stop){
+ const info=r.interruption||{maximum:r.cents,refund:r.cents,minimum:0,elapsed:0,mins:r.d.minutes}
+ el(dlg,'p',info.elapsed+' de '+info.mins+' min estimados · Se cancela el resto del viaje. Se conservan las esperas registradas. Se devuelven las propinas anticipadas.')
+ el(dlg,'small',(r.holdMax?'Reducir captura':'Devolver')+' · '+usd(info.minimum)+' – '+usd(info.maximum))
+ const value=el(dlg,'input');value.type='number';value.step='.01';value.min=info.minimum/100;value.max=info.maximum/100;value.required=true;value.value=(info.refund/100).toFixed(2);value.ariaLabel='Reembolso USD'
+ btn(dlg,'Aplicar el máximo',()=>value.value=(info.maximum/100).toFixed(2),'item48')
+ btn(dlg,'Revisar y cancelar',()=>{
+ if(!value.reportValidity())return
+ const refund=Math.round(Number(value.value)*100)
+ if(confirm('¿Detener el servicio y descontar '+usd(refund)+' del pago? La operación se enviará a Stripe.')){dlg.close();act('interrupt',r,{stage:r.stage,refund,cents:r.cents,confirmed:true})}
+ },'action48');return
+ }
+ el(dlg,'small','Busca una dirección o pega las coordenadas de Google Maps. Solo un cambio por tramo. Los trayectos más caros conservan el precio acordado.')
+ const address=el(dlg,'input');address.placeholder='Nuevo destino';address.maxLength=250
+ const find=btn(dlg,'Buscar',search,'item48')
+ const matches=el(dlg,'div')
+ const raw=el(dlg,'input');raw.placeholder='Latitud, longitud · o enlace de Maps'
+ const status=el(dlg,'p'),out=el(dlg,'div')
+ function clear(){status.textContent='';out.replaceChildren()}
+ address.oninput=()=>{clear();raw.value='';matches.replaceChildren()};raw.oninput=clear
+ async function search(){
+ if(address.value.trim().length<3)return
+ clear();matches.replaceChildren();find.disabled=true
+ try{
+ const query=address.value
+ const results=demo?[{name:'Hobby Airport',area:'Houston, TX',xy:[-95.2789,29.654]},{name:'IAH',area:'Houston, TX',xy:[-95.3414,29.987]}]:(await api('driverSearch',{query})).items
+ if(query!==address.value)return
+ if(!results.length)throw Error()
+ results.slice(0,5).forEach(m=>btn(matches,[m.name,m.area].filter(Boolean).join(', '),()=>{address.value=[m.name,m.area].filter(Boolean).join(', ');raw.value=RideMaps.coord(m.xy);matches.replaceChildren();clear()},'item48'))
+ }catch{status.textContent='Sin coincidencias verificadas. Puedes usar coordenadas.'}finally{find.disabled=false}
+ }
+ const preview=btn(dlg,'Recalcular trayecto',async()=>{
+ clear();const xy=RideMaps.point(raw.value)
+ if(!xy||!address.value.trim()){status.textContent='Confirma el destino y su punto en el mapa.';return}
+ const v={stage:r.stage,xy,address:address.value.trim(),cents:r.cents}
+ preview.disabled=true
+ try{
+ const q=demo?{total:r.cents-500,credit:500,minutes:22,miles:12.5,amount:r.cents,proposed:r.cents-500,source:'Demo'}:await api('redirect',{id:r.id,...v})
+ if(!dlg.open||v.address!==address.value.trim()||RideMaps.coord(xy)!==RideMaps.coord(RideMaps.point(raw.value)))return
+ status.textContent=q.source+' · '+q.miles+' mi · '+q.minutes+' min · Total '+usd(q.total)+(q.credit?' · Devolución al finalizar '+usd(q.credit):' · Sin cobro adicional')+(q.proposed>q.amount?' · Diferencia que asumes '+usd(q.proposed-q.amount):'')
+ btn(out,'Confirmar destino',()=>{if(confirm('¿El pasajero aceptó este destino y el total de '+usd(q.total)+'?')){dlg.close();act('redirect',r,{...v,minutes:q.minutes,miles:q.miles,proposed:q.proposed,commit:true})}},'item48')
+ }catch{status.textContent='Sin ruta verificable. Conservamos el trayecto inicial.'}finally{preview.disabled=false}
+ },'action48')
+}
+
+// The preview stores only the route and simulated status in this tab. No contact data or payment credentials.
+globalThis.RidePreview=(()=>{
+ const key='rides.preview.requests.v1'
+ let channel
+ const list=()=>{try{return JSON.parse(sessionStorage.getItem(key)||'[]').filter(x=>Date.now()-x.created<86400000)}catch{return []}}
+ const get=id=>list().find(r=>r.id===id)
+ const watch=new Set()
+ function write(r,broadcast=true){
+  const all=list().filter(x=>x.id!==r.id)
+  if(!r.deleted)all.unshift(r)
+  sessionStorage.setItem(key,JSON.stringify(all.slice(0,15)))
+  if(broadcast)channel?.postMessage(r)
+  else for(const f of watch)f(r)
+ }
+ if(typeof globalThis.matchMedia==='function'&&typeof BroadcastChannel==='function'&&location.protocol!=='file:'&&(typeof config==='undefined'||!config.api)){
+  channel=new BroadcastChannel('rides.demo.changes.v1')
+  channel.onmessage=e=>{if(e.data?.id&&e.data.demo===true)write(e.data,false)}
+ }
+ const patch=(id,changes)=>{const r=get(id);if(r)write({...r,...changes,updated:Date.now()})}
+ function create(d){
+  const {route,routePath,gps,pickup,back,passengers,bags,miles,minutes,inputs,estimate,tip,comm,language,preferences}=d
+  const id=crypto.randomUUID(),created=Date.now()
+  const body=JSON.stringify({route,routePath,gps,pickup,back,passengers,bags,miles,minutes,inputs,estimate,tip,comm,language,preferences:{...preferences,guest:undefined},name:'Alex Morgan · Demo',email:'alex@example.com',phone:'+17135550120',tipPolicy:'T44',waitPolicy:'W43'})
+  write({demo:true,id,created,updated:created,status:'pending',stage:'waiting',payment:'none',body,access:'demo',push:'Demo',sync:'Demo'})
+  return id
+ }
+ return {get,list,watch,create,patch,forget:id=>patch(id,{deleted:true}),path:r=>({pending:'pending',awaiting_payment:'payment',confirmed:'myreservations'}[r.status]||'myreservations')+'.html?request='+encodeURIComponent(r.id)}
+})()
+;
+const demo=true
+document.title='Dagmar Driver · Demo'
+
+let exampleProfile=RideModel.config()
+function examplePlan(r,overrides=[]){
+ const d=JSON.parse(r.body)
+ const models=[d.pickup,d.back].filter(Boolean).map((s,i)=>{
+ const morning=Number(s.slice(11,13))<exampleProfile.change
+ const a=overrides[i]||{}
+ return {origin:a.manual?'manual':morning?'morning':'downtown',
+ approach:{source:a.manual?'manual':'model',miles:a.manual?a.miles:morning?17.6:4.1,minutes:a.manual?a.minutes:morning?36:12},
+ fees:{tolls:a.tolls||0,parking:a.parking||0,access:a.access||0},weather:'clear'}
+ })
+ return RideModel.fare({...d,market:overrides[0]?.market||{}},models,exampleProfile)
+}
+const sample=(n,name,route,day,time,status,cents,payment,stage='waiting',end='')=>{
+ const date=central(Date.now()+day*86400000).slice(0,10)
+ const d={preferences:{air:'cold',music:'low',chat:'quiet',size:'L',guest:n===2?{name:'Adriana León',phone:'713 555 0181',senior:true}:undefined},name,phone:'+1 713 555 01'+(10+n),email:'pasajero'+n+'@example.com',route,miles:[23,47,19,31,54,26][n],minutes:[38,65,30,55,69,42][n],pickup:date+'T'+time,back:end?date+'T'+end:'',estimate:['$63 – $74','$129 – $151','$55 – $64','$82 – $96','$145 – $171','$74 – $88'][n],details:'Estimación de ejemplo · USD. Verifica tráfico y paradas.'}
+ return {id:'DR-000'+(n+1),access:'demo',created:Date.now()-n*400000,updated:Date.now()-n*400000,status,stage,payment,cents,body:JSON.stringify(d),push:'Demo',sync:'Demo'}
+}
+const samples=[
+ sample(0,'Lucía Torres',['Houston Heights','IAH · Terminal C'],0,'16:30','pending',null,'none'),
+ sample(1,'James Taylor',['Hobby Airport','Port of Galveston'],1,'10:15','pending',null,'none'),
+ sample(2,'Ana Ruiz',['The Galleria','Toyota Center'],0,'19:00','confirmed',6200,'paid','waiting','23:00'),
+ sample(3,'Evan Parker',['IAH · Terminal E','Downtown Houston','Sugar Land'],1,'14:10','awaiting_payment',9200,'due'),
+ sample(4,'Camila Ríos',['Port of Galveston','Hobby Airport'],-1,'09:45','confirmed',15500,'paid','done'),
+ sample(5,'Noah Vega',['Downtown','IAH'],-2,'11:00','confirmed',8000,'paid','done')
+]
+const demoPoints=[
+ [[-95.398,29.798],[-95.34,29.986]],
+ [[-95.278,29.654],[-94.796,29.307]],
+ [[-95.461,29.741],[-95.362,29.751]],
+ [[-95.34,29.985],[-95.362,29.751],[-95.631,29.597]],
+ [[-94.80,29.307],[-95.279,29.654]],
+ [[-95.365,29.757],[-95.34,29.986]]
+]
+const highway=[[-95.272,29.642],[-95.215,29.599],[-95.125,29.503],[-95.061,29.431],[-94.969,29.379],[-94.855,29.283],[-94.819,29.30]]
+const north=[[-95.367,29.797],[-95.352,29.834],[-95.351,29.906],[-95.322,29.939],[-95.323,29.984]]
+const samplePaths=[north,highway,[[-95.456,29.74],[-95.452,29.73],[-95.407,29.73],[-95.389,29.742],[-95.372,29.742],[-95.366,29.749]],[...north.slice().reverse(),[-95.362,29.751],[-95.391,29.742],[-95.453,29.73],[-95.511,29.695],[-95.584,29.635]],highway.slice().reverse(),north]
+samples.push(sample(0,'Pablo Suárez',['Houston Heights','IAH · Terminal A'],0,'08:20','confirmed',7400,'paid','done'),sample(5,'Charlotte Gray',['Downtown','IAH'],0,'10:45','cancelled',6500,'partial'),sample(2,'Matilde Díaz',['The Galleria','Toyota Center'],-1,'13:00','confirmed',5900,'paid','done'))
+const tips=[0,1000,800,0,2000,0,1200,0,500]
+samples.forEach((r,i)=>{
+ const d=JSON.parse(r.body),j=[0,1,2,3,4,5,0,5,2][i]
+ r.id='DR-'+String(i+1).padStart(5,'0')
+ d.gps=demoPoints[j];d.passengers=1+i%4;d.bags=i%4;d.flight=['UA 123','Crucero de ejemplo','','AA 432','WN 310','UA 980'][j]
+ d.notes=i===0?'Puerta principal. Llevo dos maletas.':''
+ if(!i)d.bags=2
+ r.body=JSON.stringify(d)
+ r.created=RideModel.instant(d.pickup)-86400000
+ if(['paid','partial'].includes(r.payment))r.paid=r.created+300000
+ r.pricing=examplePlan(r)
+ if(tips[i])Object.assign(r,{tipKind:i===4||i===6?'after':'booking',tipCents:tips[i],tipPayment:r.payment==='paid'?'paid':'due',tipCreated:r.created})
+ if(i===7)Object.assign(r,{who:'passenger',refund:3250,returned:3250,refundState:'succeeded',fee:3250})
+})
+function sampleMap(r,back){
+ const points=JSON.parse(r.body).gps
+ const index=[0,1,2,3,4,5,0,5,2,2][Number(r.id.slice(3))-1]
+ const path=[points[0],...samplePaths[index],points.at(-1)]
+ if(back){points.reverse();path.reverse()}
+ return {points,path,source:'Demo'}
+}
+
+const timerExample=sample(2,'Sofía León',['The Galleria','Toyota Center'],0,'13:30','confirmed',5800,'paid','arrived')
+timerExample.id='DR-00010';timerExample.arrival0=Date.now()-12*60000-18000
+let demoD=JSON.parse(timerExample.body);demoD.pickup=central(timerExample.arrival0);demoD.gps=demoPoints[2];demoD.passengers=2;demoD.bags=1
+timerExample.body=JSON.stringify(demoD);timerExample.paid=timerExample.arrival0-900000
+samples.unshift(timerExample)
+for(const item of samples){
+ const d=JSON.parse(item.body)
+ d.schedule=[d.pickup,d.back].filter(Boolean).map(RideModel.instant);d.grace=d.schedule.map((_,i)=>{const z=RideModel.zones(i?d.route.at(-1):d.route[0]);return z.airport||z.port?15:5});d.waitPolicy='W43';item.body=JSON.stringify(d)
+}
+function demoCancellation47(r){
+ const d=JSON.parse(r.body)
+ if(!RideWait.current({...r,d})||r.status!=='confirmed'||!['arrived','return_arrived'].includes(r.stage))return {}
+ const q=r.pricing||examplePlan(r),idx=returning(r)?1:0
+ const opts={total:r.cents,returnCents:d.back?Math.round(r.cents*q.legs[1].cents/q.cents):0,first:d.schedule[0],second:d.schedule[1],paidAt:r.paid,stage:r.stage,arrivedAt:r['arrival'+idx],now:Date.now()}
+ const cancellation=DR.cancel({...opts,driver:true})
+ if(cancellation&&r.tipKind==='booking')cancellation.refund+=r.tipCents||0
+ return {cancellation,absence:RideWait.canCancel({...r,d})?DR.noShow(opts):null}
+}
+function simulate(action,d){
+ if(typeof globalThis.matchMedia==='function'&&action==='list'){
+ for(let i=samples.length-1;i>=0;i--)if(samples[i].demo)samples.splice(i,1)
+ for(const r of RidePreview.list().reverse()){
+ const b=JSON.parse(r.body)
+ b.schedule=[b.pickup,b.back].filter(Boolean).map(RideModel.instant)
+ b.grace=b.schedule.map((_,i)=>{const z=RideModel.zones(i?b.route.at(-1):b.route[0]);return z.airport||z.port?15:5})
+ r.body=JSON.stringify(b)
+ if(b.tip){r.tipCents=b.tip;r.tipKind='booking'}
+ samples.unshift(r)
+ }
+ }
+ if(action==='list')return samples.map(x=>({...x,...demoCancellation47(x),pricing:x.pricing||examplePlan(x)}))
+ if(action==='profile')return {profile:exampleProfile}
+ if(action==='saveProfile'){exampleProfile=d.profile;return {}}
+ if(action==='gps')return {}
+ if(action==='settings')return {}
+ const r=samples.find(x=>x.id===d.id)
+ if(action==='interrupt'){Object.assign(r,{status:'cancelled',payment:d.refund<r.cents?'partial':'refunded',who:'driver',fee:0,refund:d.refund,refundState:'succeeded'});return {}}
+ if(action==='redirect'){
+ const o=JSON.parse(r.body),i=+(r.stage==='return_riding'),j=i?0:o.route.length-1
+ o.route[j]=d.address;o.gps[j]=d.xy;o.miles=d.miles;o.minutes=d.minutes;r.body=JSON.stringify(o);r['newDestination'+i]=d.address;r['changedMinutes'+i]=d.minutes;r.routeCredit=(r.routeCredit||0)+500;return {}
+ }
+ if(action==='map'&&r.demo){const b=JSON.parse(r.body);return {points:d.back?[...b.gps].reverse():b.gps,path:d.back?b.routePath?.slice().reverse():b.routePath,miles:b.miles,minutes:b.minutes}}
+ if(action==='map')return sampleMap(r,d.back)
+ if(action==='reprice')r.pricing=examplePlan(r,d.overrides)
+ if(action==='simulatePaid'){r.status='confirmed';r.payment='paid';r.paid=Date.now()}
+ if(action==='approve'){r.approvedAt=Date.now();r.pricing=r.pricing||examplePlan(r);r.status='awaiting_payment';r.cents=d.cents;r.payment='due'}
+ if(action==='advance'){
+ const i=r.stage.startsWith('return_')?1:0
+ if(r.stage.endsWith('enroute'))r['arrival'+i]=Date.now()
+ if(r.stage.endsWith('arrived')){
+ const w=RideWait.current({...r,d:JSON.parse(r.body)})
+ r['board'+i]=Date.now();r['amount'+i]=w?.cents||0;r.waitCents=(r.amount0||0)+(r.amount1||0);r.waitPayment='due'
+ }
+ }
+ if(action==='advance')r.stage=({waiting:'enroute',enroute:'arrived',arrived:'riding',riding:JSON.parse(r.body).back?'return_wait':'done',return_wait:'return_enroute',return_enroute:'return_arrived',return_arrived:'return_riding',return_riding:'done'})[r.stage]
+ if(action==='cancelWait'||action==='absence'){
+ const absence=action==='absence',proposal=demoCancellation47(r)[absence?'absence':'cancellation']
+ if(!proposal||proposal.refund!==d.refund||proposal.fee!==d.fee||!RideWait.canCancel({...r,d:JSON.parse(r.body)})||(absence?!d.attested:!d.confirmed||d.stage!==r.stage))throw Error('Actualiza la reserva.')
+ Object.assign(r,{status:'cancelled',payment:!d.refund?'paid':d.refund<r.cents?'partial':'refunded',who:absence?'absence':'driver',fee:d.fee,refund:d.refund,refundState:d.refund?'succeeded':'none'})
+ }
+ if(action==='cancelled'){r.status='cancelled';if(r.payment==='paid')Object.assign(r,{payment:'refunded',who:'driver',fee:0,refund:r.cents+(r.tipCents||0),refundState:'succeeded'})}
+ if(r.demo){
+ if(action==='delete')RidePreview.forget(r.id)
+ else if(['approve','advance','cancelled','simulatePaid'].includes(action))RidePreview.patch(r.id,r)
+ }
+ if(action==='delete')samples.splice(samples.indexOf(r),1)
+ return {}
+}
+
+const $=id=>document.getElementById(id)
+DagmarDevice.theme('theme',$('driverTheme'))
+const el=(p,tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;p.append(e);return e}
+const btn=(p,text,fn,cls)=>{const b=el(p,'button',text,cls);b.type='button';b.onclick=fn;return b}
+const link=(p,text,url,cls)=>{const a=el(p,'a',text,cls);a.href=demo?'#':url;a.rel='noreferrer noopener';if(url.startsWith('https:')&&!demo)a.target='_blank';if(demo)a.onclick=e=>{e.preventDefault();toast('Enlace desactivado en la demo')};return a}
+const usd=c=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:c%100?2:0}).format(c/100)
+function central(ms=Date.now()){return new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Chicago',dateStyle:'short',timeStyle:'short'}).format(ms).replace(' ','T')}
+const day=s=>s.slice(0,10)===central().slice(0,10)?'Hoy':new Date(s.slice(0,10)+'T12:00:00Z').toLocaleDateString('es-US',{day:'numeric',month:'short',timeZone:'America/Chicago'})
+const when=s=>day(s)+' · '+s.slice(11,16)
+const stages={waiting:'Confirmado',enroute:'En camino',arrived:'En la recogida',riding:'En viaje',return_wait:'Regreso pendiente',return_enroute:'En camino · vuelta',return_arrived:'En la recogida · vuelta',return_riding:'En viaje · vuelta',done:'Finalizado'}
+const actions={waiting:'Salir a recoger',enroute:'Llegué al punto',arrived:'Iniciar viaje',riding:'Finalizar viaje',return_wait:'Salir para el regreso',return_enroute:'Llegué al punto',return_arrived:'Iniciar regreso',return_riding:'Finalizar regreso'}
+const payments={held:'Autorizado',review:'Revisar',released:'Liberado',none:'Sin tarifa',due:'Por cobrar',creating:'Preparando pago',open:'Pago abierto',paid:'Pagado',partial:'Reembolso parcial',refunded:'Reembolsado',disputed:'En revisión'}
+const state=r=>r.status==='awaiting_payment'?'Pendiente de pago':r.payment==='review'?'Revisar cobro':r.status==='pending'?'Solicitud':r.status==='cancelled'?'Cancelado':stages[r.stage||'waiting']
+const navItems=['Viajes','Agenda','Cobros','Eventos','Balance']
+const paths=['M3 17h18v-6l-3-6H6l-3 6zM3 11h18M5 17v3m14-3v3M6 14h2m8 0h2','M3 5h18v16H3zM3 10h18M7 3v4m10-4v4M8 15h1m5 0h1','M2 5h20v14H2zM2 10h20M6 15h4','M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4ZM14 6v2m0 3v2m0 3v2']
+paths.push('M3 20h18M5 16V9h3v7zm6 0V4h3v12zm6 0v-5h3v5z')
+const deskPaths50=['driver','schedule','collections','localevents','earnings']
+const deskPage50=()=>typeof globalThis.matchMedia==='function'?Math.max(0,deskPaths50.indexOf(location.pathname.split('/').pop().replace('.html',''))):0
+let firstLoad50=true
+let token='',rows=[],view=deskPage50(),filter=0,selected,settings={},events=[],busy=false,last=Date.now(),flash,loading=false,revision=0
+function toast(text){$('notice').onclick=$('notice').onkeydown=null;$('notice').textContent=text;clearTimeout(flash);flash=setTimeout(()=>$('notice').textContent='',4600)}
+function out(){RideRoom.stop();token='';$('key').value='';rows=[];$('app').replaceChildren();location.reload()}
+$('logout').onclick=out
+$('login').onsubmit=e=>{e.preventDefault();if(loading)return;token=$('key').value.trim();$('key').value='';load()}
+async function api(action,data={}){
+ if(demo)return simulate(action,data)
+ const r=await fetch('/manage',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},keepalive:action==='near'&&!!data.stop,body:JSON.stringify({action,...data}),signal:AbortSignal.timeout(32000)})
+ if(r.status===401){token='';if(!$('app').hidden)out();throw Error('Verifica tu clave privada.')}
+ const j=await r.json()
+ if(!r.ok)throw Error(({schedule:'Cambió la disponibilidad. Revisa los horarios antes de aceptar.',reprice:'Recalcula con los datos del viaje antes de aceptar.',review:'Revisa el cobro y cualquier devolución en Stripe antes de cancelar.',stripe_error:'Comprueba la sesión en Stripe y vuelve a actualizar.',stripe_off:'Configura Stripe en el servidor.'})[j.error]||'No se pudo guardar. Actualiza para revisar el estado.')
+ return j
+}
+async function load(quiet=false){
+ if(loading||busy||(!demo&&!token))return
+ loading=true
+ const v=revision
+ try{
+ if(!quiet)settings=await api('settings')
+ const data=[]
+ for(let offset=0;;offset+=60){const chunk=await api('list',{offset});data.push(...chunk);if(chunk.length<60)break}
+ if(v!==revision)return
+ alert48(rows,data)
+ rows=Array.from(new Map(data.map(a=>[a.id,{...a,received:Date.now(),d:JSON.parse(a.body)}])).values())
+ $('app').hidden=false;$('login').hidden=true;$('logout').hidden=demo
+ $('sync').textContent=demo?'Reservas de ejemplo · sin cobros ni envíos':'Actualizado a las '+central().slice(11)+' CT · cada 5 s'
+ draw(quiet)
+ if(firstLoad50&&typeof globalThis.matchMedia==='function'){
+ firstLoad50=false
+ const ref=new URLSearchParams(location.search).get('ref')
+ const linked=rows.find(r=>r.id===ref)
+ if(linked){resetFilters();openRide46(linked)}
+ if(view===3)feed(false)
+ }
+ }catch(e){if(quiet)$('sync').textContent='Sin conexión · datos anteriores';else toast(e.message)}
+ finally{loading=false}
+}
+const returning=r=>r.stage?.startsWith('return_')
+const start=r=>returning(r)?r.d.back:r.d.pickup
+const active=r=>r.status==='confirmed'&&r.stage!=='done'
+let previous46=null,tab46=0,open46=false
+function openRide46(r){
+ previous46={top:globalThis.scrollY||0,list:$('list').scrollTop||0,id:r.id}
+ if(globalThis.history?.pushState)history.pushState({dagmar46:true},'')
+ selected=r.id;open46=true;tab46=0
+ document.body.classList.add('focus');renderList()
+ scrollTo(0,0);$('close').focus({preventScroll:true})
+}
+function leaveRide46(){
+ if($('waiting47').open)$('waiting47').close()
+ if(!open46)return
+ open46=false
+ const prev=previous46
+ selected=null;RideRoom.stop();currentCard=null;clearInterval(waitTimer)
+ DagmarCompact.close()
+ document.body.classList.remove('focus')
+ $('content').replaceChildren();$('detail').hidden=true
+ renderList()
+ if(prev){
+ $('list').scrollTop=prev.list
+ const b=Array.from($('list').children).find(x=>x.dataset.ride===prev.id)
+ ;(b||$('search')).focus({preventScroll:true})
+ scrollTo(0,prev.top)
+ }
+}
+function goBack46(){
+ if(!open46)return
+ if(globalThis.history?.state?.dagmar46)history.back()
+ else leaveRide46()
+}
+addEventListener('popstate',e=>{
+ if(!e.state?.dagmar46){leaveRide46();if(view!==deskPage50())show(deskPage50(),false);return}
+ const r=rows.find(x=>x.id===previous46?.id)
+ if(!open46&&view<=2&&r){
+ selected=r.id;open46=true;document.body.classList.add('focus');renderList();scrollTo(0,0);$('close').focus({preventScroll:true})
+ }
+})
+addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!e.defaultPrevented&&open46&&!document.querySelector('dialog[open]'))goBack46()
+})
+function show(i,push=true){
+ if(push&&view!==i&&typeof globalThis.matchMedia==='function'&&location.protocol!=='file:')history.pushState(null,'',deskPaths50[i]+'.html')
+ if(open46)leaveRide46()
+ if(view!==i)RideRoom.stop()
+ view=i;filter=0;selected=null;clearInterval(waitTimer);document.body.classList.remove('focus');draw();scrollTo(0,0)
+ if(view===3)feed(false)
+}
+function draw(quiet=false){
+ if(typeof globalThis.matchMedia==='function')document.title=['Driver','Schedule','Collections','Local Events','Earnings'][view]+' · Dagmar Driver'+(demo?' · Demo':'')
+ if(!$('searchGuide45').dataset.ready){DagmarCompact.refresh('es');$('searchGuide45').dataset.ready='1'}
+ if(typeof globalThis.matchMedia==='function'){
+ today48()
+ ;['clients44','costs','reload'].forEach((k,i)=>$(k).textContent=(i===2?'↻ ':'')+desk48('top',i))
+ }
+ $('date').textContent=new Intl.DateTimeFormat(locale48(),{timeZone:'America/Chicago',weekday:'long',day:'numeric',month:'long'}).format(new Date())+' · Houston'
+ $('title').textContent=desk48('title',view)
+ $('stats').replaceChildren();$('nav').replaceChildren();$('integrations').replaceChildren()
+ const pending=rows.filter(r=>r.status==='pending').length
+ const today=rows.flatMap(Ledger.legs).filter(x=>x.active&&x.date===central().slice(0,10)).length
+ const paid=Ledger.totals(rows.flatMap(Ledger.legs)).collected
+ for(const [i,label,value] of [[0,'Solicitudes',pending],[1,'Para hoy',today],[4,'Cobrado total',usd(paid)]]){
+ const b=btn($('stats'),'',()=>{resetFilters();show(i);filter=i===4?0:1;renderList()});el(b,'small',desk48('stats',[0,1,4].indexOf(i)));el(b,'b',value)}
+ navItems.forEach((n,i)=>{const b=btn($('nav'),'',()=>show(i),i===view?'active':'');b.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[i]+'"/></svg>'+desk48('nav',i)})
+ for(const [k,label] of Object.entries({stripe:'Stripe',calendar:'Calendar',push:'iPhone',ticketmaster:'Ticketmaster',traffic:'TomTom'}))el($('integrations'),'span',label+' · '+(demo?'demo':settings[k]?'configurado':'sin activar'),'badge '+(settings[k]?'good':''))
+ $('events').hidden=view!==3;$('filters43').hidden=view===3;$('balance43').hidden=view!==4;$('rides').hidden=$('stats').hidden=view>=3
+ if(view!==3)renderList(quiet)
+}
+function renderList(quiet=false){
+ if(view===4){byFilters();return}
+ const tab=[['Todos','Solicitudes','Confirmados','Historial','Por pagar'],['Próximos','Hoy','Finalizados'],['Todos','Pagados','Por cobrar','Revisar']][view]
+ if(!tab)return
+ $('tabs').replaceChildren()
+ tab.forEach((x,i)=>{
+ if(view===0)x=desk48('tab',i)
+ const item=btn($('tabs'),x,()=>{selected=null;filter=i;renderList()},filter===i?'active':'')
+ item.setAttribute('aria-pressed',String(filter===i))
+ if(view===0&&[1,2].includes(i)){
+ item.title=x;item.setAttribute('aria-label',x)
+ item.textContent=''
+ el(item,'span',x,'full45');el(item,'span',locale48()==='es'?(i===1?'Nuevas':'Activos'):x,'short45')
+ }
+ })
+ const subset=byFilters()
+ if(open46&&!rows.some(x=>x.id===selected)){goBack46();return}
+ $('list').replaceChildren()
+ if(!subset.length&&!open46){clearInterval(waitTimer);el($('list'),'div','No hay viajes en esta vista.','empty');document.body.classList.remove('focus')}
+ for(const r of subset){
+ const b=btn($('list'),'',()=>openRide46(r),'row')
+ b.dataset.ride=r.id
+ const slice=reportItems.find(x=>x.r.id===r.id)
+ const time=el(b,'div',slice.time,'when');el(time,'small',day(slice.date+'T'+slice.time))
+ if(slice.i)el(time,'small','Vuelta')
+ const who=el(b,'div',null,'who');el(who,'b',r.d.name);el(who,'small',slice.route.join(' → '))
+ el(who,'span',state(r),'badge '+(active(r)?'good':r.status==='pending'?'amber':''))
+ if(r.viewedAt||r.changeAt)el(who,'small',marks48(r).join(' · '))
+ if(r.tipCents)el(who,'small','Propina '+usd(r.tipCents))
+ if(r.waitCents)el(who,'small','Espera '+usd(r.waitCents))
+ const amt=el(b,'div',r.cents?usd(r.cents):r.d.miles+' mi','fare')
+ el(amt,'small',payments[r.payment]||'Sin tarifa',r.payment==='paid'?'green':'')
+ }
+ const r=open46&&rows.find(r=>r.id===selected)
+ $('detail').hidden=!r
+ if(r&&(!quiet||$('content').dataset.id!==r.id||$('content').dataset.status!==[r.status,r.stage,r.payment,r.waitPayment,r.tipPayment,r.cents,r.tipCents,r.waitCents,r.additional,r.giftCount,r.cancellation?.refund,r.viewedAt,r.acceptedAt,r.changeAt,r.newDestination0,r.newDestination1,r.creditState].join('/')))detail(r)
+}
+async function act(action,r,extra={}){
+ if(busy||loading)return toast('Espera a que termine la actualización.')
+ busy=true;revision++
+ try{const result=await api(action,{id:r.id,...extra})
+ toast(result.sync==='error'?'Guardado. Revisa Calendar.':demo?'Cambio simulado':'Estado actualizado')
+ }catch(e){toast(e.message)}
+ finally{busy=false;await load()}
+}
+const money42=value=>'$'+(value/100).toFixed(2)
+const areas={morning:'Zona de mañana · 77082',downtown:'Zona de día · Downtown',previous:'Fin del viaje anterior',gps:'Ubicación reciente',manual:'Trayecto manual',allowance:'Reserva de millas sin GPS',standby:'Espera en el destino'}
+const sources={live:'TomTom · actual',historical:'TomTom · histórico',tomtom:'TomTom · previsto',model:'Modelo horario',geometry:'Aproximación geográfica',osrm:'OSRM + horario',allowance:'Sin ruta',same:'En el punto',manual:'Manual',standby:'En el destino'}
+const warnings={geometry:'Millas de aproximación estimadas en línea recta con factor vial',route:'Trayecto basado en los datos de la solicitud',pin:'Faltan puntos GPS. Revisa dirección y terminal',short:'Puede faltar tiempo para llegar',previous:'Poco margen desde el viaje anterior',overlap:'Posible cruce de horarios',forecast:'Sin pronóstico verificado',base:'Recogida sin coordenadas',target:'Costo superior al objetivo UberXL',toll:'Ruta con peaje sin importe',severe:'Tiempo adverso · revisar antes de aceptar'}
+const costFields=[
+ ['Tu Grand Highlander',{gas:'Gasolina · $/galón',mpg:'Rendimiento · MPG',maintenance:'Mantenimiento · $/mi',tires:'Neumáticos · $/mi',depreciation:'Depreciación · $/mi',insurance:'Seguro · $/mes',fixed:'Otros gastos fijos · $/mes',monthlyMiles:'Millas totales al mes'}],
+ ['Tiempo y desplazamientos',{change:'Cambio a Downtown · hora CT',minimumHourly:'Mínimo neto · $/hora',hourly:'Objetivo neto · $/hora',startup:'Gasto inicial · $',prep:'Preparación · min',boarding:'Embarque · min',stop:'Por parada · min',airport:'Extra aeropuerto · min',port:'Extra puerto · min',standby:'Espera entre viajes hasta · min',emptyAfter:'Retorno sin cliente · %',fallbackMiles:'Sin GPS · mi de recogida',fallbackMins:'Sin GPS · min de recogida'}],
+ ['Precio y procesamiento',{minimum:'Mínimo por tramo · $',base:'Salida comercial · $',mileRate:'Tarifa por milla · $',minuteRate:'Tarifa por minuto · $',discount:'Descuento XL deseado · %',cardPct:'Stripe · %',cardFixed:'Stripe por cobro · $'}]]
+function field(parent,title,value,min,max,step='any'){
+ const input=el(el(parent,'label',title),'input')
+ input.type='number';input.inputMode='decimal';input.min=min;input.max=max;input.step=step;input.value=value;input.required=true
+ return input
+}
+function settingLine(p,k,v){
+ const a=el(p,'div',null,'bar split');el(a,'span',k);el(a,'b',v)
+}
+let profile
+async function openCosts(){
+ try{
+ const saved=await api('profile')
+ profile=saved.profile
+ const p=$('costBody');p.replaceChildren()
+ const form=el(p,'form'),fields={}
+ const readBack=()=>{
+ const updated={...profile,mode:'itemized',useGPS:opt.checked}
+ for(const k in fields)updated[k]=Number(fields[k].value)
+ return RideModel.config(updated)
+ }
+ const bill=el(form,'div',null,'quoteStrip')
+ const guide=DagmarCompact.fold(form,'Cómo ajustar los costos')
+ el(guide,'p','La mañana empieza en la zona 77082. A partir de la hora de cambio se usa Downtown. Introduce 10.5 para las 10:30. El GPS reciente o una reserva previa pueden sustituir estas zonas.')
+ for(const [name,keys] of costFields){
+ const group=DagmarCompact.fold(form,name)
+ const grid=el(group,'div',null,'inputs42')
+ for(const [k,title] of Object.entries(keys)){
+ const [min,max]=RideModel.bounds[k]
+ fields[k]=field(grid,title,profile[k],min,max)
+ }}
+ el(guide,'small','El precio de gasolina, las millas y los gastos iniciales son referencias. Introduce tus valores reales. Incluye solo gastos adicionales en otros gastos fijos. No sumes la depreciación ni el seguro dos veces.')
+ const txt=el(form,'label',null,'check42'),opt=el(txt,'input')
+ opt.type='checkbox';opt.checked=profile.useGPS
+ el(txt,'span','Permitir una ubicación puntual durante 15 minutos para recogidas próximas. Se envía al servidor de reservas y al proveedor de rutas.')
+ const sandbox=el(form,'details',null,'practice')
+ const title=el(sandbox,'summary','Simular el costo de un viaje')
+ sandbox.className='practice fold45';sandbox.open=false;form.insertBefore(sandbox,bill.nextSibling)
+ el(sandbox,'small','Los valores de ejemplo son ficticios. Escribe los precios de ambas apps para el mismo viaje y horario. Incluye el tráfico en los minutos.')
+ const grid=el(sandbox,'div',null,'inputs42')
+ const when=el(el(grid,'label','Recogida · hora de Houston'),'input')
+ when.type='datetime-local';when.value=central(Date.now()+2*86400000).slice(0,10)+'T13:00'
+ const miles=field(grid,'Con pasajero · mi',20,.5,500)
+ const ride=field(grid,'Con pasajero · min',30,1,1440)
+ const empty=field(grid,'Sin pasajero · mi',3,0,500)
+ const roadTime=field(grid,'Sin pasajero · min',9,0,1440)
+ const toll=field(grid,'Peajes y acceso · $',0,0,1000)
+ const uber=field(grid,'UberXL · $ opcional',demo?48:'',0,99999)
+ const lyft=field(grid,'Lyft XL · $ opcional',demo?44:'',0,99999)
+ uber.required=lyft.required=false
+ const samples=el(sandbox,'div',null,'flex')
+ btn(samples,'Ejemplo XL · $48 y $44',()=>{uber.value=48;lyft.value=44;update()})
+ btn(samples,'Limpiar precios XL',()=>{uber.value=lyft.value='';update()})
+ const compare=el(sandbox,'div',null,'quoteStrip')
+ function simulateTrip(){
+ const profile=readBack(),pickup=when.value
+ if(!RideModel.instant(pickup)){compare.textContent='Revisa la fecha y hora.';return}
+ const sample=RideModel.fare({pickup,market:{uber:Math.round(+uber.value*100),lyft:Math.round(+lyft.value*100)},route:['A','B'],miles:+miles.value,minutes:+ride.value},[{
+ travel:{miles:+miles.value,minutes:+ride.value},approach:{miles:+empty.value,minutes:+roadTime.value},fees:{tolls:+toll.value,parking:0,access:0}
+ }],profile)
+ const morning=Number(pickup.slice(11,13))+Number(pickup.slice(14))/60<profile.change
+ compare.replaceChildren()
+ settingLine(compare,'Zona habitual',morning?'77082':'Downtown')
+ showBalance(compare,sample)
+ const amount=sample.viable?sample.cents:sample.ceiling
+ const fee=Math.round(amount*sample.pct/100+100*sample.fixed)
+ settingLine(compare,sample.viable?'Neto del viaje antes de impuestos':'Neto al tope competitivo',money42(amount-fee-sample.operating))
+ settingLine(compare,'Comisión estimada',money42(fee))
+ settingLine(compare,'Tiempo de operación',sample.minutes+' min')
+ settingLine(compare,'Costo del vehículo',money42(sample.legs[0].vehicle))
+ settingLine(compare,'Gasto inicial',money42(sample.legs[0].startup))
+ }
+ for(const [text,h,mi,mins] of [['Cerca · 3 mi · 9 min','13:00',3,9],['Lejos · 18 mi · 40 min','08:00',18,40]]){
+ btn(samples,text,()=>{when.value=(when.value||central()).slice(0,10)+'T'+h;empty.value=mi;roadTime.value=mins;update()})
+ }
+ const update=()=>{try{simulateTrip();const p=readBack(),u=RideModel.costs(p);bill.textContent='Costo del vehículo · $'+u.unit.toFixed(3)+'/mi · Gasolina $'+u.fuel.toFixed(3)+'/mi · Fijos $'+u.fixed.toFixed(3)+'/mi · Stripe '+p.cardPct+'% + $'+p.cardFixed.toFixed(2)+' por cobro'}catch{bill.textContent='Revisa los valores introducidos.'}}
+ form.oninput=update;update()
+ el(form,'p','Los cambios se aplican a las cotizaciones nuevas y al recalcular las pendientes. Las tarifas aceptadas permanecen fijas.')
+ const save=el(form,'button','Guardar configuración','primary');save.type='submit'
+ form.onsubmit=async e=>{
+ e.preventDefault()
+ try{
+ const updated=readBack();await api('saveProfile',{profile:updated});profile=updated
+ $('costDialog').close();toast('Guardado. Recalcula las solicitudes pendientes para aplicar los cambios.');await load()
+ }catch{toast('Revisa los valores o la conexión.')}
+ }
+ const gps=el(p,'div',null,'flex')
+ if(saved.until)el(p,'small','Ubicación disponible hasta '+central(saved.until).slice(11)+' CT')
+ btn(gps,'Actualizar GPS',()=>{
+ if(demo)return toast('La ubicación real está desactivada en la demo.')
+ if(!profile.useGPS)return toast('Guarda primero la opción de ubicación.')
+ if(!navigator.geolocation)return toast('GPS no disponible.')
+ navigator.geolocation.getCurrentPosition(async pos=>{
+ try{await api('gps',{point:[pos.coords.longitude,pos.coords.latitude]});$('costDialog').close();toast('GPS actualizado durante 15 minutos.')}catch{toast('Error de conexión.')}
+ },()=>toast('No se pudo leer la ubicación.'),{maximumAge:15000,timeout:12000})
+ })
+ btn(gps,'Borrar GPS',async()=>{try{await api('gps',{point:null});$('costDialog').close();toast('GPS borrado.')}catch{toast('No se pudo borrar el GPS.')}})
+ $('costDialog').showModal()
+ }catch(e){toast(e.message)}
+}
+$('costs').onclick=openCosts
+$('dismissCosts').onclick=()=>$('costDialog').close()
+function expenses48(p,q,n){
+ if(!q.v||!n)return
+ const stripe=RideModel.fee(q,n)
+ settingLine(p,'Vehículo, salida y extras',money42(q.operating))
+ settingLine(p,'Stripe estimado · '+q.pct+'% + '+money42(Math.round(q.fixed*100)),money42(stripe))
+ settingLine(p,'Costo total estimado',money42(q.operating+stripe))
+ settingLine(p,'Neto del viaje antes de impuestos',money42(n-q.operating-stripe))
+}
+function showBalance(p,q){
+ const proceeds=q.viable?q.cents:q.ceiling
+ const banner=el(p,'div',null,'status42')
+ el(banner,'small',q.viable?(q.benchmark?'OFERTA COMPETITIVA':'TARIFA ESTIMADA'):'REVISAR RECOGIDA',q.viable?'green':'warn')
+ el(banner,'strong',q.viable?money42(q.cents):'Sin oferta automática')
+ expenses48(p,q,proceeds)
+ const rate=RideModel.hourAt(q,proceeds)
+ settingLine(p,q.viable?'Te quedan por hora':'Neto por hora al tope','$'+rate.toFixed(2))
+ settingLine(p,'Mínimo para $'+q.minimumHourly+'/h',money42(q.floor))
+ settingLine(p,'Meta de $'+q.hourly+'/h',money42(q.aim))
+ if(q.benchmark){
+ settingLine(p,q.historical?'Promedio UberXL':'Menor cotización XL',money42(q.benchmark))
+ if(q.viable)settingLine(p,'Ahorro frente a referencia',money42(q.benchmark-q.cents)+' · '+((1-q.cents/q.benchmark)*100).toFixed(1)+'%')
+ }
+ if(!q.viable){
+ settingLine(p,'Tope competitivo',money42(q.ceiling))
+ settingLine(p,'Faltan para cubrir el mínimo',money42(q.gap))
+ const empty=q.legs.reduce((v,l)=>v+l.approach.minutes+l.reposition.minutes,0)
+ el(p,'small',q.trim<=empty?'Intenta reducir el desplazamiento vacío unos '+q.trim+' min a 25 mph o enlaza otra reserva y recalcula.':'Prueba otro horario, revisa los gastos o rechaza el viaje. Acercarte puede no ser suficiente.','warn')
+ }
+}
+function renderPlan(p,r){
+ const q=r.pricing
+ if(q?.v!==42)return
+ const value=r.cents||q.cents
+ const summary='Costos y tarifa · '+(!r.cents&&!q.viable?'Revisar recogida':money42(value)+' · $'+RideModel.hourAt(q,value).toFixed(2)+'/h netos')
+ const plan=DagmarCompact.fold(p,summary)
+ if(!r.cents&&!q.viable)plan.children[0].className='warn'
+ const section=el(plan,'section',null,'break42')
+ const head=el(section,'div',null,'bar')
+ el(head,'b','Operación · '+q.miles.toFixed(1)+' mi')
+ el(head,'small',q.minutes+' min · '+central(q.at).slice(11)+' CT')
+ const cost=el(section,'div',null,'quoteStrip')
+ if(!r.cents)showBalance(cost,q)
+ else{
+ expenses48(cost,q,r.cents)
+ settingLine(cost,'Precio confirmado',money42(r.cents))
+ settingLine(cost,'Neto estimado por hora','$'+RideModel.hourAt(q,r.cents).toFixed(2))
+ }
+ el(section,'small','Después de costos y procesamiento, antes de impuestos. Verifica las referencias XL del mismo recorrido y horario.')
+ for(const [index,l] of q.legs.entries()){
+ const box=el(section,'details')
+ el(box,'summary',(index?'Vuelta':'Ida')+' · '+money42(l.cents)+' · '+l.totalMins+' min')
+ const label=(k,v)=>settingLine(box,k,v)
+ const line=a=>a.miles.toFixed(1)+' mi · '+a.minutes+' min'
+ label('Inicio de preparación',central(l.depart).replace('T',' ')+' CT')
+ label('Origen',areas[l.origin]);label('Hasta el cliente',line(l.approach));label('Tráfico de recogida',sources[l.approach.source])
+ label('Con pasajero',line(l.travel));label('Tráfico del viaje',sources[l.travel.source])
+ if(l.travel.free)label('Sin congestión',l.travel.free+' min')
+ if(l.travel.historic)label('Duración histórica',l.travel.historic+' min')
+ if(l.travel.live)label('Duración actual',l.travel.live+' min')
+ label('Preparación y embarque',(l.prep+l.load)+' min')
+ label('Espera y paradas',(l.stopMinutes+l.wait)+' min')
+ if(l.reposition.miles)label('Regreso vacío',line(l.reposition))
+ label('Tiempo total',l.totalMins+' min')
+ label('Clima',({clear:'Normal',rain:'Lluvia',unknown:'Sin datos',severe:'Adverso'})[l.weather])
+ for(const [i,a] of (l.weatherData||[]).entries())if(a.summary)el(box,'small',(i?'Destino':'Recogida')+' · '+(a.source==='station'?'Estación':a.source)+' · '+RideWeather.summary(a.summary,'es'))
+ if(l.event)el(box,'small','Evento · '+l.event)
+ label('Ajustes sobre la ruta','+'+l.percent+'%')
+ const names={night:'Noche',weekend:'Fin de semana',holiday:'Festivo',urgent:'Poca antelación',event:'Evento',weather:'Clima'}
+ for(const [k,v] of Object.entries(l.factors))if(v)el(box,'small',names[k]+' +'+v+'%')
+ label('Vehículo',money42(l.vehicle))
+ const n={fuel:'Gasolina',maintenance:'Mantenimiento',tires:'Neumáticos',depreciation:'Depreciación',insurance:'Seguro',fixed:'Otros fijos'}
+ for(const [k,v] of Object.entries(l.components||{}))label(n[k],money42(v))
+ label('Tiempo de trabajo',money42(l.labor));label('Gasto inicial',money42(l.startup));label('Peajes y otros',money42(l.extras))
+ label('Stripe estimado',money42(l.processing))
+ if(l.ref)label('UberXL histórico',money42(l.ref[3]))
+ for(const warning of [...new Set(l.flags)])el(['previous','short','pin'].includes(warning)?p:section,'small',(index?'Vuelta':'Ida')+' · '+warnings[warning],'warn')
+ }
+}
+function editRoute(p,r){
+ if(r.status!=='pending')return
+ const box=el(p,'details',null,'overrides')
+ el(box,'summary','Peajes, gastos y desplazamiento')
+ const fields=[]
+ const xl=el(box,'div',null,'inputs42')
+ const uber=field(xl,'UberXL total · $',r.pricing?.market?.uber/100||'',0,99999)
+ const lyft=field(xl,'Lyft XL total · $',r.pricing?.market?.lyft/100||'',0,99999)
+ uber.required=lyft.required=false
+ el(box,'small','Anota ofertas actuales que incluyan las mismas paradas y ambos tramos. En blanco si no están disponibles.')
+ for(const [i,time] of [r.d.pickup,r.d.back].filter(Boolean).entries()){
+ const l=r.pricing?.legs?.[i],f=l?.fees||{}
+ el(box,'b',i?'Vuelta':'Ida')
+ const group=el(box,'div',null,'inputs42')
+ const tolls=field(group,'Peajes · $',f.tolls||0,0,1000)
+ const parking=field(group,'Estacionamiento · $',f.parking||0,0,1000)
+ const access=field(group,'Otros cargos · $',f.access||0,0,1000)
+ const check=el(box,'label',null,'check42'),manual=el(check,'input');manual.type='checkbox';manual.checked=l?.origin==='manual'
+ el(check,'span','Introducir el desplazamiento hasta el cliente')
+ const approach=el(box,'div',null,'inputs42')
+ const miles=field(approach,'Millas',l?.approach?.miles||0,0,500)
+ const minutes=field(approach,'Minutos',l?.approach?.minutes||0,0,1440)
+ manual.onchange=()=>approach.hidden=!manual.checked;manual.onchange()
+ fields.push({tolls,parking,access,manual,miles,minutes})
+ }
+ btn(box,'Recalcular con estos datos',()=>{
+ const overrides=fields.map(o=>Object.fromEntries(Object.entries(o).map(([k,x])=>[k,k==='manual'?x.checked:Number(x.value)])))
+ overrides[0].market={uber:Math.round(+uber.value*100),lyft:Math.round(+lyft.value*100)}
+ act('reprice',r,{overrides})
+ },'primary')
+}
+
+let eventsChecked=0,lastOutlook=0,outlookRef='',outlookResult
+function refreshOutlook(){
+ const dest=$('rideOutlook'),r=rows.find(a=>a.id===selected)
+ if(!r||!dest||view>2||r.status==='cancelled'||r.stage==='done')return
+ if(demo){RideOutlook.render(dest,RideOutlook.make(r.d,r.pricing?.legs,[],[]));return}
+ if(r.id===outlookRef&&Date.now()-lastOutlook<30000){RideOutlook.render(dest,outlookResult);return}
+ if(outlookRef!==r.id)outlookResult=null
+ lastOutlook=Date.now();outlookRef=r.id
+ api('outlook',{id:r.id}).then(result=>{
+ if(outlookRef!==r.id)return
+ outlookResult=result.outlook
+ if(selected===r.id)RideOutlook.render($('rideOutlook'),outlookResult)
+ }).catch(()=>{if(selected===r.id&&$('rideOutlook')){$('rideOutlook').hidden=false;$('rideOutlook').textContent='Previsión no disponible.'}})
+}
+function detail(r){
+ if($('waiting47').open)$('waiting47').close()
+ let p=$('content');const root=p,d=r.d
+ p.dataset.id=r.id;p.dataset.status=[r.status,r.stage,r.payment,r.waitPayment,r.tipPayment,r.cents,r.tipCents,r.waitCents,r.additional,r.giftCount,r.cancellation?.refund,r.viewedAt,r.acceptedAt,r.changeAt,r.newDestination0,r.newDestination1,r.creditState].join('/')
+ p.replaceChildren()
+ $('ref46').textContent='Ref. '+r.id.slice(0,8)
+ const bar=el(root,'div',null,'bar head46'),summary46=el(bar,'div')
+ el(summary46,'span',state(r),'badge '+(active(r)?'good':'amber'))
+ el(summary46,'h2',d.name)
+ const sum46=el(bar,'div',null,'fare46')
+ el(sum46,'b',r.cents?usd(r.cents):d.estimate)
+ el(sum46,'small',r.cents?payments[r.payment]:'Estimado')
+ el(p,'small',d.pickup.replace('T',' ')+' CT'+(d.back?' · Vuelta '+d.back.replace('T',' '):''))
+ el(p,'small',d.miles+' mi · '+d.minutes+' min por trayecto'+(d.back?' · Ida y vuelta':''))
+ if(r.payment==='review')el(p,'p','Pago en revisión. Comprueba el cobro antes de salir.','warn')
+ actions48(p,r)
+ showWait(p,r)
+ if(['arrived','return_arrived'].includes(r.stage)&&active(r)&&r.payment!=='review')btn(p,actions[r.stage],()=>{if(confirm('¿Iniciar el viaje y detener la espera?'))act('advance',r,{stage:r.stage})},'primary')
+ if(active(r)){
+ const a=actions[r.stage||'waiting']
+ if(r.stage&&a&&r.payment!=='review'&&!['arrived','return_arrived'].includes(r.stage))btn(p,r.stage==='riding'&&d.back?'Terminar ida':a,()=>{if(confirm('¿Actualizar el viaje? '+a))act('advance',r,{stage:r.stage})},'primary')
+ }
+ const outlook=el(p,'div',null,'outlook');outlook.id='rideOutlook';outlook.hidden=true;refreshOutlook()
+ const timeline=el(root,'div',null,'schedule46')
+ const tabs=el(root,'div',null,'tabs46')
+ tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Secciones de la reserva')
+ const panels=['Viaje','Cobro','Cliente'].map((name,i)=>{
+ name=desk48('inner',i)
+ const panel=el(root,'section',null,'pane46')
+ panel.id='section46-'+i;panel.setAttribute('aria-label',name)
+ const control=btn(tabs,name,()=>{tab46=i;select46();tabs.scrollIntoView?.({block:'nearest'})})
+ control.setAttribute('aria-controls',panel.id)
+ return panel
+ })
+ function select46(){
+ panels.forEach((x,i)=>{x.hidden=i!==tab46;tabs.children[i].setAttribute('aria-pressed',String(i===tab46))})
+ }
+ select46()
+ p=panels[0]
+ const guest=el(p,'div',null,'guest43')
+ const stops=Math.max(0,d.route.length-2)
+ el(guest,'b',(d.passengers??'—')+(+d.passengers===1?' pasajero':' pasajeros')+' · '+(d.bags??'—')+(+d.bags===1?' maleta':' maletas')+(stops?' · '+stops+(stops===1?' parada':' paradas'):''))
+ if(d.flight)el(guest,'p','Vuelo / crucero · '+d.flight)
+ if(d.notes)el(guest,'p',d.notes)
+ showComfort(guest,d)
+
+ const route=el(p,'section',null,'route journey47')
+ const heading=el(route,'div',null,'tripBar47')
+ el(heading,'b','Google Maps')
+ const titles=el(heading,'div',null,'switch47'),path=el(route,'div',null,'pathList47')
+ const controls=el(route,'div',null,'tripButtons47')
+ const actionsRow=el(p,'div',null,'flex nav45')
+ const phone=d.phone.replace(/[^0-9+]/g,'')
+ link(actionsRow,'Llamar','tel:'+phone)
+ link(actionsRow,'SMS','sms:'+phone)
+ const mapFold=DagmarCompact.fold(p,'Mapa del trayecto')
+ const gps=DagmarCompact.fold(mapFold,'Coordenadas')
+ function drawDirections(reverse){
+ const way=d.route.map((name,i)=>({name,xy:d.gps?.[i]}))
+ if(reverse)way.reverse()
+ toggles.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===Number(reverse))))
+ path.replaceChildren();controls.replaceChildren()
+ gps.hidden=!way.some(x=>RideMaps.valid(x.xy))
+ for(const n of Array.from(gps.children).slice(1))n.remove()
+ way.forEach(({name,xy},i)=>{
+ const point=el(path,'div',null,'stop')
+ const label=!i?'Recogida':i===way.length-1?'Destino':'Parada '+i
+ const text=el(point,'div')
+ el(text,'small',label)
+ el(text,'b',name)
+ if(i>0&&i<way.length-1){
+ const go=RideMaps.anchor(point,'Ir',RideMaps.directions([way[i]],true),'leg47')
+ go?.setAttribute('aria-label','Navegar a la parada '+i+' en Google Maps')
+ }
+ if(RideMaps.valid(xy))el(gps,'small',name+' · '+RideMaps.coord(xy))
+ })
+ const riding=!!r.stage?.endsWith('riding')&&reverse===!!returning(r)
+ const pickup=RideMaps.anchor(controls,'Ir a recoger',RideMaps.directions([way[0]],true),riding?'':'primary')
+ pickup?.setAttribute('aria-label','Navegar hasta la recogida en Google Maps')
+ const dest=RideMaps.anchor(controls,'Ir al destino',RideMaps.directions([way.at(-1)],true),riding&&way.length===2?'primary':'')
+ dest?.setAttribute('aria-label','Navegar directamente al destino en Google Maps')
+ const parts=RideMaps.sections(way)
+ parts.forEach(({url},i)=>RideMaps.anchor(controls,parts.length>1?'Tramo '+(i+1):'Ver ruta',url,'preview47'))
+ if(!parts.length)el(controls,'small','Revisa la dirección antes de salir.')
+ }
+ const toggles=d.back?['Ida','Regreso'].map((label,i)=>btn(titles,label,()=>changeMap(!!i))):[]
+ drawDirections(!!returning(r))
+ const changeMap=rideMap(mapFold,r,drawDirections)
+ if(mapFold.lastElementChild)mapFold.append(gps)
+ prepareRoom(p,r,panels[2],timeline)
+ if(r.status==='pending'||r.status==='awaiting_payment'||r.waitPayment==='due'){
+ const quick=btn(p,r.status==='pending'?'Revisar tarifa y aprobar →':r.status==='awaiting_payment'?'Ver enlace de pago →':'Revisar saldo →',()=>{tab46=1;select46();tabs.children[1].focus();tabs.scrollIntoView?.({block:'nearest'})},'primary')
+ quick.className='primary quick46'
+ }
+ p=panels[1]
+ renderPlan(p,r)
+ const money=el(p,'section',null,'money'),line=el(money,'div',null,'bar')
+ el(line,'strong',r.cents?usd(r.cents):d.estimate)
+ el(line,'span',r.cents?payments[r.payment]:'Estimación del cliente','badge '+(r.payment==='paid'?'good':'amber'))
+ const due45=Ledger.totals(Ledger.legs(r)).due
+ if(!r.cents&&r.tipCents)el(money,'small','Propina · '+usd(r.tipCents))
+ const receipt=DagmarCompact.fold(money,(r.status==='pending'?'Desglose y recálculo':'Desglose')+(r.cents&&due45?' · Pendiente '+usd(due45):''))
+ receipt43(receipt,r)
+ if(r.status!=='cancelled'&&!r.cents){
+ if(r.status==='pending')btn(receipt,'Actualizar ruta y costos',()=>act('reprice',r,{overrides:!r.pricing.v?[]:r.pricing.legs.map(l=>({...l.fees,market:r.pricing.market,manual:l.origin==='manual',minutes:l.approach.minutes,miles:l.approach.miles}))}))
+ const plan=r.pricing
+ if(plan){
+ if(!plan.v)el(money,'small','Estimación anterior · '+usd(plan.cents)+'. Recalcula para actualizar.')
+ const ref=plan.v?null:plan.legs[0].ref
+ if(ref)el(money,'small','UberXL histórico · '+ref[0]+' · '+usd(ref[3]))
+ }
+ const form=el(money,'div',null,'flex'),lbl=el(form,'label','Tarifa sin propina · USD ')
+ const amount=el(lbl,'input');amount.dataset.id=r.id;amount.id='amount';amount.inputMode='decimal';amount.placeholder='0.00';amount.maxLength=9;const previewRate=el(money,'small','')
+ amount.oninput=()=>{
+ if(!plan?.v)return
+ const cents=Math.round(100*Number(amount.value.replace(',','.')))
+ previewRate.textContent=cents?'Neto estimado · $'+RideModel.hourAt(plan,cents).toFixed(2)+'/h'+' · Stripe '+money42(RideModel.fee(plan,cents))+(cents<plan.floor?' · No cubre el mínimo':cents>plan.ceiling?' · Supera el tope competitivo':''):''
+ }
+ if(plan?.viable)btn(form,'Usar sugerido',()=>{amount.value=(plan.cents/100).toFixed(2);amount.oninput()})
+ btn(form,r.status==='pending'?'Aprobar y solicitar pago':'Fijar total',()=>{
+ const val=amount.value.trim().replace(',','.'),cents=Math.round(Number(val)*100)
+ if(!/^\d{1,6}(\.\d{1,2})?$/.test(val)||cents<50||cents>99999999)return toast('Indica un total válido en USD.')
+ if(plan&&cents<plan.floor)return toast('Total mínimo '+usd(plan.floor))
+ if(plan?.v&&cents>plan.ceiling&&!confirm('Este precio supera el tope competitivo. ¿Quieres enviar una oferta manual para revisión del pasajero?'))return
+ approve44(r,cents)
+ },'primary')
+ el(money,'small','Verifica disponibilidad, ruta, regreso y total antes de aceptar.')
+ }else if(['confirmed','awaiting_payment'].includes(r.status)||r.waitCents){
+ if(r.status==='awaiting_payment'){
+ el(money,'p',['Pendiente de pago · 30 min sugeridos','Payment pending · 30 min suggested','En attente du paiement · 30 min conseillées','Pagamento pendente · 30 min sugeridos','Zahlung offen · 30 Min. empfohlen'][Math.max(0,RideSuite.langs.indexOf(locale48()))]+' · '+({sms:'App + SMS',email:'App + email'}[r.d.comm]||'App'),'warn')
+ if(demo&&!r.demo)btn(money,'Simular pago verificado',()=>act('simulatePaid',r),'primary')
+ }
+ const group=el(money,'div',null,'flex')
+ if(r.access){
+ const url=location.origin+(r.status==='awaiting_payment'?'/payment.html#':'/myreservations.html#')+r.access
+ btn(group,'Copiar enlace privado',async()=>{if(demo)return toast('Enlace simulado');try{await navigator.clipboard.writeText(url);toast('Enlace copiado')}catch{prompt('Enlace para tu pasajero',url)}})
+ const openBalance=!r.holdMax&&r.waitCents&&r.waitPayment==='due'&&['done','return_wait'].includes(r.stage)
+ const body=encodeURIComponent('Dagmar Rides · '+(openBalance?'Saldo de espera / Waiting time '+usd(r.waitCents):'Reserva / Booking '+usd(r.cents+(r.tipKind==='booking'?r.tipCents:0)))+' USD · '+url)
+ link(group,openBalance?'Enviar saldo por SMS':'Enviar por SMS','sms:'+phone+(/iPhone|iPad/.test(navigator.userAgent)?'&':'?')+'body='+body)
+ }
+ if(r.payment==='review'&&r.holdMax&&!r.authAt&&r.status==='awaiting_payment')btn(group,'Reabrir pago tras liberación',()=>{if(confirm('Se verificará en Stripe que la autorización quedó cancelada sin cobro. ¿Reabrir el pago?'))act('retryPrepay',r)})
+ if(r.payment==='review')el(money,'p','Verifica el pago y la autorización en Stripe antes de salir.','warn')
+ if(r.session||r.tipSession||r.waitSession)btn(group,'Verificar Stripe',()=>act('check',r))
+ if(r.payment==='paid')el(receipt,'small','El total es bruto, antes de las comisiones de Stripe.')
+ if(!settings.stripe&&!demo)el(money,'small','La pasarela de pago aún no está configurada.')
+ }
+ editRoute(p,r)
+ p=panels[2]
+ const details=DagmarCompact.fold(p,'Contacto, tarifa y sincronización')
+ link(el(details,'p'),d.email,'mailto:'+encodeURIComponent(d.email));el(details,'p',d.phone)
+ el(details,'pre',[d.details,'Solicitud · '+central(r.created).replace('T',' '),'ID · '+r.id,'Calendar · '+r.sync+' / Aviso · '+r.push,r.session?'Stripe · '+r.session:'',r.intent?'Pago · '+r.intent:''].filter(Boolean).join('\n'))
+ if(['confirmed','cancelled'].includes(r.status))btn(details,'Sincronizar Calendar',()=>act('sync',r))
+ p=panels[1]
+ if(r.who){el(p,'p','Canceló '+(r.who==='driver'?'el conductor':r.who==='absence'?'por ausencia registrada':'el pasajero')+' · Retención '+usd(r.fee)+(r.holdMax?' · Importe sin capturar ':' · Devolución ')+usd(r.holdMax&&r.holdTarget!=null?r.holdMax-r.holdTarget:r.refund)+' · '+({none:'Sin pago',requested:'Solicitada',release:'Liberación en trámite',succeeded:'Procesada',review:'Revisar en Stripe',pending:'Pendiente'}[r.refundState]))
+ if(r.refundState==='requested'||r.refundState==='pending')btn(p,'Revisar devolución',()=>act('refund',r))
+ if(r.refund_id)el(p,'small',r.refund_id)}
+ if(r.arrived)el(p,'small','Llegada registrada · '+central(r.arrived).replace('T',' ')+' CT')
+ if(r.absence)btn(p,'Registrar ausencia',()=>{
+ const latest=rows.find(x=>x.id===r.id)
+ if(!latest?.absence)return toast('Actualiza el viaje antes de continuar.')
+ if(confirm('Confirmo que llegué al punto, esperé al menos '+Math.max(10,latest.d.grace?.[returning(latest)?1:0]||0)+' minutos desde la hora prevista o mi llegada (la posterior), intenté contactar al pasajero y no se presentó. Se retendrán '+usd(latest.absence.fee)+' y se devolverán '+usd(latest.absence.refund)+'. ¿Continuar?'))act('absence',latest,{attested:true,fee:latest.absence.fee,refund:latest.absence.refund})
+ },'warn')
+ p=panels[0]
+ const ops=el(p,'div',null,'flex ops46')
+ if(r.status!=='cancelled'&&r.stage!=='done'&&r.payment!=='review'){
+ if(RideWait.current(r)?.stopped===false&&['arrived','return_arrived'].includes(r.stage))return
+ if(!demo&&!r.cancellation&&r.access)el(p,'small','Viaje iniciado o pago en revisión. Comprueba el caso antes de modificarlo.')
+ else btn(ops,r.status==='pending'?'Rechazar solicitud':'Cancelar viaje',()=>{const refund=r.cancellation?.refund||0;if(confirm('¿Cancelar la reserva? Se devolverán '+usd(refund)+' al pasajero por los tramos no iniciados. Avisa al pasajero.'))act('cancelled',r,{fee:0,refund})},'warn')
+ }else if(r.status==='cancelled')btn(ops,'Eliminar datos',()=>{if(confirm('¿Eliminar definitivamente esta reserva?'))act('delete',r)},'warn')
+}
+async function feed(manual){
+ eventsChecked=Date.now()
+ $('feedSummary45').textContent=$('feedInfo').textContent='Consultando agenda…'
+ try{
+ const fallback={feeds:[],ops:{port:globalThis.portSnapshot}}
+ const additional=async()=>demo?fallback:manual?await api('refresh'):await (await fetch('/events',{cache:'no-store'})).json()
+ const [data]=await Promise.all([additional().catch(()=>({...fallback,error:true})),RideAgenda.load(manual,null,!demo)])
+ const stamp=RideAgenda.stamp(central,'actualización pendiente')
+ RideAgenda.links($('sources47'))
+ $('feedInfo').textContent=stamp+(data.error?' · Conexión pendiente':data.configured?' · Ticketmaster · '+data.feeds.map(f=>f.city+' '+(f.fresh?central(f.fresh).replace('T',' '):'sin datos')+(f.stale?' · revisar conexión':'')).join(' / '):'')
+ const today=central().slice(0,10)
+ events=RideAgenda.rows([...(globalThis.baseEvents47||[]),...data.feeds.flatMap(f=>f.events)].filter(e=>!e.oculto&&e.fecha>=today),today)
+ {
+ const ops=data.ops||{}
+ const port=ops.port
+ if(port)for(const row of port.days)if(row.fecha>=central().slice(0,10))events.push({...row,nombre:row.buques.join(' / '),hora_inicio:'',ciudad:'Galveston',recinto:'Port of Galveston'})
+ events.sort((a,b)=>(a.fecha+a.hora_inicio).localeCompare(b.fecha+b.hora_inicio))
+ $('feedInfo').textContent+=' · Picos estimados CT · IAH y HOU 06–09 / 16–20 · Puerto 07–15'
+ if(port)$('feedInfo').textContent+=' · Puerto '+central(port.fresh).replace('T',' ')+(port.stale?' (anterior)':'')
+ if(ops.faa&&!ops.faa.stale)for(const name of ['IAH','HOU'])$('feedInfo').textContent+=' · FAA '+name+' '+central(ops.faa.at).slice(11)+' · '+(ops.faa.alerts[name].join(' / ')||'sin aviso general')
+ }
+ const alerts=['IAH','HOU'].filter(k=>data.ops?.faa?.alerts?.[k]?.length)
+ $('feedSummary45').textContent=alerts.length?'Avisos FAA · '+alerts.join(' y '):!data.configured?'Calendarios municipales y puerto':data.feeds.some(f=>f.stale)?'Hay datos anteriores':'Horarios y sincronización'
+ renderEvents()
+ }catch{$('feedSummary45').textContent=$('feedInfo').textContent='No se pudo actualizar.'}
+}
+let cap45=6
+function renderEvents(){
+ const box=$('shows'),q=$('find').value.toLowerCase();box.replaceChildren()
+ const result=events.filter(e=>[e.ciudad,e.recinto,e.nombre,e.fecha].join(' ').toLowerCase().includes(q))
+ for(const e of result.slice(0,cap45)){
+ const a=el(box,'div',null,'row'),d=el(a,'div')
+ el(d,'small',e.fecha+' · '+(e.hora_inicio||'Hora por confirmar')+' CT','green');el(d,'b',e.nombre);el(d,'small',[e.recinto,e.ciudad,e.origen].filter(Boolean).join(' · '))
+ RideMaps.anchor(a,'Google Maps',RideMaps.query(e.recinto+', '+e.ciudad+', TX'))
+ }
+ if(result.length>cap45)btn(box,'Ver más ('+(result.length-cap45)+')',()=>{cap45+=6;renderEvents()})
+ if(!box.children.length)el(box,'p','Sin eventos disponibles para esta búsqueda.')
+}
+$('find').oninput=()=>{cap45=6;renderEvents()};$('refresh').onclick=()=>feed(true)
+$('close').onclick=goBack46
+$('search').oninput=()=>renderList()
+$('reload').onclick=()=>view===3?feed(false):load()
+for(const evt of ['pointerdown','keydown','touchstart'])addEventListener(evt,()=>{last=Date.now()},{passive:true})
+function update(){if(demo||!token)return;if(Date.now()-last>=900000)return out();if(!document.hidden){load(true);if(view===3&&Date.now()-eventsChecked>120000)feed(false);refreshOutlook();refreshRoom()}}
+if(typeof globalThis.matchMedia==='function'){
+ const lang48=$('driverLang48')
+ try{lang48.value=localStorage.getItem('driverLang48')||DagmarDevice.language()}catch{}
+ RideSuite.init(lang48,'driver',demo?'':location.origin)
+ lang48.onchange=()=>{document.documentElement.lang=lang48.value;try{localStorage.setItem('driverLang48',lang48.value)}catch{}if(!$('app').hidden)draw()}
+ if(demo&&typeof BroadcastChannel==='function'){
+ const ch=new BroadcastChannel('rides-preview-48')
+ ch.onmessage=({data})=>{
+ const r=samples.find(a=>a.id==='DR-00004')
+ if(!r||!['seen','accepted','paid','held','change'].includes(data?.kind))return
+ if(data.kind==='seen')r.viewedAt=Date.now()
+ if(data.kind==='accepted')r.acceptedAt=Date.now()
+ if(data.kind==='change'){r.changeAt=Date.now();r.changeRequest='Cambio de ejemplo'}
+ if(['paid','held'].includes(data.kind)){r.payment=data.kind;r.status='confirmed';r.paid=Date.now()}
+ load()
+ }
+ }
+}
+initialFilters()
+if(!demo){setInterval(update,5000);window.addEventListener('online',update);document.addEventListener('visibilitychange',update);if('serviceWorker' in navigator)navigator.serviceWorker.register('/driver-sw.js',{scope:'/'}).catch(()=>{})}
+else{$('mode').textContent='DEMO';load()
+ if(typeof globalThis.matchMedia==='function')RidePreview.watch.add(()=>load(true))
+}
