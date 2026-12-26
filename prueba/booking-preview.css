@@ -24,6 +24,35 @@ nav button.active svg{transform:translateY(-2px) scale(1.1)}
 @media(hover:hover){.row:hover,.day43:hover,.kpi:hover{transform:translateY(-2px);box-shadow:0 12px 26px #0002}}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+.mapWrap .roadBar{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,92px),1fr));gap:7px;margin-top:10px}
+.mapWrap .roadBar:empty,.mapWrap .roadNotice:empty{display:none}
+.mapWrap .roadBar .roadCard{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;min-width:0;border:1px solid #86adca4f;border-radius:14px;color:inherit;background:#91b9ca10;min-height:66px;padding:10px;font-variant-numeric:tabular-nums;transition:background .22s,border-color .22s,transform .22s;text-align:start;white-space:normal}
+.mapWrap .roadBar button.roadCard:not(:disabled):hover{transform:translateY(-2px);border-color:#60a9ba}
+.mapWrap .roadBar .current{opacity:1;border-color:#50dbbe;background:#42e3bb1c;color:#75efd6}
+.light .mapWrap .roadBar .current{background:#e3fbf5;color:#066455;border-color:#2ca58d}
+.mapWrap .roadCard span,.mapWrap .roadCard small{font-size:11px;line-height:1.35;margin:0;color:inherit}
+.mapWrap .roadCard b{font-size:17px;line-height:1.2;color:inherit}
+.mapWrap .roadBar .roadCard:only-child{min-height:46px;display:flex;flex-flow:row wrap;align-items:center;justify-content:space-between;padding-inline:13px}
+.mapWrap .roadBar[aria-busy=true]{opacity:.65}
+.mapWrap .roadNotice{display:block;color:#f7ca8b}
+.light .mapWrap .roadNotice{color:#905215}
+.mapWrap .bar,.mapWrap .bar .flex{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.mapWrap .bar>.flex{justify-content:flex-start}
+.mapWrap .rideMap .mapCredit{max-width:100%;background:#061524da;color:#fff;font-size:11px}
+.mapWrap .rideMap .mapTools button{min-width:36px;min-height:36px}
+.mapWrap small{overflow-wrap:anywhere}
+@media(max-width:460px){.mapWrap .bar>b{font-size:14px}.mapWrap .bar .flex button{font-size:12px;padding:8px}.mapWrap .roadBar{grid-template-columns:repeat(auto-fit,minmax(min(100%,78px),1fr))}.mapWrap .roadBar .roadCard{padding:8px}.mapWrap .roadBar .roadCard b{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.mapWrap *{transition:none!important;animation:none!important}}
+html.light #content .mapWrap .roadBar .roadCard.current,html.light #detail50 .mapWrap .roadBar .roadCard.current{background:#ddfaf3;border-color:#10957f;color:#075a50;box-shadow:inset 0 0 0 1px #10957f}
+html.light #content .mapWrap button.chosenMap,html.light #detail50 .mapWrap button.chosenMap{background:#075b51;color:white;border-color:#075b51}
+html.light #content .mapWrap .green{display:block;color:#365b6b;background:none;padding:0}
+html.light #content .mapWrap a.mapCredit,html.light #detail50 .mapWrap a.mapCredit{background:#ffffffde;color:#163544;padding:3px 5px;border-radius:4px}
+.mapWrap .rideMap svg{pointer-events:none}
+.mapWrap .rideMap .mapTools button:focus-visible,.mapWrap .roadCard:focus-visible{outline:3px solid #fcaa3e;outline-offset:2px}
+.mapWrap .rideMap svg text{font-family:system-ui,sans-serif}
+.mapWrap .roadBar button.roadCard{cursor:pointer}
+.mapWrap .roadBar button.roadCard[disabled]{cursor:default}
+
 /* The banner is nonmodal so the driver can finish the current action. */
 .suite48 #alerts51{position:relative;isolation:isolate}
 .suite48 #alerts51::after{content:'';position:absolute;right:6px;top:5px;width:8px;height:8px;border-radius:100%;background:#f5b65e;border:1.5px solid #112739}

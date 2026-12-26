@@ -658,10 +658,10 @@ globalThis.RideRoom=(()=>{
  const msg={
  share:'Compartir mi ubicación|Share my location|Partager ma position|Compartilhar localização|Standort teilen',
  stop:'Dejar de compartir|Stop sharing|Arrêter le partage|Parar de compartilhar|Freigabe beenden',
- where:'Punto de encuentro|Meet-up|Point de rencontre|Ponto de encontro|Treffpunkt',
- prompt:'Tu posición se verá en el enlace privado y el panel del conductor durante la recogida. Mantén esta pantalla abierta. Los puntos caducan en 45 s. ¿Compartir?|Your location will be visible in the private link and driver panel at pickup. Keep this screen open. Pins expire in 45 s. Share?|Position visible sur le lien privé et par le chauffeur. Gardez cette page ouverte. Expiration après 45 s. Partager ?|Seu local aparecerá no link privado e no painel. Mantenha a tela aberta. Expira em 45 s. Compartilhar?|Position über privaten Link und beim Fahrer sichtbar. Seite offen lassen. Ablauf nach 45 s. Teilen?',
+ where:'Ubicación en el mapa|Location on map|Position sur la carte|Localização no mapa|Standort auf der Karte',
+ prompt:'El conductor y el pasajero podrán ver tu ubicación en esta reserva mientras la pantalla esté abierta. Caduca en 45 s. ¿Compartir?|Your driver and rider can see your position while this screen is open. It expires in 45 s. Share?|Position visible dans cette course sur cet écran. Expiration après 45 s. Partager ?|A posição fica visível nesta viagem enquanto a tela estiver aberta. Expira em 45 s. Compartilhar?|Standort bei geöffnetem Bildschirm für diese Fahrt teilen? Er verfällt nach 45 s.',
  live:'Ubicación compartida · en esta pantalla|Sharing while this screen is open|Partage actif sur cet écran|Compartilhando nesta tela|Standortfreigabe aktiv',
- window:'Disponible desde una hora antes de la recogida hasta iniciar el trayecto, máximo 90 min después de la hora prevista.|Available from 1 hour before pickup until boarding, up to 90 minutes after pickup time.|Disponible de 1 h avant la prise en charge jusqu’au départ, 90 min de retard maximum.|Disponível de 1 h antes do embarque até a partida, no máximo 90 min depois do horário.|Ab 1 Stunde vor Abholung bis zum Einstieg, höchstens 90 Min. nach der Abholzeit.',
+ window:'Disponible desde una hora antes de la recogida hasta 90 min después y durante el viaje.|Available from 1 hour before to 90 min after pickup time and during the ride.|Disponible de 1 h avant à 90 min après le départ prévu et pendant la course.|Disponível de 1 h antes a 90 min após a hora marcada e durante a viagem.|Ab 1 Stunde vor bis 90 Min. nach Abholzeit und während der Fahrt verfügbar.',
  offline:'Sin ubicación reciente|No recent location|Aucune position récente|Sem localização recente|Kein aktueller Standort',
  gps:'Revisa el permiso de ubicación y la conexión.|Check location access and connectivity.|Vérifiez les autorisations et le réseau.|Verifique a permissão e a conexão.|Standortfreigabe und Netzwerk prüfen.',
  driver:'Conductor|Driver|Chauffeur|Motorista|Fahrer',
@@ -674,7 +674,7 @@ globalThis.RideRoom=(()=>{
  points:'puntos|points|points|pontos|Punkte',
  deal:'Descuento de lealtad|Loyalty discount|Remise fidélité|Desconto de fidelidade|Treuerabatt',
  goal:'5 puntos · $5 en tarifas elegibles|5 points · $5 on eligible fares|5 points · 5 $ sur les tarifs éligibles|5 pontos · US$ 5 nas tarifas elegíveis|5 Punkte · 5 $ bei passenden Tarifen',
- demo:'Ejemplo · ubicaciones simuladas|Demo · simulated locations|Démo · positions simulées|Demo · localizações simuladas|Demo · simulierte Standorte',
+ demo:'Solo en este dispositivo · No se comparte con otra persona|On this device only · Not shared with others|Sur cet appareil uniquement · Non partagée|Apenas neste dispositivo · Não compartilhada|Nur auf diesem Gerät · Nicht geteilt',
  wallet:'Tarjeta, Apple Pay o Google Pay si están disponibles en Stripe Checkout.|Card, Apple Pay or Google Pay when available at Stripe Checkout.|Carte, Apple Pay ou Google Pay si disponibles sur Stripe Checkout.|Cartão, Apple Pay ou Google Pay quando disponíveis no Stripe Checkout.|Karte, Apple Pay oder Google Pay je nach Verfügbarkeit bei Stripe Checkout.',
  gifts:'Propinas adicionales|Additional tips|Pourboires supplémentaires|Gorjetas adicionais|Weitere Trinkgelder',
  warning:'Si cancelas, las propinas anticipadas no se devuelven, incluso con tarifa de cancelación de $0. Si cancela el conductor se devuelven.|Prepaid tips are nonrefundable if you cancel, even with a $0 fee. Driver cancellations refund tips.|Si vous annulez, les pourboires ne sont pas remboursés, même sans frais. Remboursés si le chauffeur annule.|Se você cancelar, gorjetas não são reembolsadas, mesmo sem taxa. São devolvidas se o motorista cancelar.|Bei eigener Stornierung keine Trinkgelderstattung, auch ohne Gebühr. Bei Absage durch den Fahrer erfolgt die Erstattung.',
@@ -688,36 +688,41 @@ globalThis.RideRoom=(()=>{
  if(tag==='button')e.type='button'
  parent.append(e);return e
  }
+ msg.local='Ver mi ubicación|Show my location|Voir ma position|Ver minha localização|Standort anzeigen'
+ msg.hide='Ocultar ubicación|Hide my location|Masquer ma position|Ocultar localização|Standort ausblenden'
  let session=null
+ function publish(root,id,rows){
+  root.ridePins={id,rows}
+  for(const m of document.querySelectorAll?.('.mapWrap')||[])if(m.rideId===id)m.drawPins?.(rows)
+ }
  function stop(){
  if(!session)return
  const s=session;session=null;clearInterval(s.timer)
  if(s.watch!=null)navigator.geolocation.clearWatch(s.watch)
  if(!s.demo)s.work.catch(()=>{}).then(()=>s.api({stop:true})).catch(()=>{})
- s.button.textContent=s.t('share');s.note.textContent='';s.button.setAttribute('aria-pressed','false')
+ s.clear?.();s.button.textContent=s.t(s.demo?'local':'share');s.note.textContent=s.demo?s.t('demo'):'';s.button.setAttribute('aria-pressed','false')
  }
  globalThis.addEventListener?.('pagehide',stop)
  document.addEventListener?.('visibilitychange',()=>{if(document.hidden)stop()})
  function location(root,config,db){
  const {lang,api,side,demo,id}=config,t=k=>tr(lang,k)
- if(!db?.allowed){if(session?.id===id)stop();root.replaceChildren();root.room=null;root.hidden=!db;if(db)node(root,'small',t('window'));return}
- const sid=id+'/'+db.leg
+ if(!db?.allowed){if(session?.id===id)stop();publish(root,id,[]);root.replaceChildren();root.room=null;root.hidden=!db;if(db)node(root,'small',t('window'));return}
+ const sid=id+'/'+db.leg+'/'+db.phase
  if(session&&session.sid!==sid)stop()
  root.hidden=false
  if(!root.room||root.room.key!==sid+lang){
  root.replaceChildren()
  node(root,'b',t('where'))
  const note=node(root,'small',demo?t('demo'):'')
- const button=node(root,'button',t('share'),'share44')
+ const button=node(root,'button',t(demo?'local':'share'),'share44')
  const targets=node(root,'div')
  const room={sid,id,button,note,t,api,demo,work:Promise.resolve(),key:sid+lang,targets}
- root.room=room
+ root.room=room;room.clear=()=>{if(root.room===room)show([])}
  button.onclick=()=>{
- if(session?.sid===sid){stop();db.list=[];show([]);return}
+ if(session?.sid===sid){stop();return}
  if(!demo&&!confirm(t('prompt')))return
  stop();session=room
- button.textContent=t('stop');button.setAttribute('aria-pressed','true')
- if(demo){note.textContent=t('demo');db.list=[{x:-95.364,y:29.754,side:'driver',accuracy:12,seen:Date.now()},{x:-95.3634,y:29.7547,side:'passenger',accuracy:18,seen:Date.now()}];show(db.list);return}
+ button.textContent=t(demo?'hide':'stop');button.setAttribute('aria-pressed','true')
  if(!navigator.geolocation){stop();note.textContent=t('gps');return}
  const fail=()=>{if(session===room){stop();note.textContent=t('gps')}}
  let latest=null,last=0,sending=false
@@ -727,10 +732,11 @@ globalThis.RideRoom=(()=>{
  if(Date.now()-latest.timestamp>30000){fail();return}
  last=Date.now();sending=true
  const {longitude,latitude,accuracy}=latest.coords
- room.work=api({share:true,xy:[longitude,latitude],accuracy}).then(x=>{
+ if(demo){sending=false;show([{x:longitude,y:latitude,side,seen:Date.now(),accuracy:Math.ceil(accuracy)}]);return}
+ room.work=api({share:true,phase:db.phase,leg:db.leg,xy:[longitude,latitude],accuracy}).then(x=>{
  if(session!==room)return
  if(!x.allowed)return stop()
- note.textContent=t('live');show(x.list||[])
+ note.textContent=t('live');show(x.list||[],x.now)
  }).catch(fail).finally(()=>{sending=false})
  }
  room.watch=navigator.geolocation.watchPosition(p=>{latest=p;tick()},fail,{enableHighAccuracy:true,maximumAge:5000,timeout:25000})
@@ -738,32 +744,28 @@ globalThis.RideRoom=(()=>{
  }
  if(session?.sid===sid&&session!==room)stop()
  }
- function show(rows){
- const box=root.room.targets;box.replaceChildren()
- if(!rows?.length){box.dataset.key='';node(box,'small',t('offline'));return}
- const map=node(box,'div',null,'locator44')
- const z=16,scale=2**z
- const coords=rows.map(p=>[(p.x+180)/360*scale,(1-Math.asinh(Math.tan(p.y*Math.PI/180))/Math.PI)/2*scale])
- const other=rows.findIndex(p=>p.side!==side)
- const [cx,cy]=coords[Math.max(0,other)]
- const key=rows.map(p=>p.seen).join()
- for(let i=Math.floor(cx)-1;i<=Math.floor(cx)+1;i++)for(let j=Math.floor(cy)-1;j<=Math.floor(cy)+1;j++){
- if(demo)continue
- const tile=node(map,'img');tile.onerror=()=>tile.remove();tile.alt='';tile.referrerPolicy='origin';tile.src='https://tile.openstreetmap.org/'+z+'/'+i+'/'+j+'.png'
- tile.style.left='calc(50% + '+Math.round((i-cx)*256)+'px)';tile.style.top='calc(50% + '+Math.round((j-cy)*256)+'px)'
+ function show(rows,now=Date.now()){
+ const current=root.room
+ if(!current||current.sid!==sid)return
+ const box=current.targets
+ clearTimeout(current.expiry)
+ const valid=(rows||[]).filter(p=>p.seen>now-45000)
+ const key=valid.map(p=>p.side+p.seen).join()
+ if(box.dataset.key!==key){
+  box.dataset.key=key;box.replaceChildren()
+  publish(root,id,valid)
+  if(!key)node(box,'small',t('offline'))
+  for(const p of valid){
+   const label=t(p.side)+' · ±'+p.accuracy+' m'
+   if(demo){node(box,'small',label);continue}
+   const a=node(box,'a',label+' ↗');a.href=RideMaps.query([p.x,p.y]);a.target='_blank';a.rel='noopener noreferrer'
+  }
  }
- rows.forEach((p,i)=>{
- const [x,y]=coords[i],marker=node(map,'b',t(p.side)[0],'marker44 '+p.side)
- marker.style.left='calc(50% + '+Math.round((x-cx)*256)+'px)';marker.style.top='calc(50% + '+Math.round((y-cy)*256)+'px)'
- if(demo){node(box,'small',t(p.side)+' · ±'+p.accuracy+' m');return}
- const a=node(box,'a',t(p.side)+' · ±'+p.accuracy+' m ↗');a.href=RideMaps.query([p.x,p.y]);a.target='_blank';a.rel='noopener noreferrer'
- })
- if(demo){map.classList.add('mock44');return}
- const credit=node(map,'a','© OpenStreetMap');credit.href='https://www.openstreetmap.org/copyright';credit.target='_blank';credit.rel='noreferrer'
- box.dataset.key=key
- if(!demo)setTimeout(()=>{if(box.dataset.key===key&&box.isConnected)show([])},Math.max(100,45000-Math.max(0,(db.now||0)-Math.min(...rows.map(p=>p.seen)))))
+ if(!key)return
+ const ttl=Math.max(50,45000+Math.min(...valid.map(p=>p.seen))-now)
+ current.expiry=setTimeout(()=>{if(root.isConnected&&root.room===current)show(valid,now+ttl)},ttl)
  }
- show(db.list)
+ if(!demo||session!==root.room)show(db.list,db.now)
  }
  function rating(root,lang,driver,record,save){
  const t=k=>tr(lang,k)
@@ -1557,7 +1559,7 @@ globalThis.Ledger=(()=>{
 // Map tiles receive only their map square and the site origin. No external scripts.
 const routeCache=new Map()
 function rideMap(parent,r,chooseTrip){
- const tr=s=>r.passenger?lx48(s):s.split('|')[0]
+ const tr=s=>r.passenger?lx48(s):driverLabel50(s)
  const box=el(parent,'section',null,'mapWrap')
  const line=el(box,'div',null,'bar')
  el(line,'b',tr('Mapa del trayecto|Route map|Carte du trajet|Mapa do trajeto|Fahrtroute'))
@@ -1570,14 +1572,19 @@ function rideMap(parent,r,chooseTrip){
  const credit=el(stage,'a','© OpenStreetMap','mapCredit')
  credit.href='https://www.openstreetmap.org/copyright';credit.target='_blank';credit.rel='noopener noreferrer'
  const foot=el(box,'small'),legend=el(box,'small',null,'green')
+ const roadBar=el(box,'div',null,'roadBar'),notice=el(box,'small',null,'roadNotice'),proof=el(box,'div')
+ box.insertBefore?.(roadBar,foot)
+ notice.setAttribute('role','status')
+ const driver=!r.passenger,active=(r.status||r.d.status)==='confirmed'&&r.stage!=='done'
+ let list=[],picked=0,revision,markers=[],retryAt=0,loading=false
  const buttons=[],paths=[tr('Ida|Outbound|Aller|Ida|Hinfahrt'),tr('Regreso|Return|Retour|Volta|Rückfahrt')]
- let animate=true,sequence=0,geo,back=!!returning(r),z=10,cx=.5,cy=.5,dirty=false,tileError=false
+ let animate=true,sequence=0,geo,back=r.displayBack??!!returning(r),z=10,cx=.5,cy=.5,dirty=false,tileError=false
  const merc=([x,y])=>[(x+180)/360,(1-Math.asinh(Math.tan(y*Math.PI/180))/Math.PI)/2]
  const scale=()=>256*2**z
  const size=()=>[stage.clientWidth||390,stage.clientHeight||285]
  function fit(){
  if(!geo)return
- const shape=[...geo.points.filter(Boolean),...(geo.path||[])].map(merc)
+ const shape=[...geo.points.filter(Boolean),...(geo.path||[]),...list.flatMap(x=>x.path||[]),...markers.map(p=>[p.x,p.y])].map(merc)
  if(!shape.length)shape.push(merc([-95.36,29.76]))
  const [w,h]=size()
  const x=shape.map(p=>p[0]),y=shape.map(p=>p[1])
@@ -1598,13 +1605,13 @@ function rideMap(parent,r,chooseTrip){
  const px=point=>{const [x,y]=merc(point);return [x*s-left,y*s-top]}
  const line=path=>path.map(p=>px(p).join(',')).join(' ')
  const have=new Map([...tiles.children].map(img=>[img.dataset.key,img]))
- if(!demo)for(let i=Math.floor(left/256);i<=(left+w)/256;i++)for(let j=Math.floor(top/256);j<=(top+h)/256;j++){
+ if(stage.clientWidth&&location.protocol!=='file:')for(let i=Math.floor(left/256);i<=(left+w)/256;i++)for(let j=Math.floor(top/256);j<=(top+h)/256;j++){
  if(i<0||j<0||i>=2**z||j>=2**z)continue
  const key=z+'/'+i+'/'+j
  let img=have.get(key)
  if(!img){
  img=el(tiles,'img');img.alt='';img.dataset.key=key;img.draggable=false;img.referrerPolicy='origin'
- img.onerror=()=>{img.hidden=true;if(!tileError){tileError=true;foot.textContent+=tr(' · Fondo de calles no disponible.| · Street map unavailable.| · Fond de carte indisponible.| · Mapa indisponível.| · Karte nicht verfügbar.')}}
+ img.onerror=()=>{img.hidden=true;if(!tileError&&img.isConnected){tileError=true;notice.textContent=tr('Fondo de calles no disponible.| · Street map unavailable.| · Fond de carte indisponible.| · Mapa indisponível.| · Karte nicht verfügbar.')}}
  img.src='https://tile.openstreetmap.org/'+key+'.png'
  }
  img.style.left=(i*256-left)+'px';img.style.top=(j*256-top)+'px';have.delete(key)
@@ -1612,12 +1619,13 @@ function rideMap(parent,r,chooseTrip){
  have.forEach(img=>img.remove())
  svg.setAttribute('viewBox','0 0 '+w+' '+h)
  svg.replaceChildren()
- if(demo){
+ if(demo&&location.protocol==='file:'){
  // Schematic regional overlay for the offline demonstration.
  const roads=[[[-95.69,29.78],[-95.46,29.78],[-95.36,29.77],[-95.12,29.78]], [[-95.53,29.52],[-95.39,29.72],[-95.36,29.76],[-95.33,29.94],[-95.28,30.1]],[[-95.39,30.1],[-95.39,29.85],[-95.36,29.76],[-95.26,29.65],[-95.12,29.51],[-94.95,29.39],[-94.84,29.29]],[[-95.63,29.59],[-95.49,29.72],[-95.36,29.76],[-95.28,29.85]]]
  for(const path of roads)draw('polyline',{points:line(path),fill:'none',stroke:'#315066','stroke-width':3})
  for(const [name,x,y] of [['HOUSTON',-95.37,29.745],['IAH',-95.35,29.97],['HOBBY',-95.28,29.62],['GALVESTON',-94.82,29.26],['GOLFO',-94.87,29.13],['SUGAR LAND',-95.63,29.55]]){const [a,b]=px([x,y]);draw('text',{x:a,y:b,'font-size':10,fill:'#8ba8b8','text-anchor':'middle','letter-spacing':'1'},name)}
  }
+ for(const option of list)if(option!==geo&&option.path)draw('polyline',{points:line(option.path),fill:'none',stroke:'#a9b8ed','stroke-opacity':.75,'stroke-width':4,'stroke-linejoin':'round'})
  if(geo.path||geo.points.every(Boolean)){
  const points=line(geo.path||geo.points)
  for(const [stroke,width] of [['#051e2b',8],[geo.path?'#48ebc7':'#ffc275',4]])draw('polyline',{...(geo.path&&animate?{'data-route':'',pathLength:1}:{}),points,stroke,'stroke-width':width,'stroke-linejoin':'round','stroke-linecap':'round','stroke-dasharray':geo.path?animate?'1':'none':'7 7',fill:'none'})
@@ -1633,7 +1641,27 @@ function rideMap(parent,r,chooseTrip){
  draw('circle',{cx:x,cy:y,r:13,fill:i===0?'#56e7cb':i===geo.points.length-1?'#ffbd72':'#f4f9ff',stroke:'#0a1b2a','stroke-width':2})
  draw('text',{x,y:y+4,fill:'#0a1b2a','font-weight':800,'font-size':12,'text-anchor':'middle'},marker)
  })
+ for(const p of markers){
+  const [x,y]=px([p.x,p.y]),driver=p.side==='driver',color=driver?'#6db6ff':'#f1acff'
+  const name=tr(driver?'Conductor|Driver|Chauffeur|Motorista|Fahrer':'Pasajero|Rider|Passager|Passageiro|Fahrgast')
+  const offset=driver?-35:34,dx=Math.max(45,Math.min(w-45,x))
+  draw('circle',{cx:x,cy:y,r:17,fill:color,opacity:.24})
+  draw('circle',{cx:x,cy:y,r:8,fill:color,stroke:'#fff','stroke-width':2})
+  if(x<0||y<0||x>w||y>h)continue
+  draw('line',{x1:x,y1:y,x2:dx,y2:y+offset,stroke:color,'stroke-width':1.8})
+  draw('rect',{x:dx-40,y:y+offset-11,width:80,height:22,rx:10,fill:color})
+  draw('text',{x:dx,y:y+offset+4,'text-anchor':'middle','font-size':11,'font-weight':800,fill:'#051e2b'},name)
  }
+ }
+ box.rideId=r.id;box.rideStage=r.stage
+ box.drawPins=rows=>{
+  const first=!markers.length||markers.length!==rows.length
+  markers=rows
+  if(!geo)return
+  const outside=markers.some(p=>{const [x,y]=merc([p.x,p.y]),[w,h]=size();return Math.abs(x-cx)*scale()>w/2-28||Math.abs(y-cy)*scale()>h/2-40})
+  if(!dirty&&(first||outside))fit();else paint()
+ }
+ for(const root of document.querySelectorAll?.('.room44')||[])if(root.ridePins?.id===r.id)markers=root.ridePins.rows
  function zoom(delta){z=Math.min(18,Math.max(1,z+delta));dirty=true;paint()}
  for(const [title,glyph,fn] of [[tr('Ampliar|Zoom in|Agrandir|Ampliar|Vergrößern'),'+',()=>zoom(1)],[tr('Reducir|Zoom out|Réduire|Reduzir|Verkleinern'),'−',()=>zoom(-1)],[tr('Ajustar ruta|Fit route|Cadrer|Ajustar|Anpassen'),'◎',fit]]){
  const b=btn(controls,glyph,fn);b.setAttribute('aria-label',title);b.title=title
@@ -1650,36 +1678,159 @@ function rideMap(parent,r,chooseTrip){
  cx+=((e.key==='ArrowRight')-(e.key==='ArrowLeft'))*40/scale()
  cy+=((e.key==='ArrowDown')-(e.key==='ArrowUp'))*40/scale();paint()
  }
- async function loadLine(reverse,reload=false){
- const ticket=++sequence,key=r.id+'-'+Number(reverse)
- if(back!==reverse)chooseTrip?.(reverse)
- back=reverse;buttons.forEach((b,i)=>b.className=+reverse===i?'chosenMap':'')
- foot.textContent='Calculando recorrido…';legend.textContent='';tileError=false
- geo=null;svg.replaceChildren();tiles.replaceChildren()
- const names=back?r.d.route.slice().reverse():r.d.route
- const saved=routeCache.get(key)
- try{
- const result=r.passenger?{points:reverse?[...r.d.gps].reverse():r.d.gps,path:r.d.routePath?.length?(reverse?[...r.d.routePath].reverse():r.d.routePath):null}:!reload&&!reverse&&r.d.routePath?{source:'Reserva',points:r.d.gps,path:r.d.routePath,miles:r.d.miles,minutes:r.d.minutes}:!reload&&saved&&Date.now()-saved.at<300000?saved.geo:await api('map',{id:r.id,back})
- if(ticket!==sequence)return
- animate=true;geo=result
- if(!saved||saved.geo!==geo)routeCache.set(key,{geo,at:Date.now()})
- const missing=geo.points.map((v,i)=>!v?(i===0?'A':i===names.length-1?'B':i):null).filter(x=>x!==null)
- foot.textContent=r.passenger?(missing.length?tr('Coordenadas incompletas|Incomplete coordinates|Coordonnées incomplètes|Coordenadas incompletas|Unvollständige Koordinaten'):geo.path?tr('Recorrido aproximado|Approximate route|Trajet indicatif|Trajeto aproximado|Ungefähre Route'):tr('Línea directa entre puntos|Straight line between stops|Ligne directe entre les points|Linha direta entre pontos|Direkte Verbindung')):demo?'Ejemplo sin conexión · Trazado ilustrativo':missing.length?'Faltan coordenadas en '+missing.join(', ')+'. Verifica las direcciones.':geo.source==='direct'?'Línea directa entre puntos. No hay ruta vial disponible.':geo.source+' · '+geo.miles.toFixed(1)+' mi · '+geo.minutes+' min · '+(geo.source==='Reserva'?'Trazado del pasajero simplificado':'Ruta recalculada')+(geo.approximate?' · Puntos aproximados':'')
- legend.textContent='A · '+names[0]+'   →   B · '+names.at(-1)
- stage.hidden=!geo.points.some(Boolean);credit.hidden=demo
- fit()
- }catch{foot.textContent='No se pudo cargar el mapa. Prueba Actualizar mapa.'}
+ const clock=t=>new Date(t).toLocaleTimeString('en-GB',{timeZone:'America/Chicago',hour:'2-digit',minute:'2-digit'})
+ const routeLabel=tr('Ruta|Route|Trajet|Rota|Route')
+ const refresh=tr('Actualizar ruta|Refresh route|Actualiser le trajet|Atualizar rota|Route aktualisieren')
+ const failure=tr('Sin actualización. Revisa la conexión y vuelve a intentarlo.|No update. Check your connection and retry.|Mise à jour indisponible. Vérifiez la connexion.|Sem atualização. Verifique a conexão.|Keine Aktualisierung. Verbindung prüfen.')
+ const stale=tr('Sin actualizar|Out of date|Non actualisé|Desatualizada|Veraltet')
+ const noTraffic=tr('Sin tráfico en vivo|No live traffic|Sans trafic en direct|Sem trânsito ao vivo|Ohne Live-Verkehr')
+ const live=tr('Tráfico actual|Live traffic|Trafic actuel|Trânsito atual|Live-Verkehr')
+ const planned=tr('Tráfico previsto|Traffic forecast|Trafic prévu|Trânsito previsto|Verkehrsprognose')
+ const canRoute=active&&driver
+ const cacheKey=()=>JSON.stringify([id,back,r.d.gps,r.d.route,r.d.pickup,r.d.back])
+ const id=r.id,custom=!!(demo&&r.demo)
+ function summary(x){
+  if(x.previous||x.checked&&Date.now()-x.checked>300000)return stale
+  if(x.source!=='TomTom')return noTraffic
+  return (x.planned?planned:live)+(Number.isFinite(x.trafficDelaySeconds)?' +'+Math.ceil(Math.max(0,x.trafficDelaySeconds)/60)+' min':'')
  }
- paths.slice(0,r.d.back?2:1).forEach((name,i)=>buttons.push(btn(choices,name,()=>loadLine(!!i))))
- if(!r.passenger)btn(choices,'↻ Ruta',()=>loadLine(back,true)).title='Actualizar mapa'
- const launch=btn(box,'Mostrar mapa',()=>{launch.hidden=true;stage.hidden=false;loadLine(back)},'primary')
+ function show(result,share=false){
+  list=result.choices;picked=result.index;revision=result.revision;geo=list[picked]
+  const names=back?[...r.d.route].reverse():r.d.route
+  legend.textContent='A · '+names[0]+'   →   B · '+names.at(-1)
+  stage.hidden=!geo.points.some(Boolean)
+  credit.hidden=location.protocol==='file:'
+  roadBar.replaceChildren()
+  if(geo.checked){
+   const items=driver?list:[geo]
+   for(const [i,x] of items.entries()){
+    if(!x.path)continue
+    const chosen=x===geo,n=r.passenger?(x.index??0):i
+    const title=(chosen?'✓ ':'')+routeLabel+' '+(n+1)
+    const card=canRoute&&list.length>1?btn(roadBar,'',()=>select(i),'roadCard'):el(roadBar,'div',null,'roadCard')
+    card.classList.toggle('current',chosen)
+    if(card.tagName==='BUTTON'){
+     card.setAttribute('aria-pressed',String(chosen))
+     card.disabled=chosen||!!x.previous
+    }
+    el(card,'span',title)
+    el(card,'b',x.minutes+' min')
+    el(card,'span',Number(x.miles).toFixed(1)+' mi')
+    const delay=summary(x)
+    if(items.length>1&&x.source==='TomTom')el(card,'small',delay)
+   }
+  }
+  let text
+  if(!geo.points.every(Boolean))text=tr('Faltan coordenadas. Verifica las direcciones.|Missing coordinates. Check addresses.|Coordonnées manquantes. Vérifiez les adresses.|Faltam coordenadas. Verifique os endereços.|Koordinaten fehlen. Adressen prüfen.')
+  else if(!geo.path)text=tr('Línea directa · Ruta vial no disponible|Straight line · Road route unavailable|Ligne directe · Itinéraire indisponible|Linha direta · Rota indisponível|Luftlinie · Keine Straßenroute')
+  else if(!geo.checked)text=tr('Trazado aproximado|Approximate route|Trajet indicatif|Trajeto aproximado|Ungefähre Route')+' · '+noTraffic
+  else{
+   const eta=geo.departure+geo.minutes*60000
+   const arrival=tr('Llegada|Arrival|Arrivée|Chegada|Ankunft')
+   const when=geo.planned?arrival+' '+clock(eta)+' CT':tr('Desde el origen|From pickup|Depuis le départ|Desde a origem|Ab Ausgangspunkt')
+   text=[geo.source,summary(geo),clock(geo.checked)+' CT',geo.previous?'':when,geo.approximate?tr('Puntos aproximados|Approximate stops|Arrêts indicatifs|Paradas aproximadas|Ungefähre Halte'):''].filter(Boolean).join(' · ')
+  }
+  foot.textContent=text
+  if(result.outage)notice.textContent=failure
+  else if(tileError)notice.textContent=tr('Fondo de calles no disponible|Street map unavailable|Fond de carte indisponible|Mapa indisponível|Karte nicht verfügbar')
+  animate=true;dirty?paint():fit()
+  if(share&&demo&&canRoute&&geo.path&&geo.checked){
+   const saved=routeCache.get(cacheKey())
+   if(saved&&saved.result.choices===list)saved.result.index=picked
+   demoRoads.share(r,Number(back),geo,picked)
+  }
+ }
+ async function select(index){
+  if(loading||index===picked||!canRoute)return
+  const ticket=++sequence
+  loading=true;roadBar.setAttribute('aria-busy','true')
+  try{
+   const res=demo?{choices:list,index}:await api('chooseRoute',{id,back,index,revision})
+   if(ticket!==sequence||!box.isConnected)return
+   show(res,true)
+   notice.textContent=tr('Ruta elegida · La tarifa no cambia|Route selected · Fare unchanged|Trajet choisi · Tarif inchangé|Rota escolhida · Preço mantido|Route ausgewählt · Preis unverändert')
+  }catch{notice.textContent=failure;retryAt=0}
+  finally{loading=false;roadBar.removeAttribute('aria-busy')}
+ }
+ async function loadLine(reverse,reload=false,traffic=false){
+  if(loading&&!reload&&back===reverse)return
+  const ticket=++sequence,changed=back!==reverse
+  if(changed)chooseTrip?.(reverse)
+  back=reverse;box.displayBack=back;loading=true;notice.textContent='';proof.replaceChildren()
+  buttons.forEach((b,i)=>{b.className=+reverse===i?'chosenMap':'';b.setAttribute('aria-pressed',String(+reverse===i));b.disabled=traffic})
+  if(trafficButton)trafficButton.disabled=true
+  if(reloadButton)reloadButton.disabled=true
+  const key=cacheKey()
+  const shared=(r.shared||r.d.shared)?.[Number(back)]
+  const pins=r.d.gps||r.d.route.map(()=>null)
+  const points=back?[...pins].reverse():pins
+  const baseline=shared||{points,path:!back&&!r.newDestination0&&!r.newDestination1?r.d.routePath:null}
+  if(!geo||changed){
+   dirty=false;tileError=false
+   show({choices:[baseline],index:0})
+  }
+  try{
+   if(!driver&&(!demo||shared||r.d.reference!=='DR-00003'))return
+   if(!active&&baseline.path&&!reload)return
+   const saved=routeCache.get(key)
+   if(!reload&&saved&&Date.now()-saved.at<120000&&demo&&driver){show(saved.result,true);return}
+   notice.textContent=tr('Consultando ruta…|Checking route…|Calcul du trajet…|Calculando rota…|Route wird berechnet…')
+   let result
+   if(demo){
+    const schedule=r.d.schedule?.[Number(back)]||RideModel.instant(back?r.d.back:r.d.pickup)
+    const deploy=location.protocol!=='file:'&&points.every(RideMaps.valid)
+    if(!deploy||custom&&!reload||!active&&!reload){
+     if(driver&&!baseline.path){const sample=await api('map',{id,back});result={index:0,choices:[sample]}}
+     else result={index:0,choices:[baseline]}
+    }else{
+     const depart=schedule>Date.now()+120000&&!r.stage?.endsWith('riding')?schedule:null
+     const options=await demoRoads.lookup(points,traffic,depart,proof)
+     if(traffic)options.push(...list.filter(x=>x.source==='OSRM').slice(0,2))
+     const previous=options.findIndex(x=>x.source===geo?.source&&JSON.stringify(x.path)===JSON.stringify(geo?.path))
+     result={choices:options,index:Math.max(0,previous)}
+    }
+   }else if(canRoute)result=await api('routes',{id,back})
+   else result={index:0,choices:[await api('map',{id,back})]}
+   if(ticket!==sequence||!box.isConnected)return
+   if(demo&&result.choices[0]?.checked){
+    if(routeCache.size>=10)routeCache.delete(routeCache.keys().next().value)
+    routeCache.set(key,{result,at:Date.now()})
+   }
+   notice.textContent='';show(result,true)
+  }catch{
+   if(ticket!==sequence)return
+   if(!geo.path&&demo&&driver&&!custom)try{show({index:0,choices:[await api('map',{id,back})]})}catch{}
+   notice.textContent=failure
+  }finally{
+   if(ticket===sequence){
+    loading=false;retryAt=Date.now()+120000
+    if(trafficButton)trafficButton.disabled=false
+    if(reloadButton)reloadButton.disabled=false
+    buttons.forEach(b=>b.disabled=false)
+   }
+  }
+ }
+ if(r.d.back)paths.forEach((name,i)=>buttons.push(btn(choices,name,()=>loadLine(!!i))))
+ const reloadButton=driver?btn(choices,'↻ '+routeLabel,()=>loadLine(back,true)):null
+ if(reloadButton){reloadButton.title=refresh;reloadButton.setAttribute('aria-label',refresh)}
+ const trafficButton=demo&&canRoute&&r.d.gps?.length===2&&r.d.gps.every(RideMaps.valid)&&previewMapConfig.traffic&&location.protocol!=='file:'?btn(choices,tr('Tráfico|Traffic|Trafic|Trânsito|Verkehr'),()=>loadLine(back,true,true)):null
+ if(trafficButton)trafficButton.title='TomTom · '+live+' / '+planned
+ const launch=btn(box,tr('Mostrar mapa|Show map|Voir la carte|Ver mapa|Karte anzeigen'),()=>{launch.hidden=true;stage.hidden=false;loadLine(back)},'primary')
  stage.hidden=true
  if(typeof ResizeObserver!=='undefined'){
- const observer=new ResizeObserver(()=>{if(!stage.isConnected)return observer.disconnect();if(geo&&stage.clientWidth)dirty?paint():fit()})
- observer.observe(stage)
+  const observer=new ResizeObserver(()=>{if(!stage.isConnected)return observer.disconnect();if(geo&&stage.clientWidth)dirty?paint():fit()})
+  observer.observe(stage)
  }
- if(r.passenger||demo||innerWidth>800||document.body.classList.contains('focus'))launch.onclick()
- else foot.textContent='Abre la reserva para ver el mapa.'
+ if(r.passenger||active||parent.open||innerWidth>800&&parent.open!==false)launch.onclick()
+ else if(parent.tagName==='DETAILS')parent.addEventListener('toggle',()=>{if(parent.open&&!launch.hidden)launch.onclick()})
+ if(typeof globalThis.matchMedia==='function'&&active){
+  const timer=setInterval(()=>{
+   if(!box.isConnected)return clearInterval(timer)
+   if(document.hidden||!box.getClientRects().length||loading)return
+   if(canRoute&&!demo&&Date.now()>=retryAt&&(!geo?.planned||Date.now()>=geo.departure-900000))loadLine(back,true)
+   else if(geo?.checked&&Date.now()-geo.checked>300000&&!foot.textContent.includes(stale))show({choices:list,index:picked,revision})
+  },15000)
+ }
  return reverse=>{launch.hidden=true;stage.hidden=false;loadLine(reverse)}
 }
 ;
@@ -1971,9 +2122,9 @@ async function refreshRoom(first=false){
  const r=c.r,box=c.card
  if(!first&&r.stage!=='done'&&r.status!=='cancelled'&&Date.now()-c.checked>120000)renderSchedule(c)
  try{
- const {club:m,pin,gifts}=demo?{club:simulatedMember(r),pin:{allowed:['enroute','arrived','waiting'].includes(r.stage),list:[],leg:0},gifts:[]}:await api('club',{id:r.id})
+ const {club:m,pin,gifts}=demo?{club:simulatedMember(r),pin:{allowed:r.stage!=='done',list:[],leg:Number(!!returning(r)),phase:r.stage},gifts:[]}:await api('club',{id:r.id})
  if(currentCard!==c)return
- RideRoom.location(c.pin,{lang:'es',side:'driver',demo,id:r.id,api:x=>api('near',{id:r.id,...x})},r.stage!=='done'&&r.status==='confirmed'?pin:null)
+ RideRoom.location(c.pin,{lang:locale48(),side:'driver',demo,id:r.id,api:x=>api('near',{id:r.id,...x})},r.stage!=='done'&&r.status==='confirmed'?pin:null)
  c.club.hidden=!m.member
  if(!m.member)return
  c.club.children[0].textContent='Dagmar Club'+(m.blocked?' · Bloqueado':m.rating?' · '+Number(m.rating).toFixed(1)+' ★':'')+(r.stage==='done'?' · Valorar':'')+(r.additional||r.tipCents&&(r.tipKind==='after'?r.tipPayment==='paid':['paid','partial'].includes(r.payment))?' · Agradecer':'')
@@ -2147,6 +2298,75 @@ function paymentLabel50(key){
  return label?driverLabel50(label):''
 }
 
+const previewMapConfig={"routing":"https://router.project-osrm.org/route/v1/driving/","siteKey":"0x4AAAAAAG510FTJnKZiyteD","traffic":"https://dagmar-rides-traffic.dagmar8812.workers.dev/route"};
+// Public demo only. No account keys, rider contact data or location pins.
+const demoRoads=(()=>{
+ let script
+ async function lookup(points,traffic,depart,host){
+  if(!points.every(RideMaps.valid)||points.length<2)throw Error()
+  let data
+  if(traffic){
+   if(points.length!==2||!previewMapConfig.traffic)throw Error()
+   if(!window.turnstile){
+    script||=new Promise((resolve,reject)=>{
+     const tag=document.createElement('script')
+     tag.onload=resolve;tag.onerror=reject;tag.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
+     document.head.append(tag)
+    })
+    await Promise.race([script,new Promise((_,fail)=>setTimeout(fail,12000))])
+   }
+   let widget
+   const turnstileToken=await new Promise((resolve,reject)=>{
+    const timeout=setTimeout(reject,90000)
+    widget=turnstile.render(host,{sitekey:previewMapConfig.siteKey,size:'compact',callback:t=>{clearTimeout(timeout);resolve(t)},'error-callback':()=>{clearTimeout(timeout);reject()}})
+   }).finally(()=>{if(widget!=null)turnstile.remove(widget)})
+   if(!host.isConnected)throw Error()
+   const res=await fetch(previewMapConfig.traffic,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({origin:points[0],destination:points.at(-1),turnstileToken,departAt:depart?new Date(depart).toISOString():null}),signal:AbortSignal.timeout(12000)})
+   if(!res.ok)throw Error()
+   const j=await res.json()
+   data=[{geometry:j.geometry,distance:j.distanceMeters,duration:j.durationSeconds,trafficDelaySeconds:j.trafficDelaySeconds}]
+  }else{
+   const u=previewMapConfig.routing+points.map(p=>p.join(',')).join(';')+'?alternatives=true&geometries=geojson&overview=simplified'
+   const res=await fetch(u,{signal:AbortSignal.timeout(8500),referrerPolicy:'origin'})
+   if(!res.ok)throw Error()
+   data=(await res.json()).routes
+  }
+  const choices=data.filter(x=>x.duration>0&&x.distance>0&&x.geometry?.coordinates?.length>1&&x.geometry.coordinates.every(RideMaps.valid)).slice(0,3).map(x=>({
+   source:traffic?'TomTom':'OSRM',points,path:x.geometry.coordinates.filter((_,i,a)=>i%Math.ceil(a.length/1800)===0||i===a.length-1),
+   minutes:Math.ceil(x.duration/60),miles:x.distance/1609.344,trafficDelaySeconds:x.trafficDelaySeconds,planned:!!depart,departure:depart||Date.now(),checked:Date.now()
+  })).sort((a,b)=>a.minutes-b.minutes)
+  if(!choices.length)throw Error()
+  return choices
+ }
+ // The public example synchronizes only computed road lines. Never GPS.
+ const preview='rides.tour.houston.v1'
+ const sample=id=>id==='DR-00003'
+ let channel
+ function start(){
+  if(!channel&&typeof BroadcastChannel==='function'&&location.protocol!=='file:')channel=new BroadcastChannel(preview)
+ }
+ function share(r,leg,choice,index){
+  if(!r.demo&&!sample(r.id))return
+  const map={...r.shared,[leg]:{...choice,index,revision:crypto.randomUUID()}}
+  r.shared=map
+  if(r.demo){RidePreview.patch(r.id,{shared:map});return}
+  start()
+  try{sessionStorage.setItem(preview,JSON.stringify(map))}catch{}
+  channel?.postMessage(map)
+  if(channel)channel.onmessage=e=>{if(e.data==='read')channel.postMessage(map)}
+ }
+ function listen(apply){
+  start()
+  const valid=x=>x&&typeof x==='object'&&Object.values(x).every(c=>c?.checked>Date.now()-3600000&&Array.isArray(c.path)&&c.path.length<=2000&&c.path.every(RideMaps.valid)&&c.points?.length===2&&c.points.every(RideMaps.valid))
+  if(channel){
+   channel.onmessage=e=>{if(valid(e.data)){try{sessionStorage.setItem(preview,JSON.stringify(e.data))}catch{}apply(e.data)}}
+   channel.postMessage('read')
+  }
+  try{const x=JSON.parse(sessionStorage.getItem(preview));if(valid(x))apply(x)}catch{}
+ }
+ return {lookup,share,listen}
+})()
+;
 // The preview stores only the route and simulated status in this tab. No contact data or payment credentials.
 globalThis.RidePreview=(()=>{
  const key='rides.preview.requests.v1'
@@ -2770,7 +2990,7 @@ function detail(r){
  const phone=d.phone.replace(/[^0-9+]/g,'')
  link(actionsRow,'Llamar','tel:'+phone)
  link(actionsRow,'SMS','sms:'+phone)
- const mapFold=DagmarCompact.fold(p,'Mapa del trayecto')
+ const mapFold=DagmarCompact.fold(p,driverLabel50('Ruta y tráfico|Route and traffic|Trajet et trafic|Rota e trânsito|Route und Verkehr'),r.status==='confirmed'&&r.stage!=='done')
  const gps=DagmarCompact.fold(mapFold,'Coordenadas')
  function drawDirections(reverse){
  const way=d.route.map((name,i)=>({name,xy:d.gps?.[i]}))
@@ -2804,6 +3024,10 @@ function detail(r){
  drawDirections(!!returning(r))
  const changeMap=rideMap(mapFold,r,drawDirections)
  if(mapFold.lastElementChild)mapFold.append(gps)
+ if(demo&&r.id==='DR-00003'){
+ const preview=el(mapFold,'a',driverLabel50('Vista del pasajero ↗|Rider view ↗|Vue passager ↗|Visão do passageiro ↗|Fahrgastansicht ↗'),'green')
+ preview.href='myreservations.html?preview=3';preview.target='_blank';preview.rel='noopener'
+ }
  prepareRoom(p,r,panels[2],timeline)
  if(r.status==='pending'||r.status==='awaiting_payment'||r.waitPayment==='due'){
  const quick=btn(p,r.status==='pending'?driverLabel50('Revisar tarifa y aprobar →|Review fare and approve →|Vérifier et approuver →|Revisar e aprovar →|Preis prüfen und bestätigen →'):r.status==='awaiting_payment'?driverLabel50('Ver enlace de pago →|View payment link →|Voir le lien de paiement →|Ver link de pagamento →|Zahlungslink anzeigen →'):driverLabel50('Revisar saldo →|Check balance →|Vérifier le solde →|Ver saldo →|Saldo prüfen →'),()=>{tab46=1;select46();tabs.children[1].focus();tabs.scrollIntoView?.({block:'nearest'})},'primary')
