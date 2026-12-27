@@ -250,6 +250,7 @@ function gratitude55(){
  art.innerHTML='<svg viewBox="0 0 112 112" fill="none"><circle cx="56" cy="56" r="49" stroke="#70e3d5" stroke-opacity=".3" stroke-dasharray="3 6"/><circle cx="56" cy="56" r="38" fill="#85fcec" fill-opacity=".12" stroke="#9bf7ec" stroke-opacity=".4"/><path fill="#7cf2d7" d="M56 79C52 75 30 60 30 46C30 32 48 27 56 40C64 27 82 32 82 46C82 60 60 75 56 79Z"/><path stroke="#fff" stroke-width="3" stroke-linecap="round" d="M37 47Q37 41 43 40"/><path fill="#ffdf94" d="M88 9l3 9 9 3-9 3-3 9-3-9-9-3 9-3zM23 75l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/></svg>'
  make('small',card,tr54('Propina opcional · USD|Optional tip · USD|Pourboire facultatif · USD|Gorjeta opcional · USD|Freiwilliges Trinkgeld · USD'))
  make('h1',card,tr54('Gracias por viajar conmigo|Thanks for riding with me|Merci pour ce trajet|Obrigado por viajar comigo|Danke für die Fahrt'))
+ const paypalMe='https://www.paypal.me/dagmar8812'
  const modes=make('div',card);modes.className='modes56'
  const usdMode=make('button',modes,tr54('Monto · $|Amount · $|Montant · $|Valor · $|Betrag · $'),()=>mode(false))
  const pctMode=make('button',modes,tr54('Porcentaje · %|Percentage · %|Pourcentage · %|Porcentagem · %|Prozent · %'),()=>mode(true))
@@ -316,7 +317,7 @@ function gratitude55(){
    if(b instanceof HTMLButtonElement)b.disabled=disabled
    const hint=b.querySelector             ('.payhint')
    hint.dataset.normal=translations[current][Number(hint.dataset.i)]
-   hint.textContent=n?(b instanceof HTMLAnchorElement?tr54('Abrir con|Open with|Ouvrir avec|Abrir com|Öffnen mit'):tr54('Copiar monto|Copy amount|Copier le montant|Copiar valor|Betrag kopieren'))+' $'+value:hint.dataset.normal
+   hint.textContent=n?(b instanceof HTMLAnchorElement||b.classList.contains('paypal')?tr54('Abrir con|Open with|Ouvrir avec|Abrir com|Öffnen mit'):tr54('Copiar monto|Copy amount|Copier le montant|Copiar valor|Betrag kopieren'))+' $'+value:hint.dataset.normal
   }
  }
  function pick(v       ,animate=false){
@@ -344,6 +345,10 @@ function gratitude55(){
  for(const kind of ['zelle','paypal']){
   page.querySelector                   ('.payment.'+kind).onclick=()=>{
    const n=cents()
+   if(n&&kind==='paypal'){
+    window.open(paypalMe+'/'+(n/100).toFixed(2),'_blank','noopener,noreferrer')
+    return
+   }
    document.getElementById('handoff56')?.remove()
    showPayment(kind)
    const info=make('section',$('dialog'));info.id='handoff56'
@@ -351,11 +356,11 @@ function gratitude55(){
    if(n){
     make('strong',info,'$'+(n/100).toFixed(2)+' USD')
     make('button',info,copyText,()=>void copyValue(info.querySelector('button'),n))
-    make('small',info,kind==='zelle'?tr54('En tu app bancaria, elige Zelle, verifica el destinatario e introduce este monto.|In your bank app, choose Zelle, check the recipient and enter this amount.|Dans votre banque, choisissez Zelle, vérifiez le destinataire et saisissez ce montant.|No banco, escolha Zelle, confira o destinatário e insira o valor.|Zelle in der Bank-App wählen, Empfänger prüfen und Betrag eingeben.'):tr54('Introduce este monto en PayPal y verifica el destinatario.|Enter this amount in PayPal and check the recipient.|Saisissez ce montant sur PayPal et vérifiez le destinataire.|Digite o valor no PayPal e confira o destinatário.|Betrag in PayPal eintragen und Empfänger prüfen.'))
+    make('small',info,tr54('En tu app bancaria, elige Zelle, verifica el destinatario e introduce este monto.|In your bank app, choose Zelle, check the recipient and enter this amount.|Dans votre banque, choisissez Zelle, vérifiez le destinataire et saisissez ce montant.|No banco, escolha Zelle, confira o destinatário e insira o valor.|Zelle in der Bank-App wählen, Empfänger prüfen und Betrag eingeben.'))
    }
    if(kind==='paypal'){
     const link=make('a',info,tr54('Abrir PayPal|Open PayPal|Ouvrir PayPal|Abrir PayPal|PayPal öffnen')+' ↗')
-    link.href='https://www.paypal.com/qrcodes/p2pqrc/3GWSK8UR63GUC';link.target='_blank';link.rel='noopener noreferrer'
+    link.href=paypalMe;link.target='_blank';link.rel='noopener noreferrer'
    }
    $('dialog').scrollTop=0
   }

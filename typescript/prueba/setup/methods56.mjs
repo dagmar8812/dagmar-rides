@@ -29,7 +29,7 @@ for(const width of [390,1366,320]){
  assert.equal(new URL(await href(venmo)).searchParams.get('amount'),'15.00')
  // Observe navigation requests in the isolated browser and abort before any external connection.
  const external=[]
- await context.route(/^https:\/\/(cash\.app|venmo\.com)\//,route=>{external.push(route.request().url());return route.abort()})
+ await context.route(/^https:\/\/(cash\.app|venmo\.com|www\.paypal\.me)\//,route=>{external.push(route.request().url());return route.abort()})
  for(const tile of [cash,venmo]){
   const popup=context.waitForEvent('page')
   await tile.click()
@@ -60,9 +60,10 @@ for(const width of [390,1366,320]){
  assert.equal(await href(cash),bare+'/12.50')
  await page.fill('#fare56','80.04')
  assert.equal(await value(),'$10.01 USD')
+ const paypalPopup=context.waitForEvent('page',{timeout:6000})
  await page.click('.payment.paypal')
- assert.equal(await page.textContent('#handoff56 strong'),'$10.01 USD')
- await page.keyboard.press('Escape')
+ await (await paypalPopup).close()
+ assert.equal(external.at(-1),'https://www.paypal.me/dagmar8812/10.01')
  await page.fill('#custom56','101')
  assert.equal(await href(venmo),null)
  await page.click('.modes56 button:first-child')
