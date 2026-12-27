@@ -179,6 +179,81 @@ async function showClub54(){
   note.textContent=balance>=5?tr54('Descuento disponible en tarifas elegibles|Discount available on eligible fares|Réduction sur tarifs éligibles|Desconto em tarifas elegíveis|Rabatt auf berechtigte Fahrten'):balance+' / 5   ·   '+tr54('Próxima recompensa|Next reward|Prochaine récompense|Próxima recompensa|Nächste Prämie')+'   $5'
  }catch{amount.textContent='—';note.textContent=tr54('Saldo no disponible|Balance unavailable|Solde indisponible|Saldo indisponível|Punktestand nicht verfügbar')}
 }
+// Approximate road approaches based on OpenStreetMap contributors. Verify curb access on the day of travel.
+const hubs61=[
+ {short:'IAH',name:'George Bush Intercontinental',url:'https://www.fly2houston.com/iah/ground-transportation/pick-up-drop-off/',stops:[
+  {code:'A',xy:[-95.35000,29.98735]},{code:'B',xy:[-95.34562,29.98732]},{code:'C',xy:[-95.33893,29.98743]},{code:'D',xy:[-95.33399,29.98746]},{code:'E',xy:[-95.33352,29.98601]}]},
+ {short:'HOU',name:'William P. Hobby',url:'https://www.fly2houston.com/hou/ground-transportation/pick-up-drop-off/',stops:[{code:'HOU',xy:[-95.27687,29.65446]}]},
+ {short:'Galveston',name:'Port of Galveston',url:'https://portofgalveston.com/cruise-parking/explore-the-port/',stops:[
+  {code:'10',xy:[-94.78292,29.31492]},{code:'16',xy:[-94.78785,29.31084]},{code:'25',xy:[-94.79600,29.30796]},{code:'28',xy:[-94.79974,29.30736]}]}
+]
+function hubIndex61(name:string){
+ if(/\bIAH\b|george bush|intercontinental/i.test(name))return 0
+ if(/\bHOU\b|william p\.? hobby|hobby airport/i.test(name))return 1
+ if(/port of galveston|puerto de galveston|galveston.*cruise|galveston.*terminal/i.test(name))return 2
+ return -1
+}
+function stop61(h:number,n:number,pickup:boolean){
+ const hub=hubs61[h],stop=hub.stops[n],code=stop.code
+ const international=pickup&&code==='D'
+ const title=h===1?tr54('Terminal principal|Main terminal|Terminal principal|Terminal principal|Hauptterminal'):'Terminal '+code
+ const street=h===2?({10:'1402',16:'1602',25:'2502',28:'2702'}[code]+' Harborside Dr'):''
+ const info=h===2?street:international?tr54('Llegadas internacionales por la E|International arrivals via E|Arrivées internationales via E|Chegadas internacionais pela E|Internationale Ankunft über E'):h===1?(pickup?tr54('Llegadas · Nivel 1|Arrivals · Level 1|Arrivées · Niveau 1|Chegadas · Nível 1|Ankunft · Ebene 1'):tr54('Salidas · Nivel 2|Departures · Level 2|Départs · Niveau 2|Partidas · Nível 2|Abflug · Ebene 2')):pickup?tr54('Llegadas|Arrivals|Arrivées|Chegadas|Ankunft'):tr54('Salidas|Departures|Départs|Partidas|Abflug')
+ const value=h===2?hub.name+' · '+title+' · '+street+', Galveston, TX':h===1?'HOU · William P. Hobby · '+title+' · '+info:'IAH · '+title+(international?' → E · '+info:'')+' · Houston, TX'
+ const xy=international?hub.stops[4].xy:stop.xy
+ return {title,value,info,xy:[...xy],meta:{estimated:true,provider:hub.short+' · '+title,terminal61:code,hub61:h}}
+}
+function terminals61(h:number,index:number,fromHome=false){
+ const modal=make('dialog',document.body);modal.className='sheet48 terminals61'
+ modal.setAttribute('aria-label',tr54('Elegir terminal|Choose terminal|Choisir un terminal|Escolha o terminal|Terminal auswählen'))
+ const header=make('div',modal);header.className='head48'
+ const title=make('strong',header)
+ const close=make('button',header,'×',()=>modal.close());close.setAttribute('aria-label',tr54('Cerrar|Close|Fermer|Fechar|Schließen'))
+ const side=make('div',modal);side.className='side61';side.hidden=!fromHome
+ const tabs=make('div',modal);tabs.className='hubs61'
+ const label=make('div',modal);label.className='label61'
+ const list=make('div',modal);list.className='stops61'
+ const hint=make('small',modal)
+ const source=make('a',modal,tr54('Información oficial|Official information|Informations officielles|Informações oficiais|Offizielle Hinweise')+' ↗')
+ source.target='_blank';source.rel='noopener noreferrer'
+ const map=make('a',modal,'© OpenStreetMap');map.href='https://www.openstreetmap.org/copyright';map.target='_blank';map.rel='noopener noreferrer'
+ function apply(n:number){
+  if(step===2&&$('reserve').disabled)return
+  const [a,b,x,y]=presets[h]
+  const stop=n<0?{value:a+' · '+b,xy:[x,y],meta:{estimated:true,provider:a}}:stop61(h,n,index===0)
+  const p=points[index]
+  if(!p)return
+  if(fromHome&&p.value&&p.value!==stop.value&&!confirm(tr54('¿Reemplazar la dirección anterior?|Replace the previous address?|Remplacer l’adresse ?|Substituir o endereço?|Bisherige Adresse ersetzen?')))return
+  modal.close()
+  p.value=stop.value;p.xy=stop.xy;p.meta=stop.meta;chosen=index;focused=p
+  addresses();changed()
+  if(fromHome){showStep(0);location.hash='ride'}
+  requestAnimationFrame(()=>{p.field?.scrollIntoView?.({block:'center',behavior:'instant'})})
+ }
+ function draw61(){
+  const pickup=index===0,hub=hubs61[h]
+  title.textContent=pickup?t(8):index===points.length-1?t(9):t('stop')+' '+index
+  for(const b of Array.from(side.children))b.setAttribute('aria-pressed',String((b as HTMLElement).dataset.point===String(index)))
+  for(const [i,b] of Array.from(tabs.children).entries())b.setAttribute('aria-pressed',String(h===i))
+  label.textContent=hub.name
+  list.replaceChildren()
+  hub.stops.forEach(({code},n)=>{
+   const stop=stop61(h,n,pickup)
+   const btn=make('button',list,'',()=>apply(n));btn.dataset.code=code
+   btn.setAttribute('aria-pressed',String(points[index].value===stop.value))
+   make('b',btn,stop.title);make('small',btn,stop.info)
+   make('span',btn,'›').setAttribute('aria-hidden','true')
+  })
+  if(h!==1)make('button',list,tr54('Aún no sé la terminal|Terminal not known yet|Terminal encore inconnu|Ainda não sei o terminal|Terminal noch unbekannt'),()=>apply(-1)).className='unknown61'
+  hint.textContent=tr54('Punto aproximado. Confirma la terminal y el acceso con tu conductor antes del viaje.|Approximate location. Confirm the terminal and access with your driver before travel.|Point approximatif. Confirmez le terminal et l’accès avec votre chauffeur.|Ponto aproximado. Confirme o terminal e o acesso com o motorista.|Ungefährer Ort. Terminal und Zufahrt vorab mit dem Fahrer klären.')
+  source.href=hub.url
+ }
+ if(fromHome)for(const i of [0,points.length-1])make('button',side,i===0?t(8):t(9),()=>{index=i;draw61()}).dataset.point=String(i)
+ hubs61.forEach((hub,i)=>make('button',tabs,hub.short,()=>{h=i;draw61()}).dataset.hub=String(i))
+ modal.onclose=()=>modal.remove()
+ draw61();modal.showModal()
+}
+
 function planner55(){
  const home=$('home')
  home.querySelector('.card.driver')?.remove()
@@ -196,6 +271,11 @@ function planner55(){
  const to=field('Destino|Destination|Destination|Destino|Ziel','select')
  to.id='to55'
  for(const [i,[short,name]] of presets.entries())to.add(new Option(i===2?name:short+' · '+name,String(i)))
+ for(const [h,hub] of hubs61.entries()){
+  const group=document.createElement('optgroup');group.label=hub.short+' · '+hub.name
+  hub.stops.forEach((stop,n)=>group.append(new Option(hub.short+' · '+stop61(h,n,false).title,'hub-'+h+'-'+n)))
+  to.append(group)
+ }
  to.add(new Option(tr54('Otro destino|Other destination|Autre destination|Outro destino|Anderes Ziel'),'other'))
  to.value=values[0]??'0'
  const arrival=field('Llegada deseada · Houston|Arrival · Houston|Arrivée · Houston|Chegada · Houston|Ankunft · Houston','input')
@@ -227,6 +307,12 @@ function planner55(){
   if(use.disabled)return
   const dest=presets[Number(to.value)]
   const prev=points.at(-1)
+  if(to.value.startsWith('hub-')){
+   const [,h,n]=to.value.split('-')
+   const stop=stop61(Number(h),Number(n),false)
+   if(prev.value&&prev.value!==stop.value&&!confirm(tr54('¿Reemplazar el destino?|Replace destination?|Remplacer la destination ?|Substituir o destino?|Ziel ersetzen?')))return
+   destination(stop.value,stop.xy,houston(ms),stop.meta);return
+  }
   if(!dest){
    if(step===2&&$('reserve').disabled)return
    F.time.value=houston(ms);changed();showStep(0);location.hash='ride';return
@@ -541,7 +627,7 @@ function translate(){
  document.querySelectorAll<HTMLElement>('[data-icon]').forEach(n=>n.innerHTML=icon(n.dataset.icon))
  document.querySelector('nav').innerHTML=pages.map(k=>'<a href="'+links50[k]+'">'+icon(k)+(k==='club'?'Club':t(k))+'</a>').join('')
  $('shortcuts').replaceChildren()
- presets.forEach(([a,b,x,y],i)=>{make('button',$('shortcuts'),null,()=>destination(a+' · '+b,[x,y])).innerHTML=icon(i===2?'ship':'plane')+'<span>'+a+'<small>'+b+'</small></span>'+icon('chev')})
+ presets.forEach(([a,b,x,y],i)=>{make('button',$('shortcuts'),null,()=>terminals61(i,points.length-1,true)).innerHTML=icon(i===2?'ship':'plane')+'<span>'+a+'<small>'+b+'</small></span>'+icon('chev')})
  $('factors').replaceChildren()
  for(const [name,key,values,keys] of [['period',35,['auto','dawn','day','afternoon','night'],[36,37,38,39,40]],['traffic',41,['auto','normal','medium','heavy'],['auto',42,43,44]],['weather',45,['auto','clear','rain','severe'],['auto',47,48,49]],['event',52,['none','sport','music','other'],[53,54,55,56]]] as [string,number,string[],(number|string)[]][]){
  const s=make('select',make('label',$('factors'),t(key)));s.name=name;values.forEach((v,i)=>s.add(new Option(t(keys[i]),v)))}
@@ -719,10 +805,21 @@ function addresses(){
  if(i&&i<points.length-1)make('button',l,'−',()=>{points.splice(i,1);chosen=0;addresses();changed()})
  const field=make('input',l);p.field=field;field.required=true;field.maxLength=250;field.value=p.value;field.dataset.chosen=p.xy?'1':'';field.autocomplete='off'
  const list=make('div',$('addresses'));list.className='suggest'
+ const terminal=typeof matchMedia==='function'&&document.createElement('dialog').showModal?make('button',$('addresses'),'',()=>terminals61(Math.max(0,hubIndex61(p.value)),i)):null
+ const mark61=()=>{
+  if(!terminal)return
+  terminal.className='choose61';terminal.setAttribute('aria-haspopup','dialog')
+  const h=hubIndex61(p.value)
+  terminal.textContent=(h<0?tr54('Aeropuerto o puerto|Airport or port|Aéroport ou port|Aeroporto ou porto|Flughafen oder Hafen'):hubs61[h].short)+' · '+tr54('Elegir terminal|Select terminal|Choisir le terminal|Escolher terminal|Terminal wählen')+' ›'
+ }
+ mark61()
  field.onfocus=()=>chosen=$('target').selectedIndex=i
- field.oninput=()=>{p.xy=null;p.meta=null;p.value=field.value;changed()}
+ field.oninput=()=>{p.xy=null;p.meta=null;p.value=field.value;mark61();changed()}
  DagmarPlaces.attach({field,list,current:i,labels:t,source:config.search,backend:config.places,events:()=>RideAgenda.rows(calendar.eventos,houston(Date.now()).slice(0,10)),select:(name,xy,meta)=>{
- p.value=field.value=name;p.xy=xy;p.meta=meta;chosen=$('target').selectedIndex=i;changed();reveal(p)
+ p.value=field.value=name;p.xy=xy;p.meta=meta;chosen=$('target').selectedIndex=i;mark61();changed()
+ const h=hubIndex61(p.value)
+ if(terminal&&h>=0&&/^(IAH · George Bush|HOU · William|Port of Galveston · Cruise terminals)/i.test(p.value))terminals61(h,i)
+ else reveal(p)
  }})
  })
  $('add').disabled=points.length>=7

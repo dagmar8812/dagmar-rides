@@ -219,6 +219,7 @@ function receipt59(d,due:boolean){
  invoice.dataset.state=due?'due':d.payment==='paid'&&d.status==='confirmed'?'paid':'other'
 }
 function render(){
+ if(typeof globalThis.matchMedia==='function')window.dispatchEvent(new Event('booking62'))
  if(lastLang45!==$('lang').value)DagmarCompact.refresh(lastLang45=$('lang').value)
  document.documentElement.lang=$('lang').value
  $('privacy').textContent=t('private');$('refresh').textContent='↻ '+t('refresh');$('pay').textContent=t('pay')
@@ -301,7 +302,7 @@ async function action(pay=false,recheck=false,cancel=false,after=false){
 $('tipOnly').onclick=()=>data.tipKind==='after'&&['due','creating','open'].includes(data.tipPayment)?action(false,false,false,true):sendExtra()
 $('cancel').onclick=()=>action(false,false,true);$('lang').onchange=()=>{if(demoTrip&&params.has('request')){params.set('lang',$('lang').value);history.replaceState(history.state,'','?'+params)}render()};$('refresh').onclick=()=>action(false,true);$('pay').onclick=()=>action(true)
 if(typeof globalThis.matchMedia==='function'){
- Object.assign(globalThis,{pass57:()=>access})
+ Object.assign(globalThis,{pass57:()=>access,bookingStatus62:()=>data?.status})
  RideSuite.init($('lang'),'pay',demoTrip?'':location.origin)
  RideAlerts.init({role:'rider',selector:$('lang'),demo:demoTrip,
  current:()=>data?.status==='pending'?{reference:data.reference}:null,

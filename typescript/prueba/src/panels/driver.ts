@@ -23,6 +23,7 @@ const deskPaths50=['driver','schedule','collections','localevents','earnings']
 const deskPage50=()=>typeof globalThis.matchMedia==='function'?Math.max(0,deskPaths50.indexOf(location.pathname.split('/').pop().replace('.html',''))):0
 let firstLoad50=true
 let loggedIn=false,rows=[],view=deskPage50(),filter=0,selected,settings:{stripe?:boolean}={},events=[],busy=false,last=Date.now(),flash,loading=false,revision=0
+Object.assign(globalThis,{tripStatus62:(id:string)=>rows.find(r=>r.id===id)?.status})
 function toast(text){$('notice').onclick=$('notice').onkeydown=null;$('notice').textContent=text;clearTimeout(flash);flash=setTimeout(()=>$('notice').textContent='',4600)}
 async function out(){
  loggedIn=false;revision++;RideRoom.stop();rows=[]
@@ -119,7 +120,7 @@ function show(i,push=true){
 function chatButton60(parent:HTMLElement,r,compact=false){
  const control=btn(parent,'',()=>window.dispatchEvent(new CustomEvent('trip-chat60',{detail:{id:r.id,label:r.d.name}})),compact?'tripChat60 compact60':'tripChat60')
  control.setAttribute('aria-label','Chat · '+r.d.name+' · '+r.id.slice(0,8))
- control.dataset.chat=r.id
+ control.dataset.chat=r.id;control.dataset.status=r.status
  control.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17a9 9 0 1 1 5 3l-6 1Z"/><path d="M8 10h8M8 14h5"/></svg>'+(compact?'':'Chat')
  return control
 }
@@ -128,7 +129,7 @@ function motion60(){
  if(app.dataset.desk===String(view))return
  app.dataset.desk=String(view)
  let scene=$('motion60')
- if(!scene){scene=el(app,'div',null,'motion60');scene.id='motion60';scene.setAttribute('aria-hidden','true');app.querySelector('.intro').after(scene)}
+ if(!scene){scene=el(app,'div',null,'motion60');scene.id='motion60';scene.setAttribute('aria-hidden','true');app.querySelector('.intro').prepend(scene)}
  const art=[
  '<path d="M8 32Q44 5 95 25T196 20T299 17" stroke-dasharray="4 5"/><circle cx="8" cy="32" r="4"/><circle cx="299" cy="17" r="5"/><g class="dash60"><circle cx="41" cy="20" r="11" fill="#43e8c5" stroke="none"/><path d="M36 16l12 4-12 5 3-5Z" fill="#082838" stroke="none"/></g>',
  '<path d="M14 25H306" stroke-opacity=".35"/>'+Array.from({length:12},(_,i)=>'<path d="M'+(20+i*25)+' 20v10"/>').join('')+'<g class="time60"><circle cx="119" cy="25" r="18" fill="#133f53" stroke="#8afae4"/><path d="M119 15v10l8 4" stroke="#fff"/></g>',
@@ -455,7 +456,7 @@ function detail(r){
  const bar=el(root,'div',null,'bar head46'),summary46=el(bar,'div')
  el(summary46,'span',state(r),'badge '+(active(r)?'good':'amber'))
  el(summary46,'h2',d.name)
- if(typeof globalThis.matchMedia==='function')chatButton60(summary46,r)
+ if(typeof globalThis.matchMedia==='function'){chatButton60(summary46,r);window.dispatchEvent(new Event('chat-list60'))}
  const sum46=el(bar,'div',null,'fare46')
  el(sum46,'b',r.cents?usd(r.cents):d.estimate)
  el(sum46,'small',r.cents?paymentLabel50(r.payment):driverLabel50('Estimado|Estimate|Estimation|Estimativa|Schätzung'))

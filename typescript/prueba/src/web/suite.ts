@@ -63,7 +63,7 @@ globalThis.RideSuite=(()=>{
  let moved=false,drag=null,position=null
  const key58=driver?'driver-chat-position60':'rides-chat-position58'
  try{const p=JSON.parse(localStorage.getItem(key58));if(p&&Number.isFinite(p.x)&&Number.isFinite(p.y))position=p}catch{}
- const trigger=el(document.body,'button','',()=>{if(!moved)open57(driver||unread>0);moved=false},'ask57');trigger.id='ask57'
+ const trigger=el(document.body,'button','',()=>{if(!moved)general62();moved=false},'ask57');trigger.id='ask57'
  const dock=driver?node('app'):ride?node('contact'):document.querySelector('footer')
  const clamp=(v:number,max:number)=>Math.max(0,Math.min(v,max))
  function place(x?:number,y?:number){
@@ -115,7 +115,59 @@ globalThis.RideSuite=(()=>{
  const chips=el(sheet,'div',null,null,'chips57')
  const form=el(sheet,'form'),input=el(form,'input'),submit=el(form,'button','➜')
  input.maxLength=600;input.autocomplete='off';submit.type='submit'
- const toast=el(document.body,'button','',()=>open57(true),'toast57');toast.hidden=true;toast.setAttribute('role','status')
+ const replies61=el(sheet,'div',null,null,'replies61')
+ form.before(replies61);replies61.hidden=true
+ const quick61=el(replies61,'button','',()=>toggle61(!replies61.classList.contains('expanded61')),'more61')
+ const phrases61=el(replies61,'div',null,null,'phrases61');phrases61.id='phrases61'
+ quick61.setAttribute('aria-controls',phrases61.id)
+ function toggle61(expanded:boolean){
+  replies61.classList.toggle('expanded61',expanded)
+  quick61.setAttribute('aria-expanded',String(expanded))
+  quick61.textContent=expanded?'×':'•••'
+  const caption=expanded?text('Cerrar respuestas rápidas|Close quick replies|Fermer les réponses rapides|Fechar respostas rápidas|Schnellantworten schließen'):text('Más respuestas rápidas|More quick replies|Plus de réponses rapides|Mais respostas rápidas|Mehr Schnellantworten')
+  quick61.title=caption;quick61.setAttribute('aria-label',caption)
+  phrases61.scrollTop=phrases61.scrollLeft=0
+ }
+ function library62(asDriver:boolean){
+  const common=[
+   'Llegué.|I’ve arrived.|Je suis là.|Cheguei.|Ich bin da.',
+   'Entendido.|Got it.|Compris.|Entendido.|Verstanden.',
+   '¡Gracias!|Thank you!|Merci !|Obrigado!|Danke!',
+   'Hola, ¿dónde estás?|Hi, where are you?|Bonjour, où êtes-vous ?|Olá, onde você está?|Hallo, wo sind Sie?',
+   'Estoy en camino.|I’m on my way.|Je suis en route.|Estou a caminho.|Ich bin unterwegs.',
+   '¿Me puedes llamar?|Can you call me?|Pouvez-vous m’appeler ?|Pode me ligar?|Können Sie mich anrufen?',
+   '¿En qué terminal estás?|Which terminal are you at?|À quel terminal êtes-vous ?|Em qual terminal você está?|An welchem Terminal sind Sie?',
+   '¿En qué puerta estás?|Which door are you at?|À quelle porte êtes-vous ?|Em qual porta você está?|An welcher Tür sind Sie?'
+  ]
+  const special=asDriver?[
+   'Te espero en el punto acordado.|I’m waiting at our meeting point.|Je vous attends au point convenu.|Estou esperando no ponto combinado.|Ich warte am Treffpunkt.',
+   'Llego en 5 minutos.|I’ll be there in 5 minutes.|J’arrive dans 5 minutes.|Chego em 5 minutos.|Ich bin in 5 Minuten da.',
+   'Hay tráfico. Te aviso al llegar.|There’s traffic. I’ll let you know when I arrive.|Il y a du trafic. Je vous préviens à mon arrivée.|Há trânsito. Aviso quando chegar.|Es gibt Verkehr. Ich melde mich bei Ankunft.',
+   'Voy en una Toyota Grand Highlander negra.|I’m in a black Toyota Grand Highlander.|Je suis dans un Toyota Grand Highlander noir.|Estou em um Toyota Grand Highlander preto.|Ich fahre einen schwarzen Toyota Grand Highlander.',
+   'Avísame cuando tengas tu equipaje.|Let me know when you have your bags.|Prévenez-moi quand vous aurez vos bagages.|Avise quando estiver com as malas.|Melden Sie sich bitte, sobald Sie Ihr Gepäck haben.'
+  ]:[
+   'Ya estoy en el punto de recogida.|I’m at the pickup point.|Je suis au point de rendez-vous.|Estou no ponto de embarque.|Ich bin am Abholort.',
+   'Estoy recogiendo el equipaje.|I’m collecting my bags.|Je récupère mes bagages.|Estou pegando as malas.|Ich hole mein Gepäck.',
+   'Mi vuelo se retrasó.|My flight is delayed.|Mon vol est retardé.|Meu voo atrasou.|Mein Flug hat Verspätung.',
+   'Estoy saliendo del barco.|I’m getting off the ship.|Je débarque du navire.|Estou desembarcando do navio.|Ich gehe gerade von Bord.',
+   'No veo el vehículo. ¿Dónde te encuentro?|I can’t see the car. Where can I meet you?|Je ne vois pas la voiture. Où êtes-vous ?|Não vejo o carro. Onde nos encontramos?|Ich sehe das Auto nicht. Wo treffen wir uns?'
+  ]
+  return [...common,...special]
+ }
+ function fill61(){
+  toggle61(false);phrases61.replaceChildren()
+  for(const line of library62(driver)){
+   const phrase=text(line)
+   el(phrases61,'button',phrase,()=>{
+    if(replies61.hidden||!live||!sheet.open||input.disabled||submit.disabled)return
+    const next=[input.value.trimEnd(),phrase].filter(Boolean).join(' ')
+    if(next.length>input.maxLength){input.focus();return}
+    input.value=next;toggle61(false);input.focus();input.setSelectionRange(next.length,next.length)
+    input.dispatchEvent(new Event('input',{bubbles:true}))
+   })
+  }
+ }
+ const toast=el(document.body,'button','',general62,'toast57');toast.hidden=true;toast.setAttribute('role','status')
  let audible=true,audio:AudioContext,live=driver,room='',cursor=0,previous='',loading=false,generation=0,unread=0,noticeTimer=0
  const side=driver?'driver':'client'
 
@@ -297,7 +349,7 @@ globalThis.RideSuite=(()=>{
  function bubble(s,own=false){el(log,'p',s,null,own?'own57':'');log.scrollTop=log.scrollHeight}
  const channel=demo&&'BroadcastChannel'in window?new BroadcastChannel('dagmar.demo.chat60'):null
  const params60=new URLSearchParams(location.search)
- const id60=params60.get('chat60')||params60.get('request')||({3:'DR-00003',4:'DR-00004'}[params60.get('preview')]||'')
+ const id60=params60.get('chat60')||params60.get('request')||({3:'DR-00003',4:'DR-00004'}[params60.get('preview')]||(!ride&&!driver&&location.pathname.endsWith('payment.html')?'DR-00004':''))
  if(demo&&!driver&&/^[a-z0-9-]{1,64}$/i.test(id60))room='t:'+id60
  const messages60=new Map<string,any[]>(),names60=new Map<string,string>(),alerts60=new Map<string,number>()
  let counts60=new Map<string,number>()
@@ -305,25 +357,136 @@ globalThis.RideSuite=(()=>{
   if(!driver)return
   for(const control of document.querySelectorAll<HTMLElement>('[data-chat]')){
    const n=(demo?alerts60:counts60).get('t:'+control.dataset.chat)||0
+   const base=control.dataset.caption62||control.getAttribute('aria-label')||'Chat'
+   control.dataset.caption62=base
+   control.setAttribute('aria-label',base+(n?' · '+caption()+' ('+n+')':''))
    if(n)control.dataset.alert=String(n)
    else delete control.dataset.alert
   }
  }
- if(driver)window.addEventListener('chat-list60',badges60)
+ function general62(){
+  if(driver){stop58();generation++;room='';cursor=0;previous=queued58=roomList58=''}
+  open57(driver||unread>0)
+ }
+ function preview62(value){
+  if(!driver||!value||!unread)return
+  trigger.querySelector('.peek62')?.remove()
+  const tag=el(trigger,'span',String(value).slice(0,65),'','peek62')
+  const r=trigger.getBoundingClientRect()
+  tag.style.left=Math.max(8,Math.min(innerWidth-204,r.right-196))-r.left+'px'
+  tag.style.top=r.top<95?'110%':'auto'
+  tag.style.bottom=r.top<95?'auto':'110%'
+  setTimeout(()=>tag.remove(),8000)
+ }
+ function alert62(id,value){
+  if(driver&&sheet.open&&!id&&room.startsWith('t:')){
+   const tag=el(sheet,'button','● '+general60+' · '+String(value||caption()).slice(0,44),()=>{tag.remove();general62()},'toast57 tripToast62')
+   setTimeout(()=>tag.remove(),5500)
+  }
+  if(driver&&id.startsWith('t:')){
+   ping();document.title='● '+document.title.replace(/^● /,'')
+   const tag=el(sheet.open?sheet:document.body,'button','● '+caption()+' · '+id.slice(2,10),()=>{
+    tag.remove();window.dispatchEvent(new CustomEvent('trip-chat60',{detail:{id:id.slice(2),label:id.slice(2,10)}}))
+   },'toast57 tripToast62')
+   setTimeout(()=>tag.remove(),5500)
+  }else{notify57();preview62(value)}
+ }
+ // Short-lived, local test conversations. No private messages are written here.
+ const history62=demo&&'indexedDB'in window?new Promise<IDBDatabase>(resolve=>{
+  const q=indexedDB.open('dagmar-demo62',1)
+  q.onupgradeneeded=()=>q.result.createObjectStore('notes',{keyPath:'id'}).createIndex('time','time')
+  q.onsuccess=()=>resolve(q.result)
+  q.onerror=()=>resolve(null)
+ }):null
+ // Save a receipt synchronously as a tab may close before IndexedDB commits.
+ function receipt62(m,mark=false){
+  if(!demo||!m.time||m.sender===side)return
+  const key='dagmar.demo.read62.'+side
+  try{
+   const seen=JSON.parse(localStorage.getItem(key)||'{}')
+   if(mark){
+    seen[m.id]=m.time
+    localStorage.setItem(key,JSON.stringify(Object.fromEntries(Object.entries(seen).filter(([,t])=>Number(t)>Date.now()-1800000).slice(-100))))
+   }else if(seen[m.id]===m.time)m.read62=true
+  }catch{}
+ }
+ async function save62(m){
+  try{
+   const db=await history62
+   if(db&&m.time)db.transaction('notes','readwrite').objectStore('notes').put(m)
+  }catch{}
+ }
+ async function restore62(){
+  const db=await history62
+  if(!db||driver&&node('app').hidden)return
+  const tx=db.transaction('notes','readwrite'),q=tx.objectStore('notes').index('time').openCursor(null,'prev')
+  const rows=[]
+  q.onsuccess=()=>{
+   const c=q.result
+   if(c){
+    if(c.value.time<Date.now()-1800000||rows.length>=100)c.delete()
+    else rows.push(c.value)
+    c.continue();return
+   }
+   for(const m of rows.reverse())accept({...m,old:true,restore62:true})
+   labels();menu60()
+   if(driver&&unread)preview62(messages60.get('')?.at(-1)?.message)
+  }
+ }
+ function read62(){
+  if(!demo||!sheet.open||!live||document.hidden)return
+  for(const m of messages60.get(room)||[]){
+   if(m.sender!==side&&!m.read62){m.read62=true;receipt62(m,true);void save62(m)}
+  }
+  alerts60.delete(room)
+  unread=alerts60.get(driver?'':room)||0;labels();menu60()
+ }
+ document.addEventListener('visibilitychange',read62)
+ if(demo)setInterval(()=>{
+  const cut=Date.now()-1800000
+  for(const [id,rows] of messages60){
+   const keep=rows.filter(m=>m.time>cut)
+   if(rows.length===keep.length)continue
+   messages60.set(id,keep)
+   alerts60.set(id,keep.filter(m=>m.sender!==side&&!m.read62).length)
+   if(id===room&&sheet.open&&live)showDemo60()
+  }
+  unread=alerts60.get(driver?'':room)||0;labels();badges60()
+  history62?.then(db=>{if(db)db.transaction('notes','readwrite').objectStore('notes').index('time').openCursor(IDBKeyRange.upperBound(cut)).onsuccess=e=>{
+   const c=(e.target as IDBRequest).result;if(c){c.delete();c.continue()}
+  }})
+ },60000)
+ if(driver){
+  new MutationObserver(()=>{
+   if(node('app').hidden){
+    generation++;sheet.close();counts60.clear();messages60.clear();alerts60.clear();translations62.clear()
+    cursor=unread=0;room=previous=queued58=roomList58='';rooms.replaceChildren();labels();toast.hidden=true
+   }else if(demo)void restore62()
+   else void sync()
+  }).observe(node('app'),{attributes:true,attributeFilter:['hidden']})
+  window.addEventListener('chat-list60',()=>{
+   badges60();controls62()
+   if(channel)for(const id of new Set(Array.from(document.querySelectorAll<HTMLElement>('[data-chat]'),b=>b.dataset.chat))){
+    channel.postMessage({room:'t:'+id,state62:(globalThis as any).tripStatus62?.(id)})
+   }
+  })
+ }else if(demo)void restore62()
+
  const general60=text('General|General|Général|Geral|Allgemein')
  names60.set('',general60)
  function menu60(){
   if(!driver||!demo)return
   badges60();rooms.replaceChildren()
   for(const [id,label] of names60){
+   if(id!==room)continue
    const count=alerts60.get(id)||0
    rooms.add(new Option(label+(id?' · '+id.slice(2,10):'')+(count?' ('+count+')':''),id))
   }
-  rooms.value=room;rooms.hidden=names60.size<2
+  rooms.value=room;rooms.hidden=true
  }
  function showDemo60(){
   log.replaceChildren()
-  for(const m of messages60.get(room)||[])bubble(m.message,m.sender===side)
+  for(const m of messages60.get(room)||[])message62(m)
  }
  function accept(m){
   if(driver&&node('app').hidden||!m||typeof m.room!=='string'||(m.room&&!/^t:[a-z0-9-]{1,64}$/i.test(m.room)))return
@@ -336,17 +499,27 @@ globalThis.RideSuite=(()=>{
   list.push(m);if(list.length>60)list.shift()
   messages60.set(m.room,list)
   if(!names60.has(m.room))names60.set(m.room,text('Viaje|Ride|Trajet|Viagem|Fahrt'))
+  if(m.restore62)receipt62(m)
+  if(m.restore62&&m.sender!==side&&!m.read62){
+   if(sheet.open&&live&&same&&!document.hidden){m.read62=true;receipt62(m,true);void save62(m)}
+   else{alerts60.set(m.room,1+(alerts60.get(m.room)||0));unread=alerts60.get(driver?'':room)||0}
+  }
   if(m.sender!==side&&!m.old){
    if(live&&same)typing(false)
-   if(!sheet.open||!live||!same){unread++;alerts60.set(m.room,1+(alerts60.get(m.room)||0))}
-   notify57();labels();menu60()
+   if(!sheet.open||!live||!same||document.hidden){
+    alerts60.set(m.room,1+(alerts60.get(m.room)||0))
+    unread=alerts60.get(driver?'':room)||0
+    labels();menu60();alert62(m.room,m.message)
+   }else{m.read62=true;receipt62(m,true);void save62(m);ping()}
   }
-  if(sheet.open&&live&&same)bubble(m.message,m.sender===side)
+  if(sheet.open&&live&&same)message62(m)
  }
  if(channel){
   channel.onmessage=e=>{
    const m=e.data
+   if(!driver&&m?.state62&&m.room===room){states62.set(room,m.state62);controls62();return}
    if(driver&&m?.request60&&m.room&&!node('app').hidden){
+    channel.postMessage({state62:(globalThis as any).tripStatus62?.(m.room.slice(2)),room:m.room})
     for(const row of messages60.get(m.room)||[])channel.postMessage({...row,old:true})
    }else if(!m?.old||!driver)accept(m)
   }
@@ -395,14 +568,180 @@ globalThis.RideSuite=(()=>{
   },Math.min(1150,480+reply.length*3))
  }
  let queued58='',roomList58=''
+ const mic=el(form,'button','',record62,'mic62')
+ mic.innerHTML='<svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/></svg>'
+ const tools62=el(sheet,'div',null,null,'voice62'),clock62=el(tools62,'span'),review62=document.createElement('audio')
+ review62.controls=true;tools62.append(review62)
+ const discard62=el(tools62,'button','×',()=>cancel62(true))
+ form.before(tools62);tools62.hidden=mic.hidden=true
+ let clip62,rec62:MediaRecorder,stream62:MediaStream,speech62,timer62=0,nonce62=0,draft62='',recording62=false,sending62=false,consent62=false
+ const states62=new Map<string,string>()
+ function controls62(){
+  const enabled=sheet.open&&live&&ready()&&!input.disabled
+  const confirmed=driver?(globalThis as any).tripStatus62?.(room.slice(2))==='confirmed':!ride?(globalThis as any).bookingStatus62?.()==='confirmed':states62.get(room)==='confirmed'
+  replies61.hidden=!enabled||!confirmed||recording62||!!clip62||driver&&!room.startsWith('t:')
+  mic.hidden=!enabled||!!clip62||!navigator.mediaDevices?.getUserMedia||!globalThis.MediaRecorder
+  mic.disabled=sending62
+  form.classList.toggle('sound62',!mic.hidden)
+  mic.setAttribute('aria-pressed',String(recording62))
+  mic.title=recording62?text('Detener|Stop|Arrêter|Parar|Stopp'):text('Nota de voz|Voice note|Message vocal|Áudio|Sprachnachricht')
+  mic.setAttribute('aria-label',mic.title)
+  discard62.setAttribute('aria-label',text('Descartar audio|Discard audio|Supprimer|Descartar|Verwerfen'))
+  discard62.disabled=sending62
+  input.readOnly=recording62||sending62
+  submit.disabled=input.disabled||recording62||sending62||!!queued58
+ }
+ function release62(){
+  clearInterval(timer62)
+  try{speech62?.abort()}catch{}
+  speech62=null
+  stream62?.getTracks().forEach(t=>t.stop());stream62=null
+ }
+ function cancel62(restore=false){
+  nonce62++;release62()
+  if(rec62?.state==='recording')rec62.stop()
+  rec62=null;clip62=null;recording62=sending62=false
+  tools62.hidden=true;review62.pause();review62.removeAttribute('src');review62.load()
+  if(restore)input.value=draft62
+  controls62()
+ }
+ async function record62(){
+  if(recording62){if(rec62?.state==='recording')rec62.stop();else cancel62(true);return}
+  if(!live||!ready()||sending62)return
+  if(!consent62&&!confirm(text('La transcripción puede procesar tu voz en el servicio del navegador o en el servidor privado al enviar. ¿Grabar hasta 20 segundos?|Speech may be processed by your browser service or the private server on send. Record up to 20 seconds?|Le service vocal du navigateur ou le serveur privé peut traiter la voix. Enregistrer 20 s maximum ?|O navegador ou servidor privado pode processar sua voz. Gravar até 20 s?|Browserdienst oder privater Server kann Sprache verarbeiten. Bis zu 20 s aufnehmen?')))return
+  consent62=true
+  const n=++nonce62
+  recording62=true;draft62=input.value;controls62()
+  clock62.textContent='…';tools62.hidden=false;review62.hidden=true
+  function fail(){
+   if(n!==nonce62)return
+   cancel62(true);status.textContent=text('Revisa el micrófono o graba una nota más corta.|Check microphone access or record a shorter note.|Vérifiez le micro ou faites un enregistrement plus court.|Verifique o microfone ou grave menos tempo.|Mikrofon prüfen oder kürzer aufnehmen.')
+  }
+  try{
+   const stream=await navigator.mediaDevices.getUserMedia({audio:true})
+   if(n!==nonce62){stream.getTracks().forEach(t=>t.stop());return}
+   stream62=stream
+   const mimeType=['audio/mp4','audio/webm;codecs=opus','audio/ogg;codecs=opus'].find(t=>MediaRecorder.isTypeSupported(t))
+   const recorder=rec62=new MediaRecorder(stream,{mimeType,audioBitsPerSecond:32000})
+   const chunks:Blob[]=[]
+   recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)}
+   recorder.onerror=fail
+   recorder.onstop=()=>{
+    if(n!==nonce62)return
+    release62()
+    const type=(chunks[0]?.type||recorder.mimeType).split(';')[0]
+    const blob=new Blob(chunks,{type})
+    if(!blob.size||blob.size>405000||!['audio/webm','audio/ogg','audio/mp4'].includes(type)){fail();return}
+    const reader=new FileReader()
+    reader.onerror=fail
+    reader.onload=()=>{
+     if(n!==nonce62)return
+     clip62={type,data:String(reader.result).split(',')[1]}
+     review62.src=String(reader.result);review62.hidden=false;clock62.textContent=''
+     recording62=false;controls62()
+    }
+    reader.readAsDataURL(blob)
+   }
+   recorder.start()
+   const start=Date.now()
+   clock62.textContent='● 0:00 / 0:20'
+   timer62=window.setInterval(()=>{
+    const t=Math.floor((Date.now()-start)/1000)
+    clock62.textContent='● 0:'+String(t).padStart(2,'0')+' / 0:20'
+    if(t>=20&&recorder.state==='recording')recorder.stop()
+   },250)
+   try{
+    const Speech=(window as any).SpeechRecognition||(window as any).webkitSpeechRecognition
+    const sr=speech62=new Speech()
+    sr.lang=sel.value;sr.interimResults=sr.continuous=true
+    sr.onresult=e=>{
+     if(n===nonce62&&recording62)input.value=[draft62,...Array.from(e.results,(r:any)=>r[0].transcript)].join(' ').trim().slice(0,600)
+    }
+    sr.start()
+   }catch{}
+  }catch{fail()}
+ }
+ window.addEventListener('pagehide',()=>cancel62(true))
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&recording62)cancel62(true)})
+ window.addEventListener('booking62',controls62)
+ async function call62(body,auth=token()){
+  const r=await fetch(api+(driver?'/manage':ride?'/rider/chat':'/chat'),{method:'POST',cache:'no-store',credentials:driver?'same-origin':'omit',redirect:'error',headers:{'Content-Type':'application/json',...(ride?{Authorization:auth}:{})},body:JSON.stringify({action:'chat',room,lang:sel.value,access:!ride&&!driver?auth:undefined,...body}),signal:AbortSignal.timeout(30000)})
+  if(!r.ok)throw Error()
+  return r.json()
+ }
+ const engines62=new Map(),translations62=new Map()
+ async function translate62(m){
+  const target=sel.value,source=m.lang
+  const exact=[...library62(m.sender==='driver'),'Hola|Hello|Bonjour|Olá|Hallo','¿Cuánto falta?|How much longer?|Encore combien de temps ?|Quanto tempo falta?|Wie lange noch?'].find(line=>line.split('|').some(v=>norm60(v)===norm60(m.message)))
+  if(exact)return text(exact)
+  const templates=[
+   'Estoy en la terminal #|I am at terminal #|Je suis au terminal #|Estou no terminal #|Ich bin am Terminal #',
+   'Puerta #|Door #|Porte #|Porta #|Tür #',
+   'Estoy en la puerta #|I am at door #|Je suis à la porte #|Estou na porta #|Ich bin an Tür #',
+   'Llego en # minutos|I will arrive in # minutes|J’arrive dans # minutes|Chego em # minutos|Ich komme in # Minuten an'
+  ]
+  for(const line of templates){
+   const template=norm60(line.split('|')[langs.indexOf(source)].replace('#','value62'))
+   const match=norm60(m.message).match(new RegExp('^'+template.replace('value62','([a-z0-9]{1,5})')+'$'))
+   if(match)return text(line).replace('#',match[1].toUpperCase())
+  }
+  const pair={sourceLanguage:source,targetLanguage:target},key=source+target
+  try{
+   const Translator=(globalThis as any).Translator
+   if(Translator&&await Translator.availability(pair)==='available'){
+    if(!engines62.has(key))engines62.set(key,Translator.create(pair))
+    return await (await engines62.get(key)).translate(m.message)
+   }
+  }catch{}
+  if(!demo&&m.seq&&ready()&&m.context62===room&&m.generation62===generation){
+   const key=m.seq+':'+target
+   if(!translations62.has(key))translations62.set(key,call62({translateSeq:m.seq}).then(j=>j.content).catch(()=>null))
+   const out=await translations62.get(key)
+   if(!out)translations62.delete(key)
+   return out
+  }
+ }
+ function message62(m){
+  const p=el(log,'p',null,null,m.sender===side?'own57':'')
+  const tx=el(p,'span',m.message)
+  const context62=room
+  if(m.mime||m.voice){
+   const player=(v)=>{
+    if(!v||!['audio/mp4','audio/webm','audio/ogg'].includes(v.type)||typeof v.data!=='string'||v.data.length>540000||!/^[A-Za-z0-9+/]+=*$/.test(v.data))throw Error()
+    const a=document.createElement('audio');a.controls=true;a.preload='none';a.src='data:'+v.type+';base64,'+v.data;p.append(a);return a
+   }
+   if(demo){try{player(m.voice)}catch{}}
+   else{
+    const play=el(p,'button','▶ '+text('Escuchar|Listen|Écouter|Ouvir|Anhören'),async()=>{
+     if(!p.isConnected||context62!==room)return
+     play.disabled=true
+     try{
+      const j=await call62({audioSeq:m.seq})
+      if(!p.isConnected||context62!==room)return
+      const a=player(j.voice);play.remove();void a.play().catch(()=>{})
+     }catch{play.disabled=false;play.textContent='↻ Audio'}
+    },'play62')
+   }
+  }
+  if(langs.includes(m.lang)&&m.lang!==sel.value&&m.message!=='🎙'){
+   const note=el(p,'small','…')
+   translate62({...m,context62,generation62:generation}).then(result=>{
+    if(!p.isConnected)return
+    if(!result){note.textContent=text('Original · Traducción no disponible|Original · Translation unavailable|Original · Traduction indisponible|Original · Tradução indisponível|Original · Übersetzung nicht verfügbar');return}
+    tx.textContent=result;note.remove()
+    const details=el(p,'details');el(details,'summary','Original · '+m.lang.toUpperCase());el(details,'span',m.message)
+    if(p===log.lastElementChild)log.scrollTop=log.scrollHeight
+   }).catch(()=>note.textContent='Original')
+  }
+  log.scrollTop=log.scrollHeight
+ }
+
  async function sync(message?:string,presence58?:boolean){
   if(!ready()||demo||loading)return
   const old=generation,auth=token()
   loading=true
   try{
-   const r=await fetch(api+(driver?'/manage':ride?'/rider/chat':'/chat'),{method:'POST',cache:'no-store',credentials:driver?'same-origin':'omit',redirect:'error',headers:{'Content-Type':'application/json',...(ride?{Authorization:auth}:{})},body:JSON.stringify({action:'chat',room,cursor,typing:message?false:presence58??(lastTyped&&Date.now()-lastTyped<3200?true:undefined),read:sheet.open&&live&&!document.hidden,message,access:!ride&&!driver?auth:undefined}),signal:AbortSignal.timeout(11000)})
-   if(!r.ok)throw Error()
-   const j=await r.json()
+   const j=await call62({cursor,typing:message?false:presence58??(lastTyped&&Date.now()-lastTyped<3200?true:undefined),read:sheet.open&&live&&!document.hidden,message,voice:message?clip62:undefined},auth)
    if(old!==generation||auth!==token()||!ready())return
    if(j.error)throw Error()
    if(driver&&room&&room!==j.room){
@@ -410,38 +749,45 @@ globalThis.RideSuite=(()=>{
     if(sheet.open){sheet.close();notify57();toast.textContent=text('Viaje no disponible|Ride unavailable|Trajet indisponible|Viagem indisponível|Fahrt nicht verfügbar')}
     return
    }
-   if(message&&live&&input.value.trim()===message)input.value=''
+   if(message&&live){input.value='';cancel62()}
+   if(!driver)states62.set(room,j.confirmed?'confirmed':'other')
    if(driver){
     if(queued58&&room!==j.room){queued58='';input.value=''}
+    for(const item of j.rooms){
+     if(item.room.startsWith('t:')&&item.unread>(counts60.get(item.room)||0)&&!(sheet.open&&live&&room===item.room&&!document.hidden))alert62(item.room,null)
+    }
     counts60=new Map(j.rooms.map(r=>[r.room,r.unread]));badges60()
-    const signature=JSON.stringify(j.rooms.map(r=>[r.room,r.label,r.unread]))
+    const visible=j.rooms.filter(r=>r.room.startsWith('r:'))
+    const signature=JSON.stringify(visible.map(r=>[r.room,r.label,r.unread]))
     if(signature!==roomList58){
      roomList58=signature;rooms.replaceChildren()
-     for(const r of j.rooms)rooms.add(new Option(r.label+' · '+r.room.slice(2,10)+(r.unread?' ('+r.unread+')':''),r.room))
+     for(const r of visible)rooms.add(new Option(r.label+' · '+r.room.slice(2,10)+(r.unread?' ('+r.unread+')':''),r.room))
     }
-    rooms.hidden=!j.rooms.length||!live
+    rooms.hidden=j.room.startsWith('t:')||!visible.length||!live
     room=j.room;rooms.value=room
    }
-   const count=driver?j.rooms.reduce((sum,r)=>sum+r.unread,0):j.messages.filter(m=>!m.seen&&m.sender!==side).length
-   if(count>unread)notify57();if(!count)document.title=document.title.replace(/^● /,'')
+   const count=driver?j.rooms.filter(r=>r.room.startsWith('r:')).reduce((sum,r)=>sum+r.unread,0):j.messages.filter(m=>!m.seen&&m.sender!==side).length
+   const fresh=count>unread
+   if(!count&&!Array.from(counts60.values()).some(Boolean))document.title=document.title.replace(/^● /,'')
    if(count!==unread){unread=count;labels()}
+   if(fresh)alert62('',j.rooms?.find(r=>r.room.startsWith('r:')&&r.unread)?.preview)
    if(sheet.open&&live){
     typing(!!j.typing)
     status.textContent=driver&&!room?text('Aún no hay conversaciones.|No conversations yet.'):text('Chat privado · No envíes claves ni datos bancarios.|Private chat · Never send passwords or bank details.')
-    input.disabled=driver&&!room;submit.disabled=input.disabled||!!queued58
-    const stamp=room+':'+j.messages.at(-1)?.seq
+    input.disabled=driver&&!room;controls62()
+    const stamp=sel.value+room+':'+j.messages.at(-1)?.seq
     if(stamp!==previous){
-     log.replaceChildren();for(const m of j.messages)bubble(m.message,m.sender===side)
+     log.replaceChildren();for(const m of j.messages)message62(m)
      previous=stamp;cursor=j.messages.at(-1)?.seq||0
     }
    }
-  }catch{if(sheet.open&&live)status.textContent=text('No se pudo actualizar. Comprueba tu sesión y vuelve a intentar.|Could not refresh. Check your session and try again.')}
+  }catch{if(old===generation&&sheet.open&&live)status.textContent=text('No se pudo actualizar. Comprueba tu sesión y vuelve a intentar.|Could not refresh. Check your session and try again.')}
   finally{
    loading=false
    const pending=queued58;queued58=''
    if(old!==generation&&sheet.open&&live)void sync()
    else if(pending&&auth===token()&&old===generation&&ready()&&(!driver||room))void sync(pending)
-   else if(sheet.open&&live)submit.disabled=input.disabled
+   else if(sheet.open&&live){sending62=false;controls62()}
   }
  }
  if(driver)window.addEventListener('trip-chat60',(event:CustomEvent)=>{
@@ -450,18 +796,19 @@ globalThis.RideSuite=(()=>{
   names60.set(room,event.detail.label)
   open57(true)
  })
- rooms.onchange=()=>{stop58();room=rooms.value;if(demo){open57(true);return}queued58='';input.disabled=submit.disabled=true;cursor=0;previous='';generation++;log.replaceChildren();input.value='';void sync()}
+ rooms.onchange=()=>{stop58();cancel62();toggle61(false);room=rooms.value;if(demo){open57(true);return}queued58='';input.disabled=submit.disabled=true;cursor=0;previous='';generation++;log.replaceChildren();input.value='';void sync()}
  function open57(chat:boolean){
-  stop58();answerTimer=0
+  stop58();cancel62();answerTimer=0
   if(!sheet.open)sheet.showModal()
   trigger.setAttribute('aria-expanded','true')
   sheet.classList.toggle('human58',chat)
+  if(chat)fill61()
   input.placeholder=chat?text('Escribe un mensaje|Type a message|Votre message|Escreva uma mensagem|Nachricht schreiben'):text('Escribe tu pregunta|Ask a question|Votre question|Faça uma pergunta|Frage eingeben')
   input.setAttribute('aria-label',input.placeholder)
   document.title=document.title.replace(/^● /,'');toast.hidden=true;live=chat;previous='';log.replaceChildren();chips.replaceChildren();input.value='';rooms.hidden=true
-  title.textContent=driver?'Chat · Driver':'Dagmar Rides'
+  title.textContent=driver?'Chat · '+(room.startsWith('t:')?(names60.get(room)||room.slice(2,10)):general60):'Dagmar Rides'
   human.setAttribute('aria-pressed',String(live));faq.setAttribute('aria-pressed',String(!live))
-  input.disabled=submit.disabled=false
+  input.disabled=submit.disabled=false;controls62()
   if(!live){
    status.textContent=text('Guía de viaje · 36 preguntas frecuentes|Ride guide · 36 FAQs|Guide · 36 questions|Guia · 36 perguntas|Reisehilfe · 36 Fragen')
    bubble(text('¿Cómo puedo ayudarte? Escribe tu pregunta o elige una opción. Puedo explicar las condiciones, pero no ver tu reserva ni cambiarla.|What can I help with? Ask a question or choose an option. I can explain policies but cannot view or change your booking.|Posez une question ou choisissez une option. Je peux expliquer les règles, mais pas consulter ni modifier votre réservation.|Digite uma pergunta ou escolha uma opção. Posso explicar as regras, mas não consultar nem alterar a reserva.|Frage eingeben oder Option wählen. Ich erkläre Regeln, kann aber keine Buchung einsehen oder ändern.'))
@@ -469,8 +816,8 @@ globalThis.RideSuite=(()=>{
    return
   }
   if(demo){
-   unread=Math.max(0,unread-(alerts60.get(room)||0));alerts60.delete(room);labels();menu60()
-   status.textContent=channel?text('Demo · Solo entre pestañas de este navegador. No uses datos reales.|Demo · Same browser tabs only. Do not share real data.'):text('Demo local · Sin conexión con otras pestañas.|Local demo · No other tabs connected.')
+   read62();menu60();if(!driver&&room)channel?.postMessage({request60:true,room})
+   status.textContent=channel?text('Demo · Historial local de 30 min en este navegador. No uses datos reales.|Demo · 30 min local history in this browser. Use test data only.|Démo · Historique local de 30 min. Données fictives uniquement.|Demo · Histórico local de 30 min. Use dados fictícios.|Demo · 30 Min. lokaler Verlauf. Nur Testdaten.'):text('Demo local · Sin conexión con otras pestañas.|Local demo · No other tabs connected.')
    showDemo60()
    el(chips,'a',driver&&room?text('Abrir como cliente|Open rider view|Vue client|Ver como cliente|Als Fahrgast')+' ↗':driver?'Dagmar Rides ↗':'Dagmar Driver ↗').href=driver?'home.html'+(room?'?chat60='+encodeURIComponent(room.slice(2)):''):'driver.html'
    const a=chips.querySelector('a');a.target='_blank';a.rel='noopener'
@@ -478,23 +825,27 @@ globalThis.RideSuite=(()=>{
    status.textContent=ride?text('Entra en tu cuenta para escribir.|Sign in to send messages.'):text('Abre el enlace privado de tu viaje para escribir.|Open your private trip link to chat.')
    if(ride)el(chips,'button',text('Iniciar sesión|Sign in'),()=>{sheet.close();globalThis.riderUI52?.open()})
    input.disabled=submit.disabled=true
-  }else{status.textContent='…';input.disabled=submit.disabled=true;void sync()}
+  }else{status.textContent='…';input.disabled=submit.disabled=true;controls62();void sync()}
  }
  form.onsubmit=e=>{
-  e.preventDefault();const message=input.value.trim()
+  e.preventDefault();if(recording62||sending62||submit.disabled)return
+  const message=input.value.trim()||(clip62?'🎙':'')
   if(!message||message.length>600)return
   if(!live){if(!answerTimer){ask60(message);input.value=''}return}
-  clearTimeout(sendTimer);lastTyped=lastSent=0
-  if(demo){const m={message,sender:side,room,id:crypto.randomUUID()};accept(m);channel?.postMessage(m);input.value=''}
+  toggle61(false);clearTimeout(sendTimer);lastTyped=lastSent=0
+  if(demo){
+   const m={message,sender:side,room,id:crypto.randomUUID(),lang:sel.value,voice:clip62,time:Date.now()}
+   accept(m);void save62(m).then(()=>channel?.postMessage(m));input.value='';cancel62()
+  }
   else if(!submit.disabled){
-   submit.disabled=true
+   sending62=true;controls62()
    if(loading)queued58=message
    else void sync(message)
   }
  }
- sheet.onclose=()=>{stop58();trigger.setAttribute('aria-expanded','false');log.replaceChildren();input.value='';previous=''}
+ sheet.onclose=()=>{generation++;queued58='';stop58();cancel62();trigger.setAttribute('aria-expanded','false');log.replaceChildren();input.value='';previous='';replies61.hidden=true}
  window.addEventListener('rider54',()=>{generation++;room=previous='';unread=cursor=0;sheet.close();labels()})
- sel.addEventListener('change',labels);labels()
+ sel.addEventListener('change',()=>{labels();if(sheet.open&&live){fill61();controls62();if(demo)showDemo60();else void sync()}});labels()
  if(demo&&!driver&&room&&params60.has('chat60'))open57(true)
  if(!demo){
   let previousPoll=0
