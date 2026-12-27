@@ -259,8 +259,13 @@ dialog.sheet48::backdrop{background:#03101ca6;backdrop-filter:blur(9px)}
 .sheet48 .pair48 button:last-child{width:42px}
 @keyframes show48{from{opacity:0;transform:translateY(9px) scale(.985)}}
 @media(max-width:720px){#identity48 .identityGrid48{grid-template-columns:1fr;gap:1px}.suite48 .preview46,.suite48 header .avatar,.suite48 #mode{display:none}.suite48 header{gap:4px}.suite48 header .flex{gap:3px}.suite48 header :is(.brand,.logo){font-size:16px;gap:3px}.suite48 header :is(.logo img,.brand svg){width:27px}.suite48 .tools48{gap:3px}.suite48 header .tools48 button{padding:6px;min-width:34px}.suite48 #logout{font-size:11px;padding:5px}}
-@media(max-width:440px){.driver48 header .brand svg,.suite48 header .logo img{display:none}.suite48 header :is(.brand,.logo,b){font-size:15px}.driver48 header .brand span{display:none}}
-@media(max-width:365px){.suite48 header :is(.logo,b) span{display:none}}
+@media(max-width:440px){.driver48 header .brand svg{display:none}.suite48 header :is(.brand,.logo,b){font-size:15px}.driver48 header .brand span{display:none}}
+/* Keep the passenger mark visible on every screen, including private trip receipts. */
+.suite48 header .logo,.pay48 header>b{display:flex;align-items:center;gap:0;white-space:nowrap}
+.suite48 header .logo img,.pay48 header>b:before{display:block;flex:none;width:33px;height:33px;margin-right:5px;border-radius:9px}
+.pay48 header>b:before{content:"";background:center/contain no-repeat url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTciIGZpbGw9IiM0MmUyY2EiLz48cGF0aCBkPSJNMTMgMTVIMzhDNjIgMTUgNTUgNDkgMzIgNDlIOUwxNCA0MEgzMkM0MyA0MCA0OCAyNCAzNiAyNEg5Wk03IDI4SDMzTDI4IDM2SDNaIiBmaWxsPSIjMDgxNTIyIi8+PC9zdmc+Cg==)}
+@media(max-width:380px){.suite48 header .logo,.pay48 header>b{font-size:14px;letter-spacing:-.7px}.suite48 header .logo img,.pay48 header>b:before{width:28px;height:28px;margin-right:4px}}
+@media(max-width:350px){.suite48 header .logo span,.pay48 header>b span{display:none}}
 @media(prefers-reduced-motion:reduce){.suite48 *{animation:none!important;transition:none!important}}
 #today48:not([hidden]){display:flex;align-items:stretch;gap:10px;margin:10px 0 13px}
 body.focus #today48{display:none!important}
