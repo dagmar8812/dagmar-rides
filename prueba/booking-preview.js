@@ -2140,7 +2140,18 @@ function render(){
  $('hint').textContent=d.status==='pending'?wt('first'):due?wt('pending')+(d.enabled?'':' '+t('off')):''
  $('pay').hidden=$('accept').hidden=!(due&&d.enabled)
  paintTip(d,due);paintRoom(d,due);waitPaint()
- $('tipChoice45').hidden=$('tipPick').hidden
+ const tipPanel=$('tipChoice45')
+ tipPanel.hidden=$('tipPick').hidden
+ if(!tipPanel.hidden&&typeof matchMedia==='function'){
+  const phase=d.reference+'-'+(due?'checkout':'extra')
+  if(tipPanel.dataset.phase!==phase){tipPanel.dataset.phase=phase;tipPanel.open=true}
+  $('tipPick').querySelectorAll                   ('.tipGroup button').forEach((b,i)=>{
+   if(i>0&&i<4&&!b.disabled){
+    const amount=money(Math.round(d.cents*[0,10,15,20][i]/100))
+    b.dataset.usd=amount;b.setAttribute('aria-label',b.textContent+' · '+amount)
+   }else{delete b.dataset.usd;b.removeAttribute('aria-label')}
+  })
+ }
  if($('tipPick').hidden)$('keep45').hidden=true
  if(due&&d.tipPolicy==='T44'&&d.tipKind==='booking'&&d.tip)$('keep45').hidden=false
  $('briefFees45').hidden=$('accept').hidden

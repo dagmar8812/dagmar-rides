@@ -201,6 +201,61 @@ function planner55(){
  }
  fields.oninput=update;fields.onchange=update;update()
 }
+function gratitude55(){
+ const page=$('pay'),previous=page.querySelector<HTMLElement>('#thanks55')
+ const amount=previous?.dataset.amount||''
+ const custom=previous?.querySelector('input')?.value||''
+ previous?.remove()
+ for(const arrow of page.querySelectorAll<HTMLElement>('.payment .arrow')){
+  arrow.setAttribute('aria-hidden','true')
+  const d=arrow.closest('a')?'M6 18 18 6M7 6h11v11':'M9 5l7 7-7 7'
+  arrow.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>'
+ }
+ const card=make('section',page);card.id='thanks55'
+ page.querySelector('.top45').before(card)
+ const art=make('div',card);art.className='tipArt55';art.setAttribute('aria-hidden','true')
+ art.innerHTML='<svg viewBox="0 0 112 112" fill="none"><circle cx="56" cy="56" r="49" stroke="#70e3d5" stroke-opacity=".3" stroke-dasharray="3 6"/><circle cx="56" cy="56" r="38" fill="#85fcec" fill-opacity=".12" stroke="#9bf7ec" stroke-opacity=".4"/><path fill="#7cf2d7" d="M56 79C52 75 30 60 30 46C30 32 48 27 56 40C64 27 82 32 82 46C82 60 60 75 56 79Z"/><path stroke="#fff" stroke-width="3" stroke-linecap="round" d="M37 47Q37 41 43 40"/><path fill="#ffdf94" d="M88 9l3 9 9 3-9 3-3 9-3-9-9-3 9-3zM23 75l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/></svg>'
+ make('small',card,tr54('Propina opcional · USD|Optional tip · USD|Pourboire facultatif · USD|Gorjeta opcional · USD|Freiwilliges Trinkgeld · USD'))
+ make('h1',card,tr54('Gracias por viajar conmigo|Thanks for riding with me|Merci pour ce trajet|Obrigado por viajar comigo|Danke für die Fahrt'))
+ const options=make('div',card);options.className='options55'
+ const other=tr54('Otro|Other|Autre|Outro|Andere')
+ const buttons=['3','5','10','other'].map(v=>make('button',options,v==='other'?other:'$'+v,()=>pick(card.dataset.amount===v?'':v,true)))
+ const field=make('label',card,tr54('Otro monto|Custom amount|Autre montant|Outro valor|Anderer Betrag')+' · USD')
+ const input=make('input',field);input.type='text';input.inputMode='decimal';input.placeholder='0.00';input.maxLength=6;input.value=custom
+ const bar=make('div',card);bar.className='amount55'
+ const total=make('strong',bar);total.setAttribute('aria-live','polite')
+ const copy=make('button',bar,'',async()=>{
+  const value=cents()
+  if(!value)return
+  try{
+   await navigator.clipboard.writeText((value/100).toFixed(2))
+   if(value===cents())copy.textContent=tr54('Copiado ✓|Copied ✓|Copié ✓|Copiado ✓|Kopiert ✓')
+  }catch{copy.textContent=tr54('Copia el monto manualmente|Copy manually|Copier manuellement|Copie manualmente|Manuell kopieren')}
+ })
+ const note=make('p',card)
+ function cents(){
+  const s=card.dataset.amount==='other'?input.value.trim().replace(',','.'):card.dataset.amount||''
+  const n=Math.round(Number(s)*100)
+  return /^\d{1,3}(\.\d{1,2})?$/.test(s)&&n>0&&n<=50000?n:0
+ }
+ function update(){
+  const n=cents()
+  bar.hidden=!card.dataset.amount;copy.hidden=!n
+  total.textContent=n?'$'+(n/100).toFixed(2):tr54('De $0.01 a $500|$0.01 to $500|De 0,01 à 500 $|De US$ 0,01 a US$ 500|0,01 bis 500 $')
+  copy.textContent=tr54('Copiar monto|Copy amount|Copier le montant|Copiar valor|Betrag kopieren')
+  note.textContent=tr54('Ingresa el monto en la app que elijas. Seleccionarlo aquí no hace ningún cobro.|Enter the amount in your chosen app. Selecting it here does not charge you.|Saisissez le montant dans votre application. Aucun débit ici.|Digite o valor no aplicativo escolhido. Não há cobrança aqui.|Betrag in der gewählten App eingeben. Hier erfolgt keine Abbuchung.')
+ }
+ function pick(v:string,animate=false){
+  card.dataset.amount=v
+  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(['3','5','10','other'][i]===v)))
+  field.hidden=v!=='other'
+  if(animate&&v==='other')input.focus()
+  if(animate&&v&&!matchMedia('(prefers-reduced-motion: reduce)').matches)art.animate?.([{transform:'scale(1)'},{transform:'scale(1.16) rotate(7deg)'},{transform:'scale(1)'}],{duration:440})
+  update()
+ }
+ input.oninput=update;pick(amount)
+ page.querySelector<HTMLElement>('.top45 h2').textContent=tr54('Elige una aplicación|Choose an app|Choisissez une application|Escolha um aplicativo|App auswählen')
+}
 function translate(){
  if(typeof matchMedia==='function'){mount54();agendaLabel54();planner55()}
  if(!config.api)$('reserve').dataset.t='test50'
@@ -224,6 +279,7 @@ function translate(){
  $('factors').replaceChildren()
  for(const [name,key,values,keys] of [['period',35,['auto','dawn','day','afternoon','night'],[36,37,38,39,40]],['traffic',41,['auto','normal','medium','heavy'],['auto',42,43,44]],['weather',45,['auto','clear','rain','severe'],['auto',47,48,49]],['event',52,['none','sport','music','other'],[53,54,55,56]]] as [string,number,string[],(number|string)[]][]){
  const s=make('select',make('label',$('factors'),t(key)));s.name=name;values.forEach((v,i)=>s.add(new Option(t(keys[i]),v)))}
+ if(typeof matchMedia==='function')gratitude55()
  addresses();agenda();simulateCancel();showStep(step);page();weather();
 }
 function page(){

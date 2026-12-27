@@ -149,3 +149,46 @@ button[data-account52]::before{content:'';flex:none;width:18px;height:18px;backg
 #plan55>small{display:block;color:var(--sub);line-height:1.45;font-size:12px}
 @media(max-width:840px){.fields55{grid-template-columns:repeat(2,minmax(0,1fr))}.fields55 label:nth-child(-n+2){grid-column:1/-1}}
 @media(max-width:540px){.result55{display:grid;grid-template-columns:1fr}#plan55 #use55{width:100%}}
+#pay{width:min(100%,720px);margin:0 auto}
+#pay #my50{font-size:14px;padding:8px 14px;border:1px solid var(--line);color:var(--accent);background:var(--panel);border-radius:25px;margin:7px 0}
+#pay #my50:after{content:' →'}
+#thanks55{isolation:isolate;position:relative;overflow:hidden;margin:9px 0 20px;background:radial-gradient(ellipse at 94% 12%,#166a69,transparent 64%),linear-gradient(120deg,#0b1e33,#083646);padding:clamp(19px,4vw,30px);border-radius:26px;color:#fff;box-shadow:0 12px 25px #00192718}
+#thanks55>small{color:#98f3de;font-size:11px;letter-spacing:.13em;font-weight:700;text-transform:uppercase}
+#thanks55 h1{font-size:clamp(24px,5vw,34px);line-height:1.1;letter-spacing:-.045em;max-width:69%;margin:10px 0 24px;color:white}
+.tipArt55{position:absolute;width:clamp(86px,24vw,114px);right:4%;top:11px;pointer-events:none;z-index:-1}
+.tipArt55 svg{width:100%;filter:drop-shadow(0 4px 13px #65ffcb3b)}
+#thanks55 .options55{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#thanks55 .options55 button{background:#ffffff10;border:1px solid #b2fff24a;color:#fff;min-height:51px;min-width:0;font-size:clamp(16px,4vw,20px);letter-spacing:-.03em;border-radius:15px;padding:6px 2px;font-weight:700}
+#thanks55 .options55 button:last-child{font-size:14px;overflow-wrap:anywhere}
+#thanks55 .options55 button[aria-pressed=true]{background:#8ff7df;color:#082b3a;border-color:transparent;box-shadow:0 3px 19px #43ebd443}
+#thanks55 label:not([hidden]),#thanks55 .amount55:not([hidden]){display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap;margin:13px 0 0;color:#fff}
+#thanks55 input{font-size:16px;width:120px;color:white;text-align:right;padding:10px 12px;background:#071e30;border:1px solid #9dd6ce66}
+#thanks55 .amount55 strong{font-size:20px;font-variant-numeric:tabular-nums}
+#thanks55 .amount55 button{font-size:14px;background:#d9fff7;color:#073f42;border:0;padding:10px 15px;border-radius:13px}
+#pay #thanks55 p{color:#c2dfea;margin:15px 0 0;font-size:13px;line-height:1.42}
+#pay .top45 h2{font-size:18px;letter-spacing:-.03em}
+#pay .payments{gap:10px;margin:12px 0}
+#pay .payments .payment{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 5px 10px #001f3506;padding:15px;min-width:0}
+#pay .payment .payicon{display:grid;place-items:center;box-shadow:0 5px 13px #02162914}
+#pay .payname{letter-spacing:-.02em}
+#pay .payname .arrow{position:absolute;top:12px;right:15px;color:var(--sub);font-size:19px;font-weight:400;font-family:Arial,sans-serif}
+#pay .payhint{font-size:12px;color:var(--sub);margin-top:3px;overflow-wrap:anywhere}
+#pay>p[data-i="13"]{display:none}
+#pay #sim45{margin-top:18px}
+#pay #sim45 summary{font-size:14px;color:var(--sub)}
+@media(max-width:360px){#thanks55 h1{font-size:21px}#thanks55>small{font-size:9px}#thanks55 .options55{gap:5px}.tipArt55{width:72px}}
+@media(prefers-reduced-motion:no-preference){
+.tipArt55 circle:first-child{transform-origin:center;animation:halo55 45s linear infinite}
+.tipArt55 svg{animation:drift55 4.5s ease-in-out infinite}
+#pay .payment,#thanks55 button,#tipPick .tipGroup button{transition:transform .2s,background .2s,border-color .2s,box-shadow .2s}
+#pay .payment:active,#thanks55 button:active,#tipPick .tipGroup button:active{transform:scale(.95)}
+#pay .payment{animation:enter55 .38s ease-out backwards}
+#pay .payment:nth-child(2){animation-delay:.05s}
+#pay .payment:nth-child(3){animation-delay:.1s}
+#pay .payment:nth-child(4){animation-delay:.15s}
+#thanks55 .amount55:not([hidden]),#tipPick .tipTotal:not([hidden]),#tipChoice45[open] #tipPick{animation:enter55 .22s ease-out}
+@media(hover:hover){#pay .payments .payment:hover,#thanks55 .options55 button:hover{border-color:var(--accent);transform:translateY(-3px);box-shadow:0 7px 18px #00343d17}}
+}
+@keyframes halo55{to{transform:rotate(360deg)}}
+@keyframes drift55{50%{transform:translateY(-4px)}}
+@keyframes enter55{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
