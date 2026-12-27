@@ -1,7 +1,7 @@
 import {startRegistration,startAuthentication,browserSupportsWebAuthn} from '@simplewebauthn/browser'
 import type {PublicKeyCredentialCreationOptionsJSON,PublicKeyCredentialRequestOptionsJSON} from '@simplewebauthn/browser'
 type Challenge<T>={nonce:string,options:T}
-type Person={id:string,email:string,name:string,phone:string}
+type Person={avatar?:string,id:string,email:string,name:string,phone:string}
 type Trip={id:string,route:string,pickup:string,status:string,back?:string,gps?:string}
 type Login={user:Person,token:string,expires:number}
 const copy={
@@ -58,7 +58,84 @@ function init(api:string,sky:(el:HTMLElement,time:string,xy:number[]|null,back:b
  let user:Person|null=null,token='',expires=0,challenge='',email='',version=0
  let timer:number|undefined
  const buttons=document.querySelectorAll<HTMLButtonElement>('[data-account52]')
- const paint=()=>buttons.forEach(b=>{b.textContent=user?.name?tr('account')+' · '+user.name.split(' ')[0]:tr('sign')})
+ const art=(globalThis as unknown as {RideSuite:{names65:string[],face65:(v:string,name:string,id?:string)=>HTMLElement,demoFace65:(id:string)=>string,updateFaces65:(id:string)=>void}}).RideSuite
+ const word65=(s:string)=>s.split('|')[Math.max(0,['es','en','fr','pt','de'].indexOf(selector.value))]
+ const imageTitle=()=>word65('Foto o avatar|Photo or avatar|Photo ou avatar|Foto ou avatar|Foto oder Avatar')
+ const portrait=()=>user?art.face65(user.avatar||'',user.name,mock?user.id:''):null
+ function picker65(){
+  if(!user)return
+  const person=user
+  screen(imageTitle())
+  const generation=version
+  let choice=person.avatar||'',ticket=0
+  const preview=element('div','','preview65'),grid=element('div','','grid65')
+  body.append(preview,grid)
+  const file=element('input')
+  file.type='file';file.accept='image/jpeg,image/png,image/webp,image/heic,image/heif';file.hidden=true
+  body.append(file)
+  const pick=button(word65('Subir foto|Upload photo|Choisir une photo|Enviar foto|Foto hochladen'),()=>file.click())
+  pick.classList.add('upload65')
+  const note=element('small',mock?word65('Solo en este navegador de prueba. Usa una imagen ficticia.|Local demo only. Use a sample image.|Démo locale. Image fictive uniquement.|Demonstração local. Use uma imagem fictícia.|Lokale Demo. Nur Testbilder.'):word65('Tu conductor podrá ver tu imagen en tus reservas y en Clientes.|Your driver can see your image in reservations and Customers.|Votre chauffeur verra votre image dans les réservations et les clients.|O motorista verá sua imagem nas reservas e em Clientes.|Der Fahrer sieht dein Bild bei Buchungen und Kunden.'))
+  body.append(note)
+  const actions=element('div','','buttons65');body.append(actions)
+  const back=button(word65('Volver|Back|Retour|Voltar|Zurück'),profile),remove=button(word65('Quitar|Remove|Retirer|Remover|Entfernen'),()=>choose(''))
+  actions.append(back,remove)
+  const save=button(tr('save'),async()=>{
+   if(!user||generation!==version)return
+   body.inert=true;save.disabled=true
+   try{
+    if(mock){
+     const key='dagmar.demo.avatar65.'+person.id
+     if(choice)localStorage.setItem(key,choice);else localStorage.removeItem(key)
+    }else await call('avatar',{value:choice})
+    if(person!==user||generation!==version)return
+    person.avatar=choice
+    if(mock)art.updateFaces65(person.id)
+    paint();profile();window.dispatchEvent(new Event('rider54'))
+   }catch{if(generation===version)error.textContent=tr('fail')}
+   finally{body.inert=false;save.disabled=false}
+  },true)
+  function choose(value:string){
+   ticket++;choice=value;error.textContent=''
+   const n=Number(value.slice(4))
+   preview.replaceChildren(art.face65(value,person.name),element('b',value.startsWith('art:')?art.names65[n]:person.name))
+   Array.from(grid.children).forEach((b,i)=>b.setAttribute('aria-pressed',String(value==='art:'+i)))
+   remove.disabled=!choice;save.disabled=choice===(person.avatar||'')
+  }
+  art.names65.forEach((name,i)=>{
+   const b=element('button');b.type='button';b.title=name;b.setAttribute('aria-label',name)
+   b.append(art.face65('art:'+i,name));b.onclick=()=>choose('art:'+i)
+   grid.append(b)
+  })
+  file.onchange=async()=>{
+   const f=file.files?.[0];file.value=''
+   if(!f)return
+   const seq=++ticket
+   save.disabled=true
+   const uri=URL.createObjectURL(f)
+   try{
+    if(!/^image\/(jpeg|png|webp|heic|heif)$/.test(f.type)||f.size>12582912)throw Error()
+    const img=new Image();img.src=uri;await img.decode()
+    if(seq!==ticket||generation!==version)return
+    const w=img.naturalWidth,h=img.naturalHeight,size=Math.min(w,h)
+    if(!size||w*h>50000000)throw Error()
+    const canvas=element('canvas');canvas.width=canvas.height=96
+    const ctx=canvas.getContext('2d')!
+    ctx.fillStyle='#0a2638';ctx.fillRect(0,0,96,96);ctx.imageSmoothingQuality='high'
+    ctx.drawImage(img,(w-size)/2,(h-size)/2,size,size,0,0,96,96)
+    const data=ctx.getImageData(0,0,96,96).data
+    let rgb=''
+    for(let i=0;i<data.length;i+=4)rgb+=String.fromCharCode(data[i],data[i+1],data[i+2])
+    choose('rgb:'+btoa(rgb))
+   }catch{
+    if(seq===ticket&&generation===version){save.disabled=choice===(person.avatar||'');error.textContent=word65('Usa una imagen compatible de hasta 12 MB, por ejemplo JPG o PNG.|Use a supported image up to 12 MB, such as JPG or PNG.|Utilisez une image JPG ou PNG de 12 Mo maximum.|Use uma imagem JPG ou PNG de até 12 MB.|JPG oder PNG bis 12 MB verwenden.')}
+   }finally{URL.revokeObjectURL(uri)}
+  }
+  choose(choice)
+  modal.scrollTop=0
+ }
+
+ const paint=()=>buttons.forEach(b=>{b.textContent=user?.name?tr('account')+' · '+user.name.split(' ')[0]:tr('sign');if(user)b.prepend(portrait()!)})
  const fill=()=>{
   if(!user)return
   for(const [key,value] of Object.entries({client:user.name,email:user.email,phone:user.phone})){
@@ -67,6 +144,7 @@ function init(api:string,sky:(el:HTMLElement,time:string,xy:number[]|null,back:b
   field('email').readOnly=true
  }
  const clear=()=>{
+  if(mock)try{sessionStorage.removeItem('rider65')}catch{}
   user=null;token='';expires=0;challenge='';email='';version++
   clearTimeout(timer);field('email').readOnly=false
   for(const name of ['client','phone','email']){field(name).value='';field(name).setCustomValidity('')}
@@ -109,6 +187,10 @@ function init(api:string,sky:(el:HTMLElement,time:string,xy:number[]|null,back:b
  }
  function signedIn(result:Login){
   ;({user,token,expires}=result);challenge=''
+  if(mock){
+   user.avatar=art.demoFace65(user.id)
+   try{sessionStorage.setItem('rider65',JSON.stringify({id:user.id,expires}))}catch{}
+  }
   clearTimeout(timer);timer=window.setTimeout(clear,Math.max(1,expires-Date.now()))
   paint();window.dispatchEvent(new Event('rider54'))
   if(user.name){fill();profile()}else edit()
@@ -189,7 +271,7 @@ function init(api:string,sky:(el:HTMLElement,time:string,xy:number[]|null,back:b
    const n=version
    const result=await call<{user:Person}>('save',{name:name.value,phone:phone.value})
    if(n!==version)return
-   user=result.user;fill();paint();profile();window.dispatchEvent(new Event('rider54'))
+   user={...result.user,avatar:user?.avatar};fill();paint();profile();window.dispatchEvent(new Event('rider54'))
   })
   logout()
  }
@@ -203,6 +285,8 @@ function init(api:string,sky:(el:HTMLElement,time:string,xy:number[]|null,back:b
  function profile(){
   if(!user)return
   screen(tr('account'))
+  const avatar=button(imageTitle(),picker65);avatar.className='editFace65';avatar.prepend(portrait()!)
+  modal.scrollTop=0
   body.append(element('h2',user.name),element('p',user.email+' · '+user.phone))
   button(tr('fill'),()=>{fill();modal.close();document.querySelector<HTMLAnchorElement>('nav a[href="bookaride.html"]')?.click()},true)
   if(!mock)button(tr('edit'),edit)
@@ -214,7 +298,7 @@ function init(api:string,sky:(el:HTMLElement,time:string,xy:number[]|null,back:b
    if(n!==version)return
    if(!rows.length)list.append(element('small',tr('empty')))
    for(const row of rows){
-    const item=element('article')
+    const item=element('article');if(user)item.append(portrait()!)
     item.append(element('b',JSON.parse(row.route).join(' → ')),element('small',(Object.hasOwn(copy,row.status)?tr(row.status as Key):row.status)))
     const gps=JSON.parse(row.gps||'[]')||[]
     sky(item,row.pickup,gps[0]||null,false)
@@ -236,6 +320,14 @@ function init(api:string,sky:(el:HTMLElement,time:string,xy:number[]|null,back:b
  buttons.forEach(b=>b.onclick=open)
  booking.addEventListener('reset',()=>setTimeout(fill,0))
  window.addEventListener('pageshow',()=>{if(user&&Date.now()>=expires)clear()})
+ if(mock)try{
+  const s=JSON.parse(sessionStorage.getItem('rider65')||'null')
+  const person=sample.find(p=>p.id===s?.id)
+  if(person&&s.expires>Date.now()){
+   user=person;user.avatar=art.demoFace65(person.id);expires=s.expires;timer=window.setTimeout(clear,expires-Date.now());fill()
+  }
+ }catch{}
+ window.addEventListener('storage',e=>{if(mock&&user&&e.key==='dagmar.demo.avatar65.'+user.id){user.avatar=art.demoFace65(user.id);paint()}})
  paint()
  const club=async(code:string)=>{
   if(mock)return user?.id==='ana'?5:3
@@ -243,6 +335,6 @@ function init(api:string,sky:(el:HTMLElement,time:string,xy:number[]|null,back:b
   const {balance}=await call<{balance:number|null}>('club',{code})
   return balance
  }
- return {open,club,label:()=>tr('account'),headers:()=>token?{Authorization:'Bearer '+token}:{}}
+ return {open,club,portrait,demoId:()=>mock?user?.id:undefined,picture:()=>{if(!user){open();return}picker65();modal.showModal()},label:()=>tr('account'),headers:()=>token?{Authorization:'Bearer '+token}:{}}
 }
 Object.assign(globalThis,{initRider52:init})

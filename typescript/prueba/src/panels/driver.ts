@@ -26,7 +26,7 @@ let loggedIn=false,rows=[],view=deskPage50(),filter=0,selected,settings:{stripe?
 Object.assign(globalThis,{tripStatus62:(id:string)=>rows.find(r=>r.id===id)?.status})
 function toast(text){$('notice').onclick=$('notice').onkeydown=null;$('notice').textContent=text;clearTimeout(flash);flash=setTimeout(()=>$('notice').textContent='',4600)}
 async function out(){
- loggedIn=false;revision++;RideRoom.stop();rows=[]
+ RideSuite.clearPhotos65();loggedIn=false;revision++;RideRoom.stop();rows=[]
  $('app').hidden=true;$('app').replaceChildren()
  document.querySelectorAll('dialog[open]').forEach(d=>(d as HTMLDialogElement).close())
  try{await DriverAuth.logout()}finally{location.reload()}
@@ -189,7 +189,7 @@ function renderList(quiet=false){
  const slice=reportItems.find(x=>x.r.id===r.id)
  const time=el(b,'div',slice.time,'when');el(time,'small',day(slice.date+'T'+slice.time))
  if(slice.i)el(time,'small','Vuelta')
- const who=el(b,'div',null,'who');el(who,'b',r.d.name);el(who,'small',slice.route.join(' → '))
+ const who=el(b,'div',null,'who');const name65=el(who,'b',r.d.name);if(typeof matchMedia==='function'){name65.classList.add('name65');name65.prepend(RideSuite.tripFace65(r,demo))}el(who,'small',slice.route.join(' → '))
  el(who,'span',state(r),'badge '+(active(r)?'good':r.status==='pending'?'amber':''))
  if(r.changeRequest)el(who,'small',driverLabel50('Cambio solicitado|Change requested|Modification|Alteração|Änderung'))
  if(r.tipCents)el(who,'small','Propina '+usd(r.tipCents))
@@ -455,7 +455,8 @@ function detail(r){
  $('ref46').textContent='Ref. '+r.id.slice(0,8)
  const bar=el(root,'div',null,'bar head46'),summary46=el(bar,'div')
  el(summary46,'span',state(r),'badge '+(active(r)?'good':'amber'))
- el(summary46,'h2',d.name)
+ const person65=el(summary46,'h2',d.name)
+ if(typeof matchMedia==='function'){person65.classList.add('name65');person65.prepend(RideSuite.tripFace65(r,demo))}
  if(typeof globalThis.matchMedia==='function'){chatButton60(summary46,r);window.dispatchEvent(new Event('chat-list60'))}
  const sum46=el(bar,'div',null,'fare46')
  el(sum46,'b',r.cents?usd(r.cents):d.estimate)

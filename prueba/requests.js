@@ -20,7 +20,8 @@ globalThis.RidePreview=(()=>{
  function create(d){
   const {route,routePath,gps,pickup,back,passengers,bags,miles,minutes,inputs,estimate,tip,comm,language,preferences}=d
   const id=crypto.randomUUID(),created=Date.now()
-  const body=JSON.stringify({route,routePath,gps,pickup,back,passengers,bags,miles,minutes,inputs,estimate,tip,comm,language,preferences:{...preferences,guest:undefined},name:'Alex Morgan · Demo',email:'alex@example.com',phone:'+17135550120',tipPolicy:'T44',waitPolicy:'W43'})
+  const demoRider65=['alex','ana'].includes(d.demoRider65)?d.demoRider65:undefined
+  const body=JSON.stringify({demoRider65,route,routePath,gps,pickup,back,passengers,bags,miles,minutes,inputs,estimate,tip,comm,language,preferences:{...preferences,guest:undefined},name:demoRider65==='ana'?'Ana Díaz · Demo':'Alex Morgan · Demo',email:demoRider65==='ana'?'ana@example.com':'alex@example.com',phone:demoRider65==='ana'?'+17135550121':'+17135550120',tipPolicy:'T44',waitPolicy:'W43'})
   write({demo:true,id,created,updated:created,status:'pending',stage:'waiting',payment:'none',body,access:'demo',push:'Demo',sync:'Demo'})
   return id
  }

@@ -336,7 +336,7 @@ button[data-account52]::before{content:'';flex:none;width:18px;height:18px;backg
 #account52 .rideList52{display:grid;gap:10px;max-height:180px;overflow:auto}
 #account52 article{display:grid;gap:6px;border-radius:14px;padding:14px;background:#44c9b016}
 /* Daylight is independent of the chosen interface theme. */
-.sky.day53:before{background:#ffca51;box-shadow:0 0 0 5px #ffc34b38,0 0 18px #ffaf4588;animation:glow53 3s infinite alternate ease-in-out}
+.sky.day53:before{background:#ffca51;box-shadow:0 0 0 5px #ffc34b38,0 0 18px #ffaf4588;animation:glow53 6s infinite alternate ease-in-out}
 .sky.night53:before{background:transparent;box-shadow:inset 12px -8px 0 #c3d6ff;filter:drop-shadow(0 0 4px #507bce88);top:1px;left:5px}
 .sky.night53:not(.rain) b{content:'';position:absolute;left:51px;top:6px;width:4px;height:4px;border-radius:50%;background:#96baff;box-shadow:-16px 6px #ffcc74,10px 15px #adcbff,13px -2px #ffce75;animation:twinkle53 2s infinite alternate}
 .sky.night53:not(.sun):after{background:#93acd4;box-shadow:inset 0 -7px 10px #5877ac}
@@ -345,7 +345,7 @@ button[data-account52]::before{content:'';flex:none;width:18px;height:18px;backg
 #forecast:has(.leg53){display:grid;grid-template-columns:minmax(0,1fr)}
 #forecast .leg53{display:flex;gap:9px;align-items:center;min-width:0;overflow-wrap:anywhere}
 #forecast .leg53+.leg53{border-top:1px solid #91a1b544;padding-top:10px}
-@keyframes glow53{to{transform:translate(3px,-2px) scale(.9);box-shadow:0 0 0 8px #ffc34b26,0 0 22px #ffc05caa}}
+@keyframes glow53{to{transform:translate(1px,-1px) scale(.98);box-shadow:0 0 0 5px #ffc34b22,0 0 17px #ffc05c6a}}
 @keyframes twinkle53{from{opacity:.42}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.sky,.sky:before,.sky:after,.sky i,.sky b{animation:none!important}}
 #account52 .tripSky53{display:flex;align-items:center;gap:5px;min-width:0}
@@ -435,7 +435,7 @@ button[data-account52]::before{content:'';flex:none;width:18px;height:18px;backg
 @media(max-width:360px){#thanks55 h1{font-size:21px}#thanks55>small{font-size:9px}#thanks55 .options55{gap:5px}.tipArt55{width:72px}}
 @media(prefers-reduced-motion:no-preference){
 .tipArt55 circle:first-child{transform-origin:center;animation:halo55 45s linear infinite}
-.tipArt55 svg{animation:drift55 4.5s ease-in-out infinite}
+.tipArt55 svg{animation:drift55 7s ease-in-out infinite}
 #pay .payment,#thanks55 button,#tipPick .tipGroup button{transition:transform .2s,background .2s,border-color .2s,box-shadow .2s}
 #pay .payment:active,#thanks55 button:active,#tipPick .tipGroup button:active{transform:scale(.95)}
 #pay .payment{animation:enter55 .38s ease-out backwards}
@@ -446,7 +446,7 @@ button[data-account52]::before{content:'';flex:none;width:18px;height:18px;backg
 @media(hover:hover){#pay .payments .payment:hover,#thanks55 .options55 button:hover{border-color:var(--accent);transform:translateY(-3px);box-shadow:0 7px 18px #00343d17}}
 }
 @keyframes halo55{to{transform:rotate(360deg)}}
-@keyframes drift55{50%{transform:translateY(-4px)}}
+@keyframes drift55{50%{transform:translateY(-2px)}}
 @keyframes enter55{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
 #thanks55 .modes56{display:flex;background:#03172873;border-radius:15px;padding:4px;gap:4px;margin:0 0 12px}
 #thanks55 .modes56 button{flex:1;background:none;border:0;border-radius:12px;font-size:14px;font-weight:650;color:#d5efef;min-height:41px;padding:6px 2px}
@@ -557,9 +557,9 @@ html.light #help57{background:#fff;color:#0b2638}
 #contact .contacts a:nth-child(2),.reach57 a:nth-child(2){animation-delay:.08s}
 #contact .contacts a:nth-child(3),.reach57 #ask57{animation-delay:.16s}
 #contact .contacts a:nth-child(4){animation-delay:.24s}
-#contact .driver img,#promo57 summary span{animation:ring57 3s infinite}
+#contact .driver img,#promo57 summary span{animation:ring57 6s infinite}
 #journey50{position:relative;overflow:hidden}
-#journey50:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 30%,#b2fff81e,transparent 68%);animation:shine57 7s infinite}
+#journey50:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 30%,#b2fff80e,transparent 68%);animation:shine57 12s infinite}
 }
 @media(prefers-reduced-motion:reduce){#banner57 circle:last-child{display:none}}
 #contact .contacts a:nth-child(n){grid-column:auto}
@@ -613,18 +613,18 @@ body.suite48 #ask57:hover{box-shadow:0 7px 25px #008c875e;transform:none}
 #help57 .log57 p.own57{align-self:flex-end}
 @media(max-height:520px){#help57[open]{height:96dvh;gap:4px;padding:9px}#help57:not(.human58) .chips57{display:flex;max-height:55px}#help57 .head48 strong:before{display:none}#help57 .head48{min-height:32px}#help57 .switch57{padding:0}#help57 small{font-size:11px}}
 @keyframes spin58{to{transform:rotate(360deg)}}
-@keyframes pulse58{0%{opacity:.8;transform:scale(.9)}70%,100%{opacity:0;transform:scale(1.5)}}
-@keyframes float58{50%{transform:translateY(-5px)}}
+@keyframes pulse58{0%{opacity:.48;transform:scale(.95)}70%,100%{opacity:0;transform:scale(1.23)}}
+@keyframes float58{50%{transform:translateY(-2px)}}
 @keyframes tick58{0%,12%{stroke-dashoffset:42}45%,95%{stroke-dashoffset:0}100%{stroke-dashoffset:-42}}
-@keyframes dots58{0%,55%,100%{transform:translateY(0);opacity:.68}25%{transform:translateY(-4px);opacity:1}}
-@keyframes enter58{from{transform:translateY(24px) scale(.96);opacity:0}}
+@keyframes dots58{0%,55%,100%{transform:translateY(0);opacity:.68}25%{transform:translateY(-2px);opacity:1}}
+@keyframes enter58{from{transform:translateY(9px) scale(.99);opacity:0}}
 @media(prefers-reduced-motion:no-preference){
- .wave58,#ask57:before{transform-box:fill-box;transform-origin:center;animation:pulse58 3.5s ease-out infinite}
+ .wave58,#ask57:before{transform-box:fill-box;transform-origin:center;animation:pulse58 6s ease-out infinite}
  .wave58.slow58{animation-delay:-1.75s}
- .radio58 .rise58,.art58 .rise58{animation:float58 4s ease-in-out infinite}
- .radio58 .reply58{animation:float58 4s -2s ease-in-out infinite}
- .hand58,.orbit58{transform-origin:70px 70px;animation:spin58 10s linear infinite}
- .orbit58{animation-duration:3.8s}
+ .radio58 .rise58,.art58 .rise58{animation:float58 7s ease-in-out infinite}
+ .radio58 .reply58{animation:float58 7s -2s ease-in-out infinite}
+ .hand58,.orbit58{transform-origin:70px 70px;animation:spin58 16s linear infinite}
+ .orbit58{animation-duration:8s}
  .check58{stroke-dasharray:42;animation:tick58 5s ease-in-out infinite}
  .writing58 i,.reply58 circle,#ask57 svg circle{animation:dots58 1.3s ease-in-out infinite}
  .reply58 circle,#ask57 svg circle{animation-duration:3.7s}
@@ -667,17 +667,17 @@ body.suite48 #ask57:hover{box-shadow:0 7px 25px #008c875e;transform:none}
 @media(max-width:400px){#app #list .wrap60 .row{gap:7px;padding:12px 51px 12px 10px}#app #list .wrap60 .tripChat60{right:6px;width:40px;height:40px;margin-top:-20px}#app #list .wrap60 .row .when{min-width:48px;font-size:14px;padding-right:5px}#app #list .wrap60 .row .fare{font-size:13px}#app #list .wrap60 .who b{font-size:14px}}
 @keyframes ride60{0%,8%{transform:translate(0,0)}45%{transform:translate(80px,10px)}80%,100%{transform:translate(215px,-7px)}}
 @keyframes clock60{to{transform:translateX(75px)}}
-@keyframes pay60{50%{transform:translateY(-4px) rotate(8deg)}}
-@keyframes level60{to{transform:scaleY(.32)}}
+@keyframes pay60{50%{transform:translateY(-2px) rotate(4deg)}}
+@keyframes level60{to{transform:scaleY(.61)}}
 @keyframes graph60{0%{stroke-dashoffset:335}70%,100%{stroke-dashoffset:0}}
 @media(prefers-reduced-motion:no-preference){
  #app .motion60 svg,#app #content .head46,#app #content .tabs46,#app #balance43:not([hidden]),#app #events:not([hidden]),#app #rides:not([hidden]),#app #content .guest43{animation:enter58 .36s ease-out backwards}
  .driver48 dialog[open]:not(#help57),.driver48 details[open]>:not(summary){animation:arrive57 .24s ease-out backwards}
- #app .dash60{animation:ride60 6s ease-in-out infinite alternate}
- #app .time60{animation:clock60 4s ease-in-out infinite alternate}
- #app .coin60{transform-origin:81px 21px;animation:pay60 3s ease-in-out infinite}
- #app .audio60{transform-box:fill-box;transform-origin:bottom;animation:level60 .92s ease-in-out infinite alternate}
- #app .profit60{stroke-dasharray:335;animation:graph60 5s ease-in-out infinite}
+ #app .dash60{animation:ride60 9s ease-in-out infinite alternate}
+ #app .time60{animation:clock60 7s ease-in-out infinite alternate}
+ #app .coin60{transform-origin:81px 21px;animation:pay60 6s ease-in-out infinite}
+ #app .audio60{transform-box:fill-box;transform-origin:bottom;animation:level60 1.85s ease-in-out infinite alternate}
+ #app .profit60{stroke-dasharray:335;animation:graph60 8s ease-in-out infinite}
  #app .tripChat60{transition:background .22s,scale .22s}
  #app .tripChat60:active{scale:.91}
 }
@@ -692,7 +692,7 @@ body.suite48 #ask57:hover{box-shadow:0 7px 25px #008c875e;transform:none}
  .driver48 #nav button.active svg{animation:pop60 .37s ease-out}
  .driver48 #nav button{transition:color .2s,background-color .2s}
 }
-@keyframes pop60{50%{transform:translateY(-3px) scale(1.09)}}
+@keyframes pop60{50%{transform:translateY(-1px) scale(1.035)}}
 
 #help57 .replies61{display:flex;gap:6px;align-items:flex-start;min-width:0;flex:none}
 #help57 .phrases61{display:flex;gap:6px;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;min-width:0;flex:1}
@@ -745,7 +745,7 @@ body.driver48 #app .intro #title{color:white;width:fit-content;padding:.05em .05
 #app .tripChat60[data-alert]{background:#14e4c2;color:#062435}
 #app .head46 .tripChat60[data-alert]:after{content:attr(data-alert);padding:3px 6px;background:#bd1644;color:white;border-radius:100px}
 @keyframes unread62{0%,100%{box-shadow:0 0 0 0 #06b39e75}70%{box-shadow:0 0 0 9px #06b39e00}}
-@keyframes nudge62{0%,36%,100%{transform:rotate(0)}10%,28%{transform:rotate(-12deg)}20%{transform:rotate(12deg)}}
+@keyframes nudge62{0%,36%,100%{transform:rotate(0)}10%,28%{transform:rotate(-6deg)}20%{transform:rotate(6deg)}}
 @media(prefers-reduced-motion:no-preference){
  #app .tripChat60[data-alert],#help57 .mic62[aria-pressed=true]{animation:unread62 1.65s ease-out infinite}
  #app .tripChat60[data-alert] svg{animation:nudge62 2s infinite}
@@ -796,7 +796,7 @@ html .suite48 #map .finalPin span{background:#ffcc78}
 html .suite48 #map .leaflet-control-attribution{background:var(--glass64);color:var(--labels64);border-radius:8px 0 0 0}
 html .suite48 #map .leaflet-control-attribution a{color:var(--aqua64)}
 @keyframes beacon64{0%{opacity:.5;transform:scale(.55)}100%{opacity:0;transform:scale(1.55)}}
-@media(prefers-reduced-motion:no-preference){.rideMap .halo64{transform-box:fill-box;transform-origin:center;animation:beacon64 2.4s ease-out infinite}}
+@media(prefers-reduced-motion:no-preference){.rideMap .halo64{transform-box:fill-box;transform-origin:center;animation:beacon64 3.6s ease-out infinite}}
 html.light .suite48 #detail50 .mapWrap .rideMap .location64,html.light .suite48 #content .mapWrap .rideMap .location64{color:#fff}
 body.suite48 .sheet48:has(.apps64){width:min(418px,94vw);box-sizing:border-box;overflow:auto}
 .suite48 .sheet48 .apps64{display:grid;gap:12px;line-height:1.45;font:500 14px/1.45 system-ui;text-align:left}
@@ -813,6 +813,74 @@ html.light .suite48 .apps64 .app64>span:last-child{color:#007664}
 .suite48 .sheet48 .apps64 li::marker{font-weight:800}
 .suite48 .sheet48 .apps64 .action48{text-align:center;cursor:pointer;margin:0}
 @media(prefers-reduced-motion:no-preference){.suite48 .apps64 a.app64{transition:transform .2s}.suite48 .apps64 a.app64:hover{transform:translateY(-2px)}}
+
+/* Fixed optical sizes, with a larger tap target around the two round buttons. */
+body.suite48 #app .intro.bar #tools54{display:flex;align-items:center;justify-content:flex-end;gap:10px;align-self:center}
+body.suite48 #app .intro.bar #tools54 button:not([hidden]){display:grid;place-items:center;box-sizing:border-box;position:relative;flex:0 0 34px;width:34px;min-width:34px;max-width:34px;height:34px;min-height:34px;max-height:34px;aspect-ratio:1;margin:0;padding:0;line-height:1;border-radius:50%}
+body.suite48 #app .intro.bar #tools54 button:after{content:'';position:absolute;inset:-5px}
+body.suite48 #app .intro.bar #tools54 button[hidden]{display:none}
+body.suite48 #app .intro.bar #tools54 svg,body.suite48 header .tools48 button:not(:has(span)) svg[viewBox="0 0 24 24"]{display:block;width:17px;height:17px;max-width:none;flex:none;stroke-width:1.9}
+body.suite48 header{--tool65:36px}
+body.suite48 header .tools48{align-items:center}
+body.suite48 header :is(.tools48 button,#theme,#driverTheme,#tripTheme){height:var(--tool65);min-height:var(--tool65);min-width:var(--tool65);box-sizing:border-box;align-items:center;justify-content:center;padding:0 6px}
+body.suite48 header :is(.tools48 button,#theme,#driverTheme,#tripTheme):not([hidden]){display:inline-flex}
+body.suite48 header :is(#install48,#alerts51,#theme,#driverTheme,#tripTheme,.tools48 button:last-child){width:var(--tool65);flex-shrink:0;padding:0}
+@media(max-width:420px){body.suite48 header{--tool65:33px}}
+@media(max-width:360px){body.suite48 header{--tool65:30px}body.suite48 header .tools48 button{padding-inline:3px}}
+body.suite48 .face65{width:var(--size65,34px);height:var(--size65,34px);box-sizing:border-box;flex:none;display:inline-grid;vertical-align:middle;place-items:center;overflow:hidden;border-radius:50%;font:750 calc(var(--size65,34px)*.43)/1 system-ui;color:#78ffdf;background:linear-gradient(145deg,#22536b,#071b33);box-shadow:0 0 0 1px #7798ae46}
+body.suite48 .face65 :is(canvas,svg){display:block;position:static;margin:0;max-width:none;inset:auto;width:100%;height:100%;border:0;border-radius:0;transform:none;animation:none;pointer-events:none}
+body.suite48 .name65{display:flex;align-items:center;gap:9px;min-width:0;overflow-wrap:anywhere}
+body.suite48 #list .who .name65{display:flex;--size65:25px;gap:6px;line-height:1.23;white-space:normal}
+body.suite48 #members44 .name65{--size65:42px;display:flex}
+#journey50 a>.face65{margin-right:9px}
+body.suite48 #account52{max-height:90dvh;overflow:auto;overscroll-behavior:contain}
+body.suite48 #account52 .editFace65{--size65:54px;display:flex;align-items:center;justify-content:center;gap:13px;padding:10px;background:#35debf15;border:1px solid #37bfa38c;color:inherit;border-radius:19px;width:100%}
+body.suite48 #account52 .preview65{--size65:82px;display:grid;justify-items:center;gap:9px;line-height:1.15}
+#account52 .grid65{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+body.suite48 #account52 .grid65 button{border-radius:28%;padding:3px;border:2px solid transparent;background:transparent;min-width:0;min-height:0;aspect-ratio:1;display:grid;place-items:center;width:100%;height:auto;box-sizing:border-box}
+body.suite48 #account52 .grid65 button[aria-pressed=true]{border-color:#24c7a9;background:#25d9b129}
+body.suite48 #account52 .grid65 .face65{--size65:100%;border-radius:23%;box-shadow:none;display:block}
+#account52 .buttons65{display:flex;gap:8px}
+#account52 .buttons65 button,#account52 .upload65{text-align:center}
+#account52 .buttons65 button{flex:1;min-width:0}
+#account52 .grid65 button:focus-visible{outline:2px solid #2c9dff;outline-offset:1px}
+#account52 .rideList52 article>.face65{--size65:28px}
+#account52 form:has(.grid65){gap:10px}
+#account52 form:has(.grid65) .demoNote52{display:none}
+body.suite48 button[data-account52]:has(.face65):before{display:none}
+body.suite48 #club .clubAvatar65{--size65:52px;display:grid;place-items:center;background:transparent;position:relative;isolation:isolate;border:2px solid #53eed6;border-radius:50%;padding:2px;min-width:0;width:auto;margin:0}
+#club .clubAvatar65:after{content:'✎';position:absolute;right:-4px;bottom:-3px;display:grid;place-content:center;width:21px;height:21px;border-radius:50%;background:#65f7d8;color:#08213a;font:700 15px/1 system-ui}
+@keyframes wink65{0%,93%,99%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+@keyframes breathe65{50%{transform:translateY(-1.6px)}}
+@media(prefers-reduced-motion:no-preference){
+ .face65 .blink65{transform-origin:50px 53px;animation:wink65 6.8s infinite}
+ .face65 .bob65{animation:breathe65 5.8s ease-in-out infinite}
+ .grid65 button:nth-child(2n) .blink65{animation-delay:-2.4s}
+ .grid65 button:nth-child(3n) .blink65{animation-delay:-4.1s}
+ .grid65 button:nth-child(odd) .bob65{animation-delay:-2s}
+ .grid65 button,.editFace65,.clubAvatar65{transition:transform .18s,border-color .18s}
+ .grid65 button:is(:hover,:focus-visible),.clubAvatar65:hover{transform:scale(1.04)}
+ .grid65 button:active{transform:scale(.98)}
+ .pay48 #invoice[data-state=due] .tilt59,.pay48 #invoice[data-state=due] .glint59{animation-duration:7.5s}
+ .pay48 button#pay:not(:disabled):after{animation-duration:5s}
+}
+@media(prefers-reduced-motion:reduce){body.suite48 *,body.suite48 :before,body.suite48 :after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
+
+/* Shared navigation palette and base-layer switch */
+@supports(filter:url("#drNight65")){
+ html .suite48 .rideMap .mapTiles,html .suite48 #map .leaflet-tile-pane{filter:url("#drNight65");opacity:1}
+ html.light .suite48 .rideMap .mapTiles,html.light .suite48 #map .leaflet-tile-pane{filter:url("#drDay65");opacity:1}
+}
+html .suite48 .rideMap.original65 .mapTiles,html .suite48 #map.original65 .leaflet-tile-pane{filter:none;opacity:1}
+html .suite48 :is(#content,#detail50) .mapWrap .rideMap button.layers65[aria-pressed],html .suite48 #form #map button.layers65[aria-pressed]{
+ position:absolute;bottom:9px;left:9px;right:auto;z-index:450;opacity:1;transition:transform .2s;border:1px solid var(--line64);background:var(--glass64);color:var(--labels64);box-shadow:var(--lift64);border-radius:19px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:6px 11px;font:650 12px/1 system-ui;min-height:34px;margin:0;width:auto;cursor:pointer;touch-action:manipulation
+}
+html .suite48 :is(.rideMap,#map) .layers65 svg{width:17px;height:17px;position:static;display:block;flex:none;color:var(--aqua64)}
+html .suite48 #form #map button.layers65{bottom:auto;left:auto;top:10px;right:10px}
+html .suite48 .rideMap .layers65:active,html .suite48 #map .layers65:active{transform:scale(.98)}
+html .suite48 .rideMap .layers65:focus-visible,html .suite48 #map .layers65:focus-visible{outline:3px solid #ecad4d;outline-offset:2px}
+html .suite48 .rideMap .mapCredit{bottom:4px;right:4px}
+@media(max-width:380px){html .suite48 :is(#content,#detail50) .mapWrap .rideMap button.layers65[aria-pressed]{bottom:19px;left:5px;font-size:11px;padding:5px 8px}}
 .mapWrap{background:#0a1825;padding:12px;border-radius:18px;border:1px solid var(--stroke);margin:16px 0}
 .mapWrap .bar{margin-bottom:10px}.mapWrap button{padding:7px 11px;font-size:13px}.mapWrap .chosenMap{color:#062622;background:#55e2c9}.mapWrap small{margin-top:8px}
 .rideMap{height:clamp(260px,36vh,355px);overflow:hidden;position:relative;isolation:isolate;border-radius:13px;touch-action:none;cursor:grab;background:linear-gradient(30deg,#1b3746 1px,transparent 1px),linear-gradient(120deg,#1b3746 1px,transparent 1px),#0f2534;background-size:23px 23px}

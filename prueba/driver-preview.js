@@ -11,6 +11,109 @@ globalThis.RideSuite=(()=>{
  '<rect width="30" height="20" fill="#159358"/><path fill="#ffdc3f" d="M2 10 15 2l13 8-13 8z"/><circle cx="15" cy="10" r="4.5" fill="#243c8b"/><path stroke="white" fill="none" d="M11 9q5 0 8 3"/>',
  '<rect width="30" height="20" fill="#db3544"/><path d="M0 0h30v7H0z"/><path fill="#ffd32c" d="M0 13h30v7H0z"/>'
  ][i]+'</svg>'
+ const names65=['Nori','Luna','Cosmo','Kiko','Mochi','Sol','Pixel','Nova','Boba','Cielo','Milo','Aria']
+ const palettes65=['#31d9bf','#9f92ff','#54c5fb','#ffb850','#f084a7','#ff9962','#6886f9','#4acbb5','#cc8beb','#60cbf6','#ffcc60','#a293fc']
+ function illustration65(i       ){
+  const ink='#102339',white='#fff9ee',a=palettes65[i]
+  const path=(d,c)=>'<path d="'+d+'" fill="'+c+'"/>'
+  const oval=(x,y,r,h,c)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+r+'" ry="'+h+'" fill="'+c+'"/>'
+  const pair=(x,y,r,h,c)=>oval(x,y,r,h,c)+oval(100-x,y,r,h,c)
+  const cheeks=pair(29,62,6,3,'#ff8d87')
+  const smile='<path d="M44 63q6 7 12 0" fill="none" stroke="'+ink+'" stroke-width="3" stroke-linecap="round"/>'
+  let base='',eye=ink,lip=smile,extra=cheeks
+  switch(i){
+   case 0:base=path('M15 23L39 35Q50 31 61 35L85 23L79 51Q94 72 50 85Q6 72 21 51Z','#fa8047')+path('M17 55Q36 53 50 68Q64 53 83 55Q83 77 50 85Q17 77 17 55',white);lip=oval(50,66,6,4,ink);extra='';break
+   case 1:base=path('M16 59L20 22L39 34Q50 30 61 34L80 22L84 59Q84 83 50 83Q16 83 16 59',ink)+path('M24 42L25 31L35 38M76 42L75 31L65 38','#f9adbb');eye='#ffdc81';lip=oval(50,63,4,3,'#fdacb4');break
+   case 2:base=oval(50,55,40,36,white)+pair(12,57,6,12,'#ffbe58')+oval(50,56,33,26,'#163b61')+path('M22 47Q34 28 65 37Q39 36 22 54','#77c8fd');eye='#71ffe6';lip=oval(50,64,5,2,eye);extra='';break
+   case 3:base=pair(26,32,14,14,ink)+oval(50,56,35,30,white)+pair(34,54,11,12,ink);eye=white;lip=oval(50,64,5,3,ink);extra='';break
+   case 4:base=pair(34,33,11,25,white)+pair(34,31,5,17,'#ffbebe')+oval(50,60,33,26,white);lip=oval(50,63,4,3,'#ee7388');break
+   case 5:base=oval(50,59,36,36,ink)+pair(37,61,17,20,white)+oval(50,74,23,15,white);lip=path('M41 60L50 56L59 60L50 68Z','#ff9931');extra=path('M20 41Q23 11 58 19L73 29L81 41Z','#db4156')+oval(50,38,32,5,'#ff6671');break
+   case 6:base=path('M48 17H52V39H48Z',ink)+oval(50,18,6,6,'#ffee77')+pair(16,57,7,12,'#7dffe5')+'<rect x="17" y="31" width="66" height="51" rx="15" fill="#d2f8ff"/><rect x="23" y="40" width="54" height="29" rx="10" fill="#102339"/>';eye='#64ffd8';extra=pair(45,75,3,2,ink);lip='';break
+   case 7:base=oval(50,55,35,32,'#bdff94')+pair(29,25,6,6,'#dcff97')+path('M27 25H31L37 39H32M73 25H69L63 39H68','#bdff94')+pair(34,52,11,11,white);break
+   case 8:base=path('M17 84V52A33 32 0 0 1 83 52V84L72 76L61 84L50 76L39 84L28 76Z',white);lip=oval(50,65,4,5,ink);break
+   case 9:base=pair(26,33,14,14,'#995339')+pair(26,33,8,8,'#ffc58e')+oval(50,56,34,31,'#c8784c')+oval(50,66,16,12,'#ffe2b7');lip=oval(50,62,6,4,ink);extra='';break
+   case 10:base=pair(27,33,13,13,ink)+oval(50,58,35,31,'#fa8947')+path('M37 29L41 42L44 28H48L50 45L53 28H57L60 42L63 29M15 57L26 62L17 64M85 57L74 62L83 64',ink)+pair(43,68,11,9,white);lip=oval(50,63,5,3,ink);extra='';break
+   default:base=path('M17 24L38 35H62L83 24L82 57Q84 85 50 88Q16 85 18 57Z','#453067')+pair(35,53,16,17,'#ffe8c2')+pair(35,53,12,13,white);lip=path('M43 63H57L50 72Z','#ffb431');extra=''
+  }
+  return '<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="'+a+'"/>'+oval(18,10,62,50,'#ffffff28')+oval(81,102,65,43,'#10233921')+'<g class="bob65">'+oval(50,102,32,25,ink)+base+extra+lip+'<g class="blink65">'+pair(35,53,4.2,5.6,eye)+pair(34,51,1.4,1.6,eye===white?a:white)+'</g></g></svg>'
+ }
+ const photoCache65=new Map                        ()
+ function face65(value='',name='',demoId=''){
+  const node=document.createElement('span');node.className='face65';node.setAttribute('aria-hidden','true')
+  if(demoId)node.dataset.rider65=demoId
+  function draw(v       ){
+   node.textContent=String(name||'D').trim().slice(0,1).toUpperCase()
+   if(/^art:(?:[0-9]|1[01])$/.test(v))node.innerHTML=illustration65(+v.slice(4))
+   else if(v.length===36868&&/^rgb:[A-Za-z0-9+/]+$/.test(v)){
+    const pixels=atob(v.slice(4)),canvas=document.createElement('canvas')
+    canvas.width=canvas.height=96
+    const ctx=canvas.getContext('2d'),im=ctx.createImageData(96,96)
+    for(let j=0,k=0;j<pixels.length;j+=3){
+     im.data[k++]=pixels.charCodeAt(j);im.data[k++]=pixels.charCodeAt(j+1);im.data[k++]=pixels.charCodeAt(j+2);im.data[k++]=255
+    }
+    ctx.putImageData(im,0,0);node.replaceChildren(canvas)
+   }
+  }
+  draw(value||'')
+  if(/^ref:[a-f0-9-]{36}$/.test(value)&&document.body.classList.contains('driver48')){
+   const key=value.slice(4)
+   if(!photoCache65.has(key)){
+    if(photoCache65.size>=80)photoCache65.delete(photoCache65.keys().next().value)
+    photoCache65.set(key,fetch('/manage',{method:'POST',credentials:'same-origin',cache:'no-store',redirect:'error',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'avatar65',revision:key})}).then(r=>r.json()).then(j=>j.value||'').catch(()=>{photoCache65.delete(key);return ''}))
+   }
+   void photoCache65.get(key).then(draw)
+  }
+  return node
+ }
+ function demoFace65(id       ){
+  if(!['alex','ana'].includes(id))return ''
+  try{return localStorage.getItem('dagmar.demo.avatar65.'+id)||''}catch{return ''}
+ }
+ function tripFace65(r,demo){
+  const id=demo?r.demoRider65||r.d?.demoRider65||'':''
+  const value=demo?(id?demoFace65(id):/^DR-\d+$/.test(r.id)?'art:'+((Number(r.id.slice(3))+2)%12):''):r.avatar65
+  return face65(value,r.name||r.d?.name,id)
+ }
+ function updateFaces65(id       ){
+  for(const node of document.querySelectorAll             ('.face65[data-rider65]')){
+   if(node.dataset.rider65===id)node.replaceWith(face65(demoFace65(id),id,id))
+  }
+ }
+ globalThis.addEventListener?.('storage',e=>{
+  if(e.key?.startsWith('dagmar.demo.avatar65.'))updateFaces65(e.key.split('.').pop())
+ })
+
+ // Colour-ramp applied only to the road tiles, never to labels, controls or route overlays.
+ function layers65(stage            ,translate                   ){
+  if(typeof matchMedia!=='function'||!document.createElementNS||!stage?.append)return
+  const key='dagmar.map65'
+  let original=false
+  try{original=localStorage.getItem(key)==='original'}catch{}
+  const night='drNight65',day='drDay65'
+  if(!document.getElementById(night)){
+   const defs=document.createElementNS('http://www.w3.org/2000/svg','svg')
+   defs.setAttribute('width','0');defs.setAttribute('height','0');defs.setAttribute('aria-hidden','true');defs.style.position='absolute'
+   const ramp=(id,colors)=>'<filter id="'+id+'" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%"><feColorMatrix type="saturate" values="0"/><feComponentTransfer>'+['R','G','B'].map((c,i)=>'<feFunc'+c+' type="table" tableValues="'+colors.map(v=>(parseInt(v.slice(i*2,i*2+2),16)/255).toFixed(3)).join(' ')+'"/>').join('')+'</feComponentTransfer></filter>'
+   defs.innerHTML='<defs>'+ramp(night,['defaff','cce7ed','adced7','92b8c8','759eaf','5e8a9b','4b768c','386277','2d586d','21465c','18384e','0f263d','3d6478'])+ramp(day,['08263b','14394d','245062','426575','577988','7093a2','84a7b4','98bac6','b7ced6','c7dbe1','d6e5eb','e8f2f5','ffffff'])+'</defs>'
+   document.body.append(defs)
+  }
+  const btn=document.createElement('button');btn.type='button';btn.className='layers65'
+  const paint=()=>{
+   stage.classList.toggle('original65',original)
+   btn.setAttribute('aria-pressed',String(!original))
+   const prompt=original?translate('Usar mapa Dagmar|Use Dagmar map|Carte Dagmar|Mapa Dagmar|Dagmar-Karte'):translate('Ver mapa original|Original map|Carte originale|Mapa original|Originalkarte')
+   btn.title=prompt;btn.setAttribute('aria-label',prompt)
+   btn.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8l10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>'
+   btn.append(document.createTextNode(original?'Original':'Dagmar'))
+  }
+  btn.addEventListener('click',e=>{
+   e.stopPropagation();original=!original;paint()
+   try{localStorage.setItem(key,original?'original':'dagmar')}catch{}
+  })
+  for(const evt of ['pointerdown','mousedown','touchstart','dblclick'])btn.addEventListener(evt,e=>e.stopPropagation())
+  stage.append(btn);paint()
+ }
+
  const lines={
  book:'Reservar viaje|Book a ride|Réserver|Reservar viagem|Fahrt buchen',
  mine:'Mis reservas|My reservations|Mes réservations|Minhas reservas|Meine Buchungen',
@@ -968,7 +1071,7 @@ globalThis.RideSuite=(()=>{
  sel.addEventListener('change',()=>{if(role!=='driver')try{localStorage.setItem('dagmar_lang',sel.value)}catch{}refresh()});refresh()
  if(!api&&role!=='ride'&&'serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{})
  }
- return {init,el,langs}
+ return {init,el,langs,layers65,face65,names65,tripFace65,demoFace65,updateFaces65,clearPhotos65:()=>photoCache65.clear()}
 })()
 ;
 // Booking sounds are synthesized locally. Notifications never carry a private link.
@@ -2513,6 +2616,7 @@ function rideMap(parent,r,chooseTrip){
  stage.append(svg)
  const locator=el(stage,'span',null,'location64')
  locator.hidden=true
+ if(typeof matchMedia==='function')RideSuite.layers65(stage,tr)
  const controls=el(stage,'div',null,'mapTools')
  const credit=el(stage,'a','© OpenStreetMap','mapCredit')
  credit.href='https://www.openstreetmap.org/copyright';credit.target='_blank';credit.rel='noopener noreferrer'
@@ -2994,12 +3098,17 @@ async function directory44(offset=0){
  box.replaceChildren()
  const heading=el(box,'div',null,'bar');el(heading,'h2','Clientes');btn(heading,'Cerrar',()=>dlg.close())
  try{
- const all=demo?samples.map(r=>{const c=simulatedMember(r);return {...c,id:r.id,name:JSON.parse(r.body).name}}):await api('directory',{offset})
+ const all=demo?samples.map(r=>{const c=simulatedMember(r);return {...c,id:r.id,name:JSON.parse(r.body).name,demoRider65:JSON.parse(r.body).demoRider65}}):await api('directory',{offset})
+ if(demo&&typeof matchMedia==='function')for(const [id,name] of [['alex','Alex Morgan'],['ana','Ana Díaz']]){
+  if(!all.some(x=>x.demoRider65===id)&&RideSuite.demoFace65(id))all.unshift({id,name,demoRider65:id,rides:0,balance:0,example65:true})
+ }
  if(!all.length)el(box,'p','Sin clientes en esta página.')
  for(const item of all){
- const c=demo?simulatedMember({id:item.id}):{...item,member:item.id}
+ const c=demo&&!item.example65?simulatedMember({id:item.id}):{...item,member:item.id}
  const card=el(box,'div',null,'room44')
- el(card,'b',item.name||'Cliente '+item.id.slice(0,8))
+ const identity65=el(card,'b',item.name||'Cliente '+item.id.slice(0,8))
+ if(typeof matchMedia==='function'){identity65.classList.add('name65');identity65.prepend(RideSuite.tripFace65(item,demo))}
+ if(item.example65){el(card,'small','Demo · 0 viajes');continue}
  el(card,'small',item.id.slice(0,8)+' · '+item.rides+' viajes · '+item.balance+' puntos · '+(item.rating?Number(item.rating).toFixed(1)+' ★':'Sin valorar'))
  const b=btn(card,c.blocked?'Desbloquear':'Bloquear',()=>blocking(c,b))
  }
@@ -3376,7 +3485,8 @@ globalThis.RidePreview=(()=>{
  function create(d){
   const {route,routePath,gps,pickup,back,passengers,bags,miles,minutes,inputs,estimate,tip,comm,language,preferences}=d
   const id=crypto.randomUUID(),created=Date.now()
-  const body=JSON.stringify({route,routePath,gps,pickup,back,passengers,bags,miles,minutes,inputs,estimate,tip,comm,language,preferences:{...preferences,guest:undefined},name:'Alex Morgan · Demo',email:'alex@example.com',phone:'+17135550120',tipPolicy:'T44',waitPolicy:'W43'})
+  const demoRider65=['alex','ana'].includes(d.demoRider65)?d.demoRider65:undefined
+  const body=JSON.stringify({demoRider65,route,routePath,gps,pickup,back,passengers,bags,miles,minutes,inputs,estimate,tip,comm,language,preferences:{...preferences,guest:undefined},name:demoRider65==='ana'?'Ana Díaz · Demo':'Alex Morgan · Demo',email:demoRider65==='ana'?'ana@example.com':'alex@example.com',phone:demoRider65==='ana'?'+17135550121':'+17135550120',tipPolicy:'T44',waitPolicy:'W43'})
   write({demo:true,id,created,updated:created,status:'pending',stage:'waiting',payment:'none',body,access:'demo',push:'Demo',sync:'Demo'})
   return id
  }
@@ -3537,7 +3647,7 @@ let loggedIn=false,rows=[],view=deskPage50(),filter=0,selected,settings         
 Object.assign(globalThis,{tripStatus62:(id       )=>rows.find(r=>r.id===id)?.status})
 function toast(text){$('notice').onclick=$('notice').onkeydown=null;$('notice').textContent=text;clearTimeout(flash);flash=setTimeout(()=>$('notice').textContent='',4600)}
 async function out(){
- loggedIn=false;revision++;RideRoom.stop();rows=[]
+ RideSuite.clearPhotos65();loggedIn=false;revision++;RideRoom.stop();rows=[]
  $('app').hidden=true;$('app').replaceChildren()
  document.querySelectorAll('dialog[open]').forEach(d=>(d                     ).close())
  try{await DriverAuth.logout()}finally{location.reload()}
@@ -3700,7 +3810,7 @@ function renderList(quiet=false){
  const slice=reportItems.find(x=>x.r.id===r.id)
  const time=el(b,'div',slice.time,'when');el(time,'small',day(slice.date+'T'+slice.time))
  if(slice.i)el(time,'small','Vuelta')
- const who=el(b,'div',null,'who');el(who,'b',r.d.name);el(who,'small',slice.route.join(' → '))
+ const who=el(b,'div',null,'who');const name65=el(who,'b',r.d.name);if(typeof matchMedia==='function'){name65.classList.add('name65');name65.prepend(RideSuite.tripFace65(r,demo))}el(who,'small',slice.route.join(' → '))
  el(who,'span',state(r),'badge '+(active(r)?'good':r.status==='pending'?'amber':''))
  if(r.changeRequest)el(who,'small',driverLabel50('Cambio solicitado|Change requested|Modification|Alteração|Änderung'))
  if(r.tipCents)el(who,'small','Propina '+usd(r.tipCents))
@@ -3966,7 +4076,8 @@ function detail(r){
  $('ref46').textContent='Ref. '+r.id.slice(0,8)
  const bar=el(root,'div',null,'bar head46'),summary46=el(bar,'div')
  el(summary46,'span',state(r),'badge '+(active(r)?'good':'amber'))
- el(summary46,'h2',d.name)
+ const person65=el(summary46,'h2',d.name)
+ if(typeof matchMedia==='function'){person65.classList.add('name65');person65.prepend(RideSuite.tripFace65(r,demo))}
  if(typeof globalThis.matchMedia==='function'){chatButton60(summary46,r);window.dispatchEvent(new Event('chat-list60'))}
  const sum46=el(bar,'div',null,'fare46')
  el(sum46,'b',r.cents?usd(r.cents):d.estimate)

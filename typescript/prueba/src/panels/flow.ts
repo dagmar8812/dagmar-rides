@@ -21,10 +21,25 @@ const flow50=(()=>{
  }
  const listing=()=>demoTrip?RidePreview.list().map(r=>({...r,reference:r.id.slice(0,8),pickup:JSON.parse(r.body).pickup})):saved()
  const url=r=>demoTrip?RidePreview.path(r):paths[r.status]+'.html?lang='+$('lang').value+'#'+r.access
+ // Load only visible portraits. Keep private data out of browser storage.
+ const portraits65=new Map<string,Promise<string>>()
+ const visible65=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
+  for(const entry of entries)if(entry.isIntersecting){
+   const link=entry.target as HTMLAnchorElement
+   visible65.unobserve(link)
+   const token=link.hash.slice(1)
+   if(!token)continue
+   if(!portraits65.has(token))portraits65.set(token,fetch('/track',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({access:token,avatarOnly65:true}),signal:AbortSignal.timeout(8000)})
+    .then(async res=>res.ok?(await res.json()).value:'').catch(()=>'')) 
+   portraits65.get(token)?.then(value=>{if(link.isConnected&&value)link.prepend(RideSuite.face65(value,'',''))})
+  }
+ }):null
  function items(box,list){
   for(const r of list){
    const a=el(box,'a',L(names[r.status])+' · '+r.pickup.replace('T',' ')+' CT · '+r.reference.toUpperCase()+'  ↗')
+   if(typeof matchMedia==='function'&&demoTrip)a.prepend(RideSuite.tripFace65({...r,d:JSON.parse(r.body)},true))
    a.href=url(r);a.rel='noreferrer'
+   if(!demoTrip)visible65?.observe(a)
    if(!demoTrip)a.onclick=e=>{if(!e.ctrlKey&&!e.metaKey){e.preventDefault();sessionStorage.setItem('trip',r.access);sessionStorage.setItem('lang',$('lang').value);location.assign(paths[r.status]+'.html?return=1')}}
   }
  }
@@ -90,7 +105,7 @@ const flow50=(()=>{
   if(d.proposed)el(target,'small',L('Cambios en revisión|Changes under review|Modifications en attente|Alterações em análise|Änderungen in Prüfung')+' · '+d.proposed)
  }
  function paint(d){
-  const box=$('journey50'),path=paths[d.status]||'myreservations',k=path+d.status+$('lang').value+d.stage+d.payment
+  const box=$('journey50'),path=paths[d.status]||'myreservations',k=path+d.status+$('lang').value+d.stage+d.payment+(d.avatar65||'')
   if(d.clock)offset=d.clock-Date.now()
   remember(d)
   if(!demoTrip||params.has('request')){
@@ -106,7 +121,10 @@ const flow50=(()=>{
     history.replaceState({resume48:true},'',path+'.html'+query)
    }
    box.replaceChildren();el(box,'small','DAGMAR   /   '+d.reference.toUpperCase())
-   el(box,'h2',L(names[d.status]||names.confirmed))
+   const title65=el(box,'h2',L(names[d.status]||names.confirmed))
+   if(typeof matchMedia==='function'&&(demoTrip||d.avatar65)){
+    title65.classList.add('name65');title65.prepend(RideSuite.tripFace65({...d,id:d.reference},demoTrip))
+   }
    const text=el(box,'p',clock(d));clearInterval(timer)
    if(['pending','awaiting_payment'].includes(d.status))timer=setInterval(()=>{text.textContent=clock(d)},1000)
    if(d.status!=='cancelled'){

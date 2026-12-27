@@ -12,6 +12,7 @@ function rideMap(parent,r,chooseTrip){
  stage.append(svg)
  const locator=el(stage,'span',null,'location64')
  locator.hidden=true
+ if(typeof matchMedia==='function')RideSuite.layers65(stage,tr)
  const controls=el(stage,'div',null,'mapTools')
  const credit=el(stage,'a','© OpenStreetMap','mapCredit')
  credit.href='https://www.openstreetmap.org/copyright';credit.target='_blank';credit.rel='noopener noreferrer'

@@ -19,12 +19,17 @@ async function directory44(offset=0){
  box.replaceChildren()
  const heading=el(box,'div',null,'bar');el(heading,'h2','Clientes');btn(heading,'Cerrar',()=>dlg.close())
  try{
- const all=demo?samples.map(r=>{const c=simulatedMember(r);return {...c,id:r.id,name:JSON.parse(r.body).name}}):await api('directory',{offset})
+ const all=demo?samples.map(r=>{const c=simulatedMember(r);return {...c,id:r.id,name:JSON.parse(r.body).name,demoRider65:JSON.parse(r.body).demoRider65}}):await api('directory',{offset})
+ if(demo&&typeof matchMedia==='function')for(const [id,name] of [['alex','Alex Morgan'],['ana','Ana Díaz']]){
+  if(!all.some(x=>x.demoRider65===id)&&RideSuite.demoFace65(id))all.unshift({id,name,demoRider65:id,rides:0,balance:0,example65:true})
+ }
  if(!all.length)el(box,'p','Sin clientes en esta página.')
  for(const item of all){
- const c=demo?simulatedMember({id:item.id}):{...item,member:item.id}
+ const c=demo&&!item.example65?simulatedMember({id:item.id}):{...item,member:item.id}
  const card=el(box,'div',null,'room44')
- el(card,'b',item.name||'Cliente '+item.id.slice(0,8))
+ const identity65=el(card,'b',item.name||'Cliente '+item.id.slice(0,8))
+ if(typeof matchMedia==='function'){identity65.classList.add('name65');identity65.prepend(RideSuite.tripFace65(item,demo))}
+ if(item.example65){el(card,'small','Demo · 0 viajes');continue}
  el(card,'small',item.id.slice(0,8)+' · '+item.rides+' viajes · '+item.balance+' puntos · '+(item.rating?Number(item.rating).toFixed(1)+' ★':'Sin valorar'))
  const b=btn(card,c.blocked?'Desbloquear':'Bloquear',()=>blocking(c,b))
  }
