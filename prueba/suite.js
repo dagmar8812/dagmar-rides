@@ -76,7 +76,7 @@ globalThis.RideSuite=(()=>{
  link(tr('pending'),privateBase+'pending.html?lang='+sel.value)
  link(tr('mine'),privateBase+'myreservations.html?lang='+sel.value)
  link(tr('pay'),home+'paymentmethods.html')
- link(tr('events'),home+'events.html')
+ link('Dagmar Club',role==='ride'?'home.html#club':home+'home.html#club')
  link(tr('contact'),home+'contactus.html')
  if(role!=='driver')link('Dagmar Driver'+(api?'':' · Demo'),privateBase+'driver.html')
  },'M4 7h16M4 12h12M4 17h16')

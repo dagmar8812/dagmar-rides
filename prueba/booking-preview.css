@@ -321,6 +321,44 @@ button[data-account52]::before{content:'';flex:none;width:18px;height:18px;backg
 #account52 .tripSky53 .sky{scale:.61;margin:-8px -7px -8px -13px}
 #account52 .tripSky53 small{display:block}
 #account52 .tripSky53 button{padding:4px 0;min-height:34px;font-size:12px;text-decoration:underline;background:none;color:inherit}
+#club{width:min(100%,640px);margin:22px auto 0}
+#club .clubHead54{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#club h1{font-size:clamp(23px,5vw,32px);letter-spacing:-.04em;margin:9px 0}
+#club .clubHead54 button{font-size:13px;border-radius:30px;color:var(--accent);background:var(--panel);border:1px solid var(--line)}
+#club .pass54{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at right top,#137c78,transparent 72%),linear-gradient(125deg,#101e34,#093745);border-radius:25px;color:white;padding:clamp(19px,4vw,32px);margin:12px 0 18px;box-shadow:0 15px 25px #0014221c}
+.pass54:before,.pass54:after{content:'';position:absolute;border-radius:50%;border:1px solid #b4f6e062;width:275px;height:275px;top:-125px;right:-135px;z-index:-1;box-shadow:0 0 0 13px #b5dcff0b,0 0 0 27px #b5dcff0b,0 0 0 40px #b5dcff0b,0 0 0 53px #b5dcff0b}
+.pass54:after{right:-72px;top:-145px}
+.pass54 .clubHead54{font-size:12px;letter-spacing:.18em}
+#club .pass54 small{color:#c5fff3;font-size:11px;font-weight:700}
+#club .pass54 strong{font-size:clamp(33px,6vw,47px);display:block;letter-spacing:-.045em;margin:30px 0 13px;line-height:1.15}
+.progress54{display:flex;gap:7px}
+.progress54 i{height:8px;border-radius:9px;background:#ffffff35;flex:1}
+.progress54 .lit54{background:#87f6d3;box-shadow:0 0 12px #4fffc44f}
+.pass54>span{display:block;font-size:14px;color:#dcf7ff;margin-top:12px}
+#club .primary{display:block;text-align:center;width:100%;padding:14px;border-radius:16px}
+.earn54{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.earn54 div{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;font-size:14px}
+.earn54 strong{display:block;color:var(--accent);font-size:25px;margin-bottom:4px}
+#club code{display:block;user-select:all;margin-top:10px;overflow-wrap:anywhere}
+#ride #events54{display:flex;align-items:center;gap:10px;font-size:14px;width:100%;background:var(--panel);border:1px solid var(--line);padding:11px 14px;margin:9px 0 14px;color:var(--ink);text-align:left;border-radius:16px}
+#events54 i{display:flex;color:var(--accent)}
+#ride #events54 small{margin:0 0 0 auto;white-space:nowrap;font-weight:600;color:var(--accent)}
+#agendaSheet54{width:min(610px,95vw);padding:18px 20px;scrollbar-width:thin;overscroll-behavior:contain}
+#agendaSheet54 .head48{justify-content:space-between;margin-bottom:10px}
+#agendaTitle54:first-letter{text-transform:uppercase}
+#agendaQuick54{display:flex;gap:7px;overflow:auto;scrollbar-width:none;padding:2px 0 9px}
+#agendaQuick54 button{white-space:nowrap;border-radius:25px}
+#agendaQuick54 button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#agendaSheet54 #agenda .top45{display:none}
+#agendaSheet54 #agenda .event{display:flex;flex-direction:column;align-items:start;gap:4px;margin:8px 0;overflow-wrap:anywhere}
+#agendaSheet54 #agenda .event time{color:var(--accent)}
+#agendaSheet54 #dates:has(.event){padding-bottom:8px}
+#agendaSheet54 #dates>p{text-align:center;padding:18px 9px;color:var(--sub)}
+#agendaSheet54 #filters{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 2px}
+#agendaSheet54 #agenda input,#agendaSheet54 #agenda select{min-width:0}
+@media(max-width:620px){#agendaSheet54{margin:auto 0 0;width:100%;max-width:none;padding:18px 16px calc(20px + env(safe-area-inset-bottom));border-radius:26px 26px 0 0}#agendaSheet54:before{content:'';display:block;background:var(--sub);opacity:.45;width:36px;height:4px;margin:0 auto 10px;border-radius:6px}}
+@media(prefers-reduced-motion:no-preference){.progress54 .lit54{transform-origin:left;animation:stamp54 .5s ease both}.progress54 i:nth-child(2){animation-delay:.1s}.progress54 i:nth-child(3){animation-delay:.2s}.progress54 i:nth-child(4){animation-delay:.3s}.progress54 i:nth-child(5){animation-delay:.4s}}
+@keyframes stamp54{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .mapWrap{background:#0a1825;padding:12px;border-radius:18px;border:1px solid var(--stroke);margin:16px 0}
 .mapWrap .bar{margin-bottom:10px}.mapWrap button{padding:7px 11px;font-size:13px}.mapWrap .chosenMap{color:#062622;background:#55e2c9}.mapWrap small{margin-top:8px}
 .rideMap{height:clamp(260px,36vh,355px);overflow:hidden;position:relative;isolation:isolate;border-radius:13px;touch-action:none;cursor:grab;background:linear-gradient(30deg,#1b3746 1px,transparent 1px),linear-gradient(120deg,#1b3746 1px,transparent 1px),#0f2534;background-size:23px 23px}

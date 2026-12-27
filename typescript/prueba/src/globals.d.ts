@@ -27,6 +27,6 @@ interface TripRecord {id:string,body:string,stage:string,status:string,payment:s
 interface GeoRequest {action:'routes'|'chooseRoute',back?:boolean,index?:number,revision?:string}
 interface MobilityDay {fecha:string,buques:string[],horarios_confirmados:boolean,origen:string}
 interface DriverWait {d?:{schedule:number[],grace:number[]},stage:string,status:string,payment:string,schedule?:number[],grace?:number[]}
-interface RiderUI52 {open:()=>void,label:()=>string,headers:()=>Record<string,string>}
+interface RiderUI52 {club:(code:string)=>Promise<number|null>,open:()=>void,label:()=>string,headers:()=>Record<string,string>}
 declare var initRider52:(api:string,sky:(el:HTMLElement,time:string,xy:number[]|null,back:boolean)=>void)=>RiderUI52
 declare var riderUI52:RiderUI52|undefined

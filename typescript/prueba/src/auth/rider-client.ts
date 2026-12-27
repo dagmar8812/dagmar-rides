@@ -70,7 +70,7 @@ function init(api:string,sky:(el:HTMLElement,time:string,xy:number[]|null,back:b
   user=null;token='';expires=0;challenge='';email='';version++
   clearTimeout(timer);field('email').readOnly=false
   for(const name of ['client','phone','email']){field(name).value='';field(name).setCustomValidity('')}
-  modal.close();body.replaceChildren();paint()
+  modal.close();body.replaceChildren();paint();window.dispatchEvent(new Event('rider54'))
  }
  async function call<T>(op:string,data:object={}):Promise<T>{
   const response=await fetch(api+'/rider/'+op,{method:'POST',keepalive:op==='logout',cache:'no-store',redirect:'error',credentials:'omit',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(data),signal:AbortSignal.timeout(13000)})
@@ -110,7 +110,7 @@ function init(api:string,sky:(el:HTMLElement,time:string,xy:number[]|null,back:b
  function signedIn(result:Login){
   ;({user,token,expires}=result);challenge=''
   clearTimeout(timer);timer=window.setTimeout(clear,Math.max(1,expires-Date.now()))
-  paint()
+  paint();window.dispatchEvent(new Event('rider54'))
   if(user.name){fill();profile()}else edit()
  }
  function passkey(enroll:boolean){
@@ -189,7 +189,7 @@ function init(api:string,sky:(el:HTMLElement,time:string,xy:number[]|null,back:b
    const n=version
    const result=await call<{user:Person}>('save',{name:name.value,phone:phone.value})
    if(n!==version)return
-   user=result.user;fill();paint();profile()
+   user=result.user;fill();paint();profile();window.dispatchEvent(new Event('rider54'))
   })
   logout()
  }
@@ -237,6 +237,12 @@ function init(api:string,sky:(el:HTMLElement,time:string,xy:number[]|null,back:b
  booking.addEventListener('reset',()=>setTimeout(fill,0))
  window.addEventListener('pageshow',()=>{if(user&&Date.now()>=expires)clear()})
  paint()
- return {open,label:()=>tr('account'),headers:()=>token?{Authorization:'Bearer '+token}:{}}
+ const club=async(code:string)=>{
+  if(mock)return user?.id==='ana'?5:3
+  if(!token||!user)return null
+  const {balance}=await call<{balance:number|null}>('club',{code})
+  return balance
+ }
+ return {open,club,label:()=>tr('account'),headers:()=>token?{Authorization:'Bearer '+token}:{}}
 }
 Object.assign(globalThis,{initRider52:init})

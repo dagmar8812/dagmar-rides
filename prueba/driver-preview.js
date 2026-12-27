@@ -78,7 +78,7 @@ globalThis.RideSuite=(()=>{
  link(tr('pending'),privateBase+'pending.html?lang='+sel.value)
  link(tr('mine'),privateBase+'myreservations.html?lang='+sel.value)
  link(tr('pay'),home+'paymentmethods.html')
- link(tr('events'),home+'events.html')
+ link('Dagmar Club',role==='ride'?'home.html#club':home+'home.html#club')
  link(tr('contact'),home+'contactus.html')
  if(role!=='driver')link('Dagmar Driver'+(api?'':' · Demo'),privateBase+'driver.html')
  },'M4 7h16M4 12h12M4 17h16')
@@ -2232,25 +2232,57 @@ const driverText48={
 }
 const locale48=()=>$('driverLang48')?.value||'es'
 const desk48=(key,i)=>driverText48[key][Math.max(0,RideSuite.langs.indexOf(locale48()))].split('|')[i]
+function tools54(){
+ if(!document.createElement('dialog').showModal)return
+ if($('tools54')){
+  const label=driverLabel50('Buscar y filtrar|Search and filter|Rechercher et filtrer|Buscar e filtrar|Suche und Filter')
+  const tools=driverLabel50('Herramientas|Tools|Outils|Ferramentas|Werkzeuge')
+  for(const [id,title] of [['search54',label],['more54',tools]]){
+   const b=document.querySelector             ('[aria-controls="'+id+'"]')
+   b.title=title;b.setAttribute('aria-label',title)
+   $(id).querySelector('h2').textContent=title
+  }
+  $('search54').lastElementChild.textContent=driverLabel50('Ver resultados|View results|Voir les résultats|Ver resultados|Ergebnisse anzeigen')
+  return
+ }
+ const intro=document.querySelector             ('#app .intro')
+ const box=el(intro,'div',null,'quick54');box.id='tools54'
+ function menu(id,label,glyph){
+  const dialog=el($('app'),'dialog',null,'sheet48 drawer54')
+  dialog.id=id
+  const head=el(dialog,'div',null,'bar')
+  el(head,'h2',label)
+  btn(head,'×',()=>dialog.close()).setAttribute('aria-label',driverLabel50('Cerrar|Close|Fermer|Fechar|Schließen'))
+  const trigger=btn(box,'',()=>dialog.showModal())
+  trigger.innerHTML='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="'+glyph+'"/></svg>'
+  trigger.title=label;trigger.setAttribute('aria-label',label);trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-controls',id)
+  dialog.onclick=e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}}
+  return dialog
+ }
+ const filters=menu('search54',driverLabel50('Buscar y filtrar|Search and filter|Rechercher et filtrer|Buscar e filtrar|Suche und Filter'),'M17 17l5 5M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0')
+ filters.append($('filters43'))
+ btn(filters,driverLabel50('Ver resultados|View results|Voir les résultats|Ver resultados|Ergebnisse anzeigen'),()=>filters.close(),'primary')
+ $('apply45').addEventListener('click',()=>filters.close())
+ const more=menu('more54',driverLabel50('Herramientas|Tools|Outils|Ferramentas|Werkzeuge'),'M4 7h5m4 0h7M4 17h10m4 0h2M13 7a2 2 0 1 1-4 0 2 2 0 0 1 4 0M18 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0')
+ more.append(intro.querySelector('.account'),$('services45'))
+ for(const id of ['clients44','costs','reload'])$(id).addEventListener('click',()=>more.close(),true)
+}
 function today48(){
  const p=$('today48');p.hidden=view!==0
  if(p.hidden)return
  const legs=rows.flatMap(Ledger.legs).filter(x=>x.active&&x.date===central().slice(0,10)).sort((a,b)=>a.time.localeCompare(b.time))
- const stamp=JSON.stringify([locale48(),legs.map(x=>[x.r.id,x.time,x.r.stage,x.route])])
+ const stamp=JSON.stringify([locale48(),central().slice(11,16),legs.map(x=>[x.r.id,x.time,x.r.stage,x.route])])
  if(p.dataset.stamp===stamp)return
  p.dataset.stamp=stamp;p.replaceChildren()
- const left=el(p,'div',null,'todayHero48')
- el(left,'small','HOUSTON   /   CT')
- el(left,'h2',desk48('day',0))
- el(left,'strong',legs.length+'  ·  '+desk48('day',legs.length?2:1))
- const list=el(p,'div',null,'timeline48')
- if(!legs.length)list.hidden=true
- for(const s of legs){
- const b=btn(list,'',()=>{resetFilters();openRide46(s.r)})
- el(b,'strong',s.time);const info=el(b,'div')
- el(info,'b',s.r.d.name+(s.i?' · ↩':''))
- el(info,'small',s.route[0]+' → '+s.route.at(-1));el(b,'span','›')
- }
+ const next=legs.find(x=>x.r.stage&&['riding','arrived','enroute','return_enroute','return_arrived','return_riding'].includes(x.r.stage))||legs.find(x=>x.time>=central().slice(11,16))||legs[0]
+ const hero=btn(p,'',()=>{resetFilters();if(next)openRide46(rows.find(r=>r.id===next.r.id)||next.r);else show(1)},'hero54')
+ const art=el(hero,'span',null,'art54')
+ art.setAttribute('aria-hidden','true')
+ art.innerHTML='<svg viewBox="0 0 180 150" fill="none"><g stroke="#82e4d2" opacity=".18"><path d="M-8 73L65 0M-22 100L78 0M0 128L128 0M18 155L184 -11M64 155L194 25M94 158L191 61M132 159L188 103M-8 22L137 167M38 0L193 155M75 0L195 120M115 0L196 81M7 98L67 158"/><path d="M5 29L165 189M-8 129L149 -28" stroke-width="5"/></g><path d="M28 124L68 84Q72 80 76 84L91 99Q95 103 99 99L131 67Q135 63 131 59L106 34" stroke="#69f5cc" stroke-linecap="round" stroke-width="4" class="track54"/><circle cx="28" cy="124" r="6" fill="white" stroke="#32a899" stroke-width="3"/><circle cx="106" cy="34" r="17" fill="#f9ce84" opacity=".23" class="pulse54"/><circle cx="106" cy="34" r="7" fill="#ffda93" stroke="#10283b" stroke-width="3"/></svg>'
+ el(hero,'small',next?driverLabel50('Recogida · Hoy|Pickup · Today|Départ · Aujourd’hui|Embarque · Hoje|Abholung · Heute'):desk48('day',1))
+ el(hero,'strong',next?next.time+' CT':desk48('nav',1))
+ el(hero,'b',next?next.r.d.name:driverLabel50('Ver agenda|View schedule|Voir agenda|Ver agenda|Kalender öffnen'))
+ if(next)el(hero,'span',next.route[0]+' → '+next.route.at(-1),'route54')
 }
 const marks48=r=>[r.viewedAt&&driverLabel50('Vista|Viewed|Consulté|Vista|Gesehen'),r.acceptedAt&&driverLabel50('Aceptada|Accepted|Accepté|Aceita|Akzeptiert'),r.payment==='paid'&&driverLabel50('Pagada|Paid|Payé|Paga|Bezahlt'),r.payment==='held'&&driverLabel50('Autorizada|Authorized|Autorisé|Autorizada|Autorisiert'),r.changeAt&&driverLabel50('Cambio solicitado|Change requested|Modification demandée|Alteração solicitada|Änderung angefragt')].filter(Boolean)
 function alert48(old,items){
@@ -2709,6 +2741,8 @@ function draw(quiet=false){
  if(typeof globalThis.matchMedia==='function')document.title=['Driver','Schedule','Collections','Local Events','Earnings'][view]+' · Dagmar Driver'+(demo?' · Demo':'')
  if(!$('searchGuide45').dataset.ready){DagmarCompact.refresh('es');$('searchGuide45').dataset.ready='1'}
  if(typeof globalThis.matchMedia==='function'){
+ tools54()
+ if($('tools54'))$('tools54').firstElementChild.toggleAttribute('hidden',view===3)
  today48()
  ;['clients44','costs','reload'].forEach((k,i)=>$(k).textContent=(i===2?'↻ ':'')+desk48('top',i))
  }
@@ -2726,6 +2760,7 @@ function draw(quiet=false){
  if(view!==3)renderList(quiet)
 }
 function renderList(quiet=false){
+ if(typeof matchMedia==='function'&&$('tools54'))$('tools54').firstElementChild.classList.toggle('filtered54',['dateFrom','dateTo','phase','type43','cash43','search'].some(id=>!!$(id).value)||$('sort43').value!=='auto')
  if(view===4){byFilters();return}
  const tab=[['Todos','Solicitudes','Confirmados','Historial','Por pagar'],['Próximos','Hoy','Finalizados'],['Todos','Pagados','Por cobrar','Revisar']][view]
  if(!tab)return
@@ -2752,7 +2787,7 @@ function renderList(quiet=false){
  if(slice.i)el(time,'small','Vuelta')
  const who=el(b,'div',null,'who');el(who,'b',r.d.name);el(who,'small',slice.route.join(' → '))
  el(who,'span',state(r),'badge '+(active(r)?'good':r.status==='pending'?'amber':''))
- if(r.viewedAt||r.changeAt)el(who,'small',marks48(r).join(' · '))
+ if(r.changeRequest)el(who,'small',driverLabel50('Cambio solicitado|Change requested|Modification|Alteração|Änderung'))
  if(r.tipCents)el(who,'small','Propina '+usd(r.tipCents))
  if(r.waitCents)el(who,'small','Espera '+usd(r.waitCents))
  const amt=el(b,'div',r.cents?usd(r.cents):r.d.miles+' mi','fare')

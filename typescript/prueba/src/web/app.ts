@@ -1,9 +1,10 @@
 'use strict'
-const $=(id:string)=>document.getElementById(id) as Control, F=$('form').elements as HTMLFormControlsCollection & Record<string,HTMLInputElement>, pages=['home','ride','agenda','pay','contact']
+const $=(id:string)=>document.getElementById(id) as Control, F=$('form').elements as HTMLFormControlsCollection & Record<string,HTMLInputElement>, pages=['home','ride','club','pay','contact']
 const paths={
  search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6',
  home:'M3 10 12 3l9 7v11h-6v-7H9v7H3Z',
  ride:'M3 17h18v-6l-3-6H6l-3 6Zm0-6h18M5 17v3m14-3v3M6 14h2m8 0h2',
+ club:'M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z',
  agenda:'M3 5h18v16H3zM3 10h18M7 3v4m10-4v4M8 15h1m5 0h1',
  pay:'M2 5h20v14H2zM2 10h20M6 15h4',
  contact:'M19 21a7 7 0 0 0-14 0M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
@@ -47,9 +48,103 @@ function summary44(){
  return [guest44?.name,guest44?.phone,guest44?.senior?t('senior44'):'',t(p.air+'44'),t('music44')+' · '+t(p.music+'44'),t(p.chat+'44'),p.size==='none'?t('none44'):p.size].filter(Boolean).join(' · ')
 }
 
-const links50={home:'home.html',ride:'bookaride.html',agenda:'events.html',pay:'paymentmethods.html',contact:'contactus.html'}
-const titles50={home:'Home',ride:'Book a Ride',agenda:'Events & Cruises',pay:'Payment Methods',contact:'Contact Us'}
+const links50={home:'home.html',ride:'bookaride.html',club:'home.html#club',pay:'paymentmethods.html',contact:'contactus.html'}
+const titles50={home:'Home',ride:'Book a Ride',club:'Dagmar Club',pay:'Payment Methods',contact:'Contact Us'}
+const tr54=(s:string)=>s.split('|')[Math.max(0,['es','en','fr','pt','de'].indexOf(current))]
+let clubRender54=0
+function mount54(){
+ if(!document.createElement('dialog').showModal||$('agendaSheet54'))return
+ const club=make('section',document.querySelector<HTMLElement>('main'));club.id='club';club.hidden=true
+ const sheet=make('dialog',document.body);sheet.id='agendaSheet54';sheet.className='sheet48'
+ const head=make('div',sheet);head.className='head48'
+ make('strong',head).id='agendaTitle54'
+ const close=make('button',head,'×',()=>sheet.close());close.id='agendaClose54'
+ const section=$('agenda')
+ sheet.append(section);section.hidden=false
+ const dates=make('div',sheet);dates.id='agendaQuick54'
+ section.prepend(dates)
+ const trigger=make('button',$('ride'),'',openAgenda54);trigger.id='events54';trigger.setAttribute('aria-haspopup','dialog')
+ $('ride').insertBefore(trigger,$('form'))
+ const filters=make('details',sheet);filters.className='fold45'
+ make('summary',filters).id='agendaSearch54'
+ const pair=section.querySelector('.pair')
+ filters.append(pair,$('discover'),$('liveInfo'))
+ dates.after(filters)
+ section.append(...Array.from(section.querySelectorAll(':scope > details')).filter(node=>node!==filters))
+ sheet.addEventListener('click',e=>{if(e.target===sheet){const b=sheet.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)sheet.close()}})
+ for(const i of [F.time,F.returnAt])i.addEventListener('input',agendaLabel54)
+ window.addEventListener('rider54',()=>{if(!club.hidden)void showClub54()})
+}
+function agendaLabel54(){
+ if(typeof matchMedia!=='function'||!document.querySelector('#events54'))return
+ const b=$('events54')
+ b.innerHTML=icon('agenda')
+ make('span',b,tr54('Eventos y cruceros|Events & cruises|Événements et croisières|Eventos e cruzeiros|Events und Kreuzfahrten'))
+ make('small',b,(F.time.value.slice(0,10)||tr54('Hoy|Today|Aujourd’hui|Hoje|Heute'))+'  ›')
+ $('agendaClose54').setAttribute('aria-label',tr54('Cerrar|Close|Fermer|Fechar|Schließen'))
+ $('agendaSearch54').textContent=tr54('Buscar por nombre, ciudad o fecha|Search by name, city or date|Nom, ville ou date|Nome, cidade ou data|Name, Ort oder Datum')
+}
+function openAgenda54(){
+ const sheet=$('agendaSheet54')
+ if(!sheet?.showModal)return
+ const today=houston(Date.now()).slice(0,10),pickup=F.time.value.slice(0,10),back=F.returnAt.value.slice(0,10)
+ const quick=$('agendaQuick54');quick.replaceChildren()
+ const choose=(day:string)=>{
+  $('eventDay').value=day;filter='all';limit=6;foundEvents=[];liveSearch++
+  $('lookup').value=$('city').value=$('liveInfo').textContent=''
+  agenda()
+ }
+ const days=[[tr54('Hoy|Today|Aujourd’hui|Hoje|Heute'),today]]
+ if(pickup&&pickup!==today)days.push([tr54('Recogida|Pickup|Départ|Embarque|Abholung'),pickup])
+ if(back&&back!==today&&back!==pickup)days.push([t('return'),back])
+ days.push([tr54('Próximos|Upcoming|À venir|Próximos|Demnächst'),''])
+ for(const [name,day] of days)make('button',quick,name,()=>choose(day)).dataset.day=day
+ choose(pickup||today)
+ const search=$('agendaSearch54').parentElement as HTMLDetailsElement
+ search.open=false
+ if(!sheet.open)sheet.showModal()
+ sheet.scrollTop=0
+}
+async function showClub54(){
+ const club=$('club'),revision=++clubRender54
+ if(!club?.replaceChildren||!document.querySelector('#agendaSheet54'))return
+ club.replaceChildren()
+ const title=make('div',club);title.className='clubHead54'
+ make('h1',title,'Dagmar Club')
+ const ui=globalThis.riderUI52
+ make('button',title,ui?.label()||tr54('Mi cuenta|My account|Mon compte|Minha conta|Mein Konto'),()=>globalThis.riderUI52?.open())
+ const card=make('div',club);card.className='pass54'
+ const head=make('div',card);head.className='clubHead54'
+ make('b',head,'DAGMAR   /   CLUB')
+ make('small',head,config.api?'HOUSTON · TX':'DEMO')
+ const amount=make('strong',card,'…')
+ const progress=make('div',card);progress.className='progress54'
+ const note=make('span',card);note.setAttribute('role','status')
+ const link=make('a',club,tr54('Reservar un viaje|Book a ride|Réserver un trajet|Reservar viagem|Fahrt buchen')+'   →');link.className='primary';link.href='bookaride.html'
+ const earn=make('div',club);earn.className='earn54'
+ for(const [num,what] of [['+1',tr54('Por viaje completado y pagado|Per completed paid ride|Par trajet effectué et payé|Por viagem concluída e paga|Pro abgeschlossener bezahlter Fahrt')],['$5',tr54('De descuento con 5 puntos en tarifas elegibles|Off eligible fares with 5 points|De remise avec 5 points sur tarifs éligibles|De desconto com 5 pontos em tarifas elegíveis|Rabatt mit 5 Punkten auf berechtigte Fahrten')]]){
+  const cell=make('div',earn);make('strong',cell,num);make('span',cell,what)
+ }
+ const rules=make('details',club);rules.className='fold45'
+ make('summary',rules,tr54('Cómo funciona Club|How Club works|Fonctionnement du Club|Como funciona o Club|So funktioniert Club'))
+ make('p',rules,t('loyal44'))
+ if(config.api)make('button',rules,t('member44'),()=>{
+  const code=rules.querySelector('code')
+  if(code)code.remove();else make('code',rules,$('club44').value)
+ })
+ rules.ontoggle=()=>{if(!rules.open)rules.querySelector('code')?.remove()}
+ let balance:number|null=null
+ try{
+  balance=await ui?.club($('club44').value)
+  if(revision!==clubRender54)return
+  if(balance==null){amount.textContent='—';note.textContent=ui?.headers().Authorization?tr54('Revisa tu perfil y tu código de lealtad en la reserva.|Check your profile and rewards code in the booking form.|Vérifiez votre profil et votre code de fidélité.|Verifique seu perfil e código de fidelidade.|Profil und Treuecode prüfen.'):tr54('Entra en tu cuenta para consultar tus puntos.|Sign in to see your points.|Connectez-vous pour voir vos points.|Entre para ver seus pontos.|Anmelden, um Punkte zu sehen.');return}
+  amount.textContent=balance+' '+tr54('puntos|points|points|pontos|Punkte')
+  for(let i=0;i<5;i++)make('i',progress).className=i<balance?'lit54':''
+  note.textContent=balance>=5?tr54('Descuento disponible en tarifas elegibles|Discount available on eligible fares|Réduction sur tarifs éligibles|Desconto em tarifas elegíveis|Rabatt auf berechtigte Fahrten'):balance+' / 5   ·   '+tr54('Próxima recompensa|Next reward|Prochaine récompense|Próxima recompensa|Nächste Prämie')+'   $5'
+ }catch{amount.textContent='—';note.textContent=tr54('Saldo no disponible|Balance unavailable|Solde indisponible|Saldo indisponível|Punktestand nicht verfügbar')}
+}
 function translate(){
+ if(typeof matchMedia==='function'){mount54();agendaLabel54()}
  if(!config.api)$('reserve').dataset.t='test50'
  DagmarCompact.refresh(current)
  displayGuest()
@@ -65,7 +160,7 @@ function translate(){
  $('payWait').textContent=$('waitCost').textContent=RideWait.text(current,'rule');$('reserveRule').textContent=RideWait.text(current,'first')
  document.querySelectorAll<HTMLElement>('[data-t]').forEach(n=>n.textContent=t(n.dataset.t))
  document.querySelectorAll<HTMLElement>('[data-icon]').forEach(n=>n.innerHTML=icon(n.dataset.icon))
- document.querySelector('nav').innerHTML=pages.map(k=>'<a href="'+links50[k]+'">'+icon(k)+t(k)+'</a>').join('')
+ document.querySelector('nav').innerHTML=pages.map(k=>'<a href="'+links50[k]+'">'+icon(k)+(k==='club'?'Club':t(k))+'</a>').join('')
  $('shortcuts').replaceChildren()
  presets.forEach(([a,b,x,y],i)=>{make('button',$('shortcuts'),null,()=>destination(a+' · '+b,[x,y])).innerHTML=icon(i===2?'ship':'plane')+'<span>'+a+'<small>'+b+'</small></span>'+icon('chev')})
  $('factors').replaceChildren()
@@ -75,14 +170,18 @@ function translate(){
 }
 function page(){
  const file=location.pathname?.split('/').pop(),legacy=pages.find(x=>location.hash==='#'+x)
- const key=legacy||pages.find(k=>links50[k]===file||links50[k]===file+'.html')||'home'
+ const wasAgenda=file==='events.html'||location.hash==='#agenda'
+ const key=wasAgenda?'ride':legacy||pages.find(k=>links50[k]===file||links50[k]===file+'.html')||'home'
  document.title=titles50[key]+' · Dagmar Rides | Houston & Galveston'
- if(legacy&&globalThis.history?.replaceState&&location.protocol!=='file:')history.replaceState(null,'',links50[key]+location.search)
+ if((wasAgenda||legacy&&legacy!=='club')&&globalThis.history?.replaceState&&location.protocol!=='file:')history.replaceState(null,'',links50[key]+location.search)
  const canonical=document.querySelector<HTMLLinkElement>('link[rel=canonical]')
  if(canonical&&location.protocol==='https:')canonical.href=new URL(links50[key],location.href).href
  document.querySelector<HTMLElement>('nav').style.setProperty('--tab',String(pages.indexOf(key)))
  pages.forEach(id=>{$(id).hidden=id!==key;const a=document.querySelector('nav a[href="'+links50[id]+'"]');a.classList.toggle('on',key===id);if(key===id)a.setAttribute('aria-current','page');else a.removeAttribute?.('aria-current')})
- if(key==='ride'){initMap();setTimeout(draw,150)}
+ if(key==='ride'){initMap();setTimeout(draw,150);agendaLabel54();if(wasAgenda)openAgenda54()}
+ if(key==='club')void showClub54()
+ else if(typeof matchMedia==='function'){clubRender54++;$('club').replaceChildren()}
+ if(key!=='ride'&&$('agendaSheet54')?.open)$('agendaSheet54').close()
  window.scrollTo(0,0)
 }
 function destination(name:string,xy:number[],date?:string,meta?:Record<string,unknown>){
@@ -128,6 +227,10 @@ function agenda(){
  $('lookup').placeholder=t('lookupText')
  for(let k of ['all','events','ships'])make('button',$('filters'),t(k),()=>{filter=k;limit=6;agenda()}).classList.toggle('active',k===filter)
  const query=$('lookup').value.toLowerCase().trim(),city=$('city').value,day=$('eventDay').value,today=houston(Date.now()).slice(0,10)
+ if(typeof matchMedia==='function'&&$('agendaTitle54')){
+  $('agendaTitle54').textContent=day?new Date(day+'T12:00:00Z').toLocaleDateString(current,{timeZone:'America/Chicago',weekday:'long',month:'long',day:'numeric',year:'numeric'}):t('agenda')
+  for(const b of $('agendaQuick54').children)b.setAttribute('aria-pressed',String((b as HTMLElement).dataset.day===day))
+ }
  const norm=DagmarPlaces.simplify
  const matches=a=>foundEvents.some(b=>a.id===b.id||a.fecha===b.fecha&&a.hora_inicio===b.hora_inicio&&norm(a.recinto)===norm(b.recinto))
  const rows=[...foundEvents.filter(a=>!a.oculto),...RideAgenda.rows(calendar.eventos,today).filter(a=>!matches(a)),...calendar.cruceros.escalas].filter(a=>{
@@ -143,7 +246,7 @@ function agenda(){
  const link=make(url?'a':'span',make('small',info),(a.recinto||calendar.cruceros.puerto)+(url?' ↗':''))
  if(url){link.href=url;link.target='_blank';link.rel='noopener'}
  make('small',info,[a.ciudad||'Galveston',a.origen||t('local'),a.categoria].filter(Boolean).join(' · '))
- if(a.fecha>=today)make('button',el,t('ride')+' →',()=>destination(ship?'Port of Galveston':a.recinto+', '+a.ciudad+', TX',ship?presets[2].slice(2):a.gps||null,a.hora_inicio?a.fecha+'T'+a.hora_inicio:''))
+
  }
  if(rows.length>limit)make('button',$('dates'),t('more'),()=>{limit+=6;agenda()})
 }
@@ -667,6 +770,7 @@ async function boot(){
  points=[{value:''},{value:''}];translate()
  if(document.createElement('dialog').showModal&&typeof globalThis.matchMedia==='function'){
  globalThis.riderUI52=globalThis.initRider52?.(config.api,tripSky53)
+ if(location.hash==='#club')void showClub54()
  RideSuite.init($('language'),'ride',config.api)
  RidePrivate.init()
  }
@@ -689,7 +793,7 @@ async function boot(){
  if(!k)return
  e.preventDefault()
  if(location.protocol==='file:'){location.hash=k;return}
- if(!location.pathname.endsWith('/'+links50[k]))history.pushState(null,'',links50[k])
+ if(!(location.pathname+location.hash).endsWith('/'+links50[k]))history.pushState(null,'',links50[k])
  page()
  })
  if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js')
