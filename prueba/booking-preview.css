@@ -872,15 +872,50 @@ body.suite48 #club .clubAvatar65{--size65:52px;display:grid;place-items:center;b
  html.light .suite48 .rideMap .mapTiles,html.light .suite48 #map .leaflet-tile-pane{filter:url("#drDay65");opacity:1}
 }
 html .suite48 .rideMap.original65 .mapTiles,html .suite48 #map.original65 .leaflet-tile-pane{filter:none;opacity:1}
-html .suite48 :is(#content,#detail50) .mapWrap .rideMap button.layers65[aria-pressed],html .suite48 #form #map button.layers65[aria-pressed]{
- position:absolute;bottom:9px;left:9px;right:auto;z-index:450;opacity:1;transition:transform .2s;border:1px solid var(--line64);background:var(--glass64);color:var(--labels64);box-shadow:var(--lift64);border-radius:19px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:6px 11px;font:650 12px/1 system-ui;min-height:34px;margin:0;width:auto;cursor:pointer;touch-action:manipulation
-}
-html .suite48 :is(.rideMap,#map) .layers65 svg{width:17px;height:17px;position:static;display:block;flex:none;color:var(--aqua64)}
-html .suite48 #form #map button.layers65{bottom:auto;left:auto;top:10px;right:10px}
-html .suite48 .rideMap .layers65:active,html .suite48 #map .layers65:active{transform:scale(.98)}
-html .suite48 .rideMap .layers65:focus-visible,html .suite48 #map .layers65:focus-visible{outline:3px solid #ecad4d;outline-offset:2px}
 html .suite48 .rideMap .mapCredit{bottom:4px;right:4px}
-@media(max-width:380px){html .suite48 :is(#content,#detail50) .mapWrap .rideMap button.layers65[aria-pressed]{bottom:19px;left:5px;font-size:11px;padding:5px 8px}}
+html .suite48 :is(#mapBox,.mapWrap) .mapStyles66{
+ display:flex;box-sizing:border-box;width:min(100%,280px);padding:3px;gap:3px;margin:10px auto;
+ background:#0c253d;border:1px solid #7491a656;border-radius:26px;color:#d8edfa
+}
+html.light .suite48 :is(#mapBox,.mapWrap) .mapStyles66{background:#e9f2f6;color:#193f50;border-color:#bdd3df}
+html .suite48 :is(#mapBox,.mapWrap) [hidden]+.mapStyles66{display:none}
+html .suite48 :is(#mapBox,#content,#detail50) .mapStyles66 button.layers65{
+ display:flex;align-items:center;justify-content:center;gap:6px;flex:1 1 0;min-width:0;width:auto;min-height:38px;
+ padding:5px 3px;margin:0;border:0;border-radius:22px;box-shadow:none;font:650 13px/1.2 system-ui;
+ background:transparent;color:inherit;cursor:pointer;touch-action:manipulation
+}
+html .suite48 :is(#mapBox,#content,#detail50) .mapStyles66 button.layers65[aria-pressed=true]{background:#55e4c6;color:#072338}
+html.light .suite48 :is(#mapBox,#content,#detail50) .mapStyles66 button.layers65[aria-pressed=true]{background:#006c62;color:#fff}
+.mapStyles66 button[aria-pressed=true]:before{content:'✓';font-size:14px}
+.mapStyles66 button:focus-visible{outline:3px solid #e9a737;outline-offset:1px}
+@media(prefers-reduced-motion:no-preference){.mapStyles66 button{transition:background-color .18s,color .18s}}
+
+/* Version history shared by the install sheet and Contact. */
+body.suite48 :is(#contact,.apps64) button.release66{
+ display:flex;align-items:center;justify-content:center;gap:10px;font:600 14px/1.35 system-ui;
+ width:100%;min-height:44px;border-radius:14px;padding:8px 12px;margin:0;box-sizing:border-box;
+ background:#26c4ad10;color:inherit;border:1px solid #28b09c45;cursor:pointer;text-align:left
+}
+body.suite48 :is(#contact,.apps64) .release66 b,.notes66 summary small{
+ font:750 13px/1.3 system-ui;border-radius:30px;padding:4px 10px;background:#67e7ce;color:#073238
+}
+body.suite48 .release66.unread66 span:first-of-type:after{content:'';display:inline-block;width:7px;height:7px;margin:0 0 2px 6px;border-radius:50%;background:#09b69e}
+body.suite48 :is(#contact,.apps64) .release66 span:last-child{margin-left:auto;font:500 22px/1 system-ui}
+body.suite48 #contact small:has(>.release66){display:grid;gap:10px;margin-top:12px}
+body.suite48 #contact details[open]+small .release66{display:none}
+body.suite48 dialog.notes66{box-sizing:border-box;width:min(430px,94vw);overflow:auto;overscroll-behavior:contain;text-align:left;font:500 15px/1.5 system-ui;padding:18px}
+body.suite48 .notes66>.head48{position:sticky;top:-18px;z-index:1;background:inherit;padding:10px 0;margin:-10px 0 0}
+body.suite48 .notes66>small{display:block;margin:0 0 15px;opacity:.8}
+body.suite48 .notes66 details{margin:0;border:0;border-top:1px solid #88a9bc50;background:none;padding:0;color:inherit}
+body.suite48 .notes66 summary{display:flex;align-items:center;gap:12px;min-height:52px;cursor:pointer;font:720 17px/1.3 system-ui;list-style:none;padding:0}
+.notes66 summary::-webkit-details-marker{display:none}
+body.suite48 .notes66 summary:after{content:'+';margin-left:auto;font:400 22px/1 system-ui}
+body.suite48 .notes66 details[open] summary:after{content:'−'}
+body.suite48 .notes66 details>b{font:700 13px/1.5 system-ui;color:#6fead4}
+html.light body.suite48 .notes66 details>b{color:#00695c}
+body.suite48 .notes66 details p{color:inherit;margin:3px 0 16px;font:inherit;overflow-wrap:anywhere}
+body.suite48 :is(button.release66,.notes66 summary):focus-visible{outline:3px solid #e9a737;outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){.notes66 details[open] p{animation:show48 .18s ease-out}}
 .mapWrap{background:#0a1825;padding:12px;border-radius:18px;border:1px solid var(--stroke);margin:16px 0}
 .mapWrap .bar{margin-bottom:10px}.mapWrap button{padding:7px 11px;font-size:13px}.mapWrap .chosenMap{color:#062622;background:#55e2c9}.mapWrap small{margin-top:8px}
 .rideMap{height:clamp(260px,36vh,355px);overflow:hidden;position:relative;isolation:isolate;border-radius:13px;touch-action:none;cursor:grab;background:linear-gradient(30deg,#1b3746 1px,transparent 1px),linear-gradient(120deg,#1b3746 1px,transparent 1px),#0f2534;background-size:23px 23px}

@@ -11,7 +11,6 @@ for(const target of document.querySelectorAll('#home .homeFinder, #identity48 .i
  button.setAttribute('data-account52','')
  target.before(button)
 }
-for(const note of document.querySelectorAll('#contact small'))if(note.textContent.startsWith('Dagmar Rides 5.1'))note.textContent=note.textContent.replace('5.1','5.4')
 `
 const app=read('app.js').replace('globalThis.riderUI52=globalThis.initRider52',mount+'globalThis.riderUI52=globalThis.initRider52')
 if(!app.includes(mount))throw Error('Missing account initialization')

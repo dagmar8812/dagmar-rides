@@ -32,25 +32,42 @@ for(const width of [390,320,1366]){
    }
   }
   if(file==='bookaride'){
-   const layers=page.locator('#map .layers65')
-   await layers.waitFor({state:'attached'})
-   await layers.evaluate(el=>el.click())
-   assert.equal(await layers.getAttribute('aria-pressed'),'false')
-   await layers.evaluate(el=>el.click())
+   const modes=page.locator('#map + .mapStyles66')
+   await modes.waitFor()
+   await page.evaluate(()=>{
+    const coordinates=[[-95.443,29.744],[-95.421,29.744],[-95.409,29.741],[-95.39,29.741]]
+    Object.assign(points[0],{xy:coordinates[0],value:'A'})
+    Object.assign(points[1],{xy:coordinates.at(-1),value:'B'})
+    routes=[{live:true,delay:4,distance:5200,duration:770,geometry:{type:'LineString',coordinates}}]
+    selected=0;draw()
+   })
+   await page.waitForTimeout(400)
+   const state=()=>page.evaluate(()=>JSON.stringify([routes,selected,points.map(p=>p.xy),map.getZoom(),map.getCenter(),layer.getLayers().length]))
+   const before=await state()
+   assert.equal(await page.locator('#map .ridePin').count(),2)
+   for(const style of ['dagmar','original','dagmar','original']){
+    const b=modes.locator('button[value="'+style+'"]')
+    await b.click()
+    assert.equal(await b.getAttribute('aria-pressed'),'true')
+    assert.equal(await state(),before)
+    assert.equal(await page.locator('#map .leaflet-tile-pane').evaluate(n=>getComputedStyle(n).filter==='none'),style==='original')
+    if(process.env.SNAPS&&width===390)await page.locator('#mapBox').screenshot({path:process.env.SNAPS+style+'.png'})
+   }
   }
   if(file.includes('preview')){
    const stage=page.locator('.rideMap').first()
    await stage.waitFor({state:'attached'})
    await stage.evaluate(el=>{for(let n=el;n;n=n.parentElement)if(n.tagName==='DETAILS')n.open=true})
-   const mode=stage.locator('.layers65')
-   for(const pressed of ['false','true']){
-    await mode.click()
-    assert.equal(await mode.getAttribute('aria-pressed'),pressed)
+   const modes=page.locator('.rideMap + .mapStyles66').first()
+   assert.equal(await modes.locator('[aria-pressed=true]').getAttribute('value'),'original')
+   for(const style of ['dagmar','original']){
+    await modes.locator('button[value="'+style+'"]').click()
+    assert.equal(await stage.evaluate(n=>n.classList.contains('original65')),style==='original')
    }
    await stage.locator('.mapTools button').first().click()
   }
  }
- console.log(errors)
+ assert.deepEqual(errors,[])
  await context.close()
 }
 }finally{await browser.close()}

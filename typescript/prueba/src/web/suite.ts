@@ -81,7 +81,10 @@ globalThis.RideSuite=(()=>{
   if(e.key?.startsWith('dagmar.demo.avatar65.'))updateFaces65(e.key.split('.').pop())
  })
 
- // Colour-ramp applied only to the road tiles, never to labels, controls or route overlays.
+ globalThis.addEventListener?.('storage',event=>{
+  if(event.key==='dagmar.map65')document.querySelectorAll('.mapStyles66').forEach(g=>g.dispatchEvent(new CustomEvent('mapstyle66',{detail:event.newValue})))
+ })
+ // Recolor street tiles only, leaving controls and the route overlay intact.
  function layers65(stage:HTMLElement,translate:(s:string)=>string){
   if(typeof matchMedia!=='function'||!document.createElementNS||!stage?.append)return
   const key='dagmar.map65'
@@ -95,21 +98,26 @@ globalThis.RideSuite=(()=>{
    defs.innerHTML='<defs>'+ramp(night,['defaff','cce7ed','adced7','92b8c8','759eaf','5e8a9b','4b768c','386277','2d586d','21465c','18384e','0f263d','3d6478'])+ramp(day,['08263b','14394d','245062','426575','577988','7093a2','84a7b4','98bac6','b7ced6','c7dbe1','d6e5eb','e8f2f5','ffffff'])+'</defs>'
    document.body.append(defs)
   }
-  const btn=document.createElement('button');btn.type='button';btn.className='layers65'
-  const paint=()=>{
-   stage.classList.toggle('original65',original)
-   btn.setAttribute('aria-pressed',String(!original))
-   const prompt=original?translate('Usar mapa Dagmar|Use Dagmar map|Carte Dagmar|Mapa Dagmar|Dagmar-Karte'):translate('Ver mapa original|Original map|Carte originale|Mapa original|Originalkarte')
-   btn.title=prompt;btn.setAttribute('aria-label',prompt)
-   btn.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8l10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>'
-   btn.append(document.createTextNode(original?'Original':'Dagmar'))
+  const group=document.createElement('div')
+  group.className='mapStyles66'
+  group.setAttribute('role','group')
+  group.setAttribute('aria-label',translate('Estilo del mapa|Map style|Style de carte|Estilo do mapa|Kartenstil'))
+  const paint=(useOriginal:boolean)=>{
+   stage.classList.toggle('original65',useOriginal)
+   group.querySelectorAll('button').forEach(button=>{
+    button.setAttribute('aria-pressed',String((button.value==='original')===useOriginal))
+   })
   }
-  btn.addEventListener('click',e=>{
-   e.stopPropagation();original=!original;paint()
-   try{localStorage.setItem(key,original?'original':'dagmar')}catch{}
-  })
-  for(const evt of ['pointerdown','mousedown','touchstart','dblclick'])btn.addEventListener(evt,e=>e.stopPropagation())
-  stage.append(btn);paint()
+  for(const value of ['dagmar','original']){
+   const button=el(group,'button',value==='dagmar'?'Dagmar':'Original',()=>{
+    try{localStorage.setItem(key,value)}catch{}
+    document.querySelectorAll<HTMLElement>('.mapStyles66').forEach(g=>g.dispatchEvent(new CustomEvent('mapstyle66',{detail:value})))
+   },'layers65')
+   button.value=value
+  }
+  group.addEventListener('mapstyle66',event=>paint((event as CustomEvent).detail==='original'))
+  stage.after(group)
+  paint(original)
  }
 
  const lines={
@@ -982,6 +990,64 @@ globalThis.RideSuite=(()=>{
  modal.close();sel.value=s;sel.dispatchEvent(new Event('change',{bubbles:true}))
  },'item48'+(index()===i?' chosen48':''));option.innerHTML=flag(i)+' '+names[i]+(index()===i?'   ✓':'')})
  })
+ // Generated from src/releases.json by setup/releases.mjs, also for offline use.
+ const releases66: {version:string,new?:string,improved?:string,fix?:string}[]=/* releases:start */[{"version":"6.2.1","fix":"En Dagmar Driver, las animaciones de las cabeceras se desplazan a la derecha y se atenúan detrás de los títulos para facilitar la lectura.|In Dagmar Driver, header animations sit on the right and fade behind titles for easier reading.|Dans Dagmar Driver, les animations se placent à droite et s’estompent derrière les titres pour faciliter la lecture.|No Dagmar Driver, as animações ficam à direita e suavizam atrás dos títulos para facilitar a leitura.|In Dagmar Driver stehen Animationen rechts und verblassen hinter den Überschriften, damit diese besser lesbar sind."},{"version":"6.3","new":"Desde el botón de instalación puedes elegir Dagmar Rides o Dagmar Driver y consultar los pasos para tu dispositivo.|Use the install button to choose Dagmar Rides or Dagmar Driver and see instructions for your device.|Le bouton d’installation permet de choisir Dagmar Rides ou Dagmar Driver et d’afficher les étapes adaptées à votre appareil.|Use o botão de instalação para escolher Dagmar Rides ou Dagmar Driver e ver as instruções para o seu dispositivo.|Über die Installation wählst du Dagmar Rides oder Dagmar Driver und siehst die Anleitung für dein Gerät.","improved":"El mapa del viaje distingue al pasajero y al conductor con marcadores y colores propios.|The trip map uses distinct markers and colors for rider and driver.|La carte distingue le passager du chauffeur par des repères et des couleurs.|O mapa diferencia passageiro e motorista com marcadores e cores próprias.|Die Karte zeigt Fahrgast und Fahrer mit unterschiedlichen Farben und Symbolen."},{"version":"6.4","new":"En Mi cuenta puedes subir una foto o elegir entre 12 avatares animados. Tu imagen aparece en Club, reservas y la lista de clientes del conductor.|Upload a photo or pick one of 12 animated avatars in My account. Your picture appears in Club, bookings and the driver’s customer list.|Dans Mon compte, ajoutez une photo ou choisissez parmi 12 avatars animés. L’image apparaît dans le Club, les réservations et la liste des clients du chauffeur.|Em Minha conta, envie uma foto ou escolha entre 12 avatares animados. A imagem aparece no Clube, nas reservas e na lista de clientes do motorista.|Unter Mein Konto kannst du ein Foto hochladen oder aus 12 animierten Avataren wählen. Dein Bild erscheint im Club, in Buchungen und in der Kundenliste des Fahrers.","improved":"Los efectos del clima se adaptan a la foto de inicio. El mapa recuerda si prefieres el estilo Dagmar o el original.|Weather effects fit the home photo. The map remembers your choice of Dagmar or Original style.|Les effets météo s’adaptent à la photo d’accueil. La carte mémorise votre choix entre Dagmar et Original.|Os efeitos do clima se ajustam à foto inicial. O mapa lembra sua escolha entre Dagmar e Original.|Wettereffekte passen sich dem Startbild an. Die Karte merkt sich den gewählten Stil Dagmar oder Original.","fix":"Alineamos los botones de búsqueda, filtros y herramientas del conductor para que los iconos mantengan sus proporciones.|Driver search, filter and tool buttons now line up and keep their proportions.|Les boutons de recherche, filtres et outils du chauffeur sont alignés et gardent leurs proportions.|Os botões de busca, filtros e ferramentas do motorista estão alinhados e mantêm as proporções.|Die Schaltflächen für Suche, Filter und Werkzeuge in der Fahreransicht sind ausgerichtet und behalten ihre Proportionen."},{"version":"6.5","new":"Toca el número de versión para consultar los cambios de Dagmar Rides y Dagmar Driver. Abre una versión anterior para ver sus novedades.|Tap the version number to see what changed in Dagmar Rides and Dagmar Driver. Expand an earlier version to read its notes.|Touchez le numéro de version pour voir les changements de Dagmar Rides et Dagmar Driver. Dépliez une version précédente pour lire ses notes.|Toque na versão para ver as mudanças no Dagmar Rides e no Dagmar Driver. Abra uma versão anterior para consultar as novidades.|Tippe auf die Versionsnummer, um Änderungen in Dagmar Rides und Dagmar Driver zu sehen. Klappe eine frühere Version auf, um deren Hinweise zu lesen.","improved":"En Viaje, elige Dagmar u Original bajo el mapa sin perder la ruta. El seguimiento y el mapa del conductor recuerdan tu elección en este navegador.|Choose Dagmar or Original below the trip map without losing the route. Tracking and driver maps remember your choice in this browser.|Sous la carte du trajet, choisissez Dagmar ou Original sans perdre votre itinéraire. Le suivi et la carte du chauffeur mémorisent ce choix dans ce navigateur.|Escolha Dagmar ou Original abaixo do mapa sem perder a rota. Os mapas de acompanhamento e do motorista lembram a escolha neste navegador.|Wähle unter der Karte Dagmar oder Original, ohne die Route zu verlieren. Live-Ansicht und Fahrerkarte merken sich die Wahl in diesem Browser.","fix":"Contacto e Instalación ahora muestran el mismo número de versión.|Contact and Installation now show the same version number.|Contact et Installation affichent désormais le même numéro de version.|Contato e Instalação agora mostram o mesmo número de versão.|Kontakt und Installation zeigen jetzt dieselbe Versionsnummer an."}]/* releases:end */
+ const current66=releases66[releases66.length-1].version
+ const local66=(s:string)=>s.split('|')[index()]
+ const heading66=()=>local66('Novedades|What’s new|Nouveautés|Novidades|Neuigkeiten')
+ const notes66=el(document.body,'dialog',null,null,'sheet48 notes66')
+ notes66.setAttribute('aria-labelledby','title66')
+ const seen66='dagmar.notes.'+(role==='driver'?'driver':'ride')
+ function unread66(){
+  try{return localStorage.getItem(seen66)!==current66}catch{return false}
+ }
+ function label66(button:HTMLElement){
+  button.replaceChildren()
+  el(button,'b','v'+current66)
+  el(button,'span',heading66())
+  el(button,'span','›').setAttribute('aria-hidden','true')
+  button.classList.toggle('unread66',unread66())
+ }
+ function link66(parent:HTMLElement){
+  const b=el(parent,'button',null,show66,'release66')
+  b.setAttribute('aria-haspopup','dialog')
+  label66(b)
+ }
+ function show66(){
+  const t=local66
+  notes66.replaceChildren()
+  const bar=el(notes66,'div',null,null,'head48')
+  el(bar,'strong',heading66()).id='title66'
+  el(bar,'button','×',()=>notes66.close()).ariaLabel=tr('close')
+  el(notes66,'small','Dagmar Rides  ·  Dagmar Driver')
+  const tags={new:t('Nuevo|New|Nouveau|Novo|Neu'),improved:t('Mejoras|Improvements|Améliorations|Melhorias|Verbesserungen'),fix:t('Correcciones|Fixes|Correctifs|Correções|Fehlerbehebungen')}
+  for(const release of [...releases66].reverse()){
+   const active=release.version===current66
+   const row=document.createElement('details')
+   notes66.append(row);row.open=active
+   const summary=el(row,'summary','v'+release.version)
+   if(active)el(summary,'small',t('Actual|Current|Actuelle|Atual|Aktuell'))
+   for(const key of ['new','improved','fix'] as const){
+    const line=release[key]
+    if(line){
+     el(row,'b',tags[key],null,key+'66')
+     el(row,'p',t(line))
+    }
+   }
+  }
+  notes66.showModal();notes66.scrollTop=0
+  try{localStorage.setItem(seen66,current66)}catch{}
+  document.querySelectorAll('.release66').forEach(b=>b.classList.remove('unread66'))
+ }
+ const privacy66=document.querySelector<HTMLElement>('#contact [data-c45="app"]')?.closest('details')
+ if(privacy66){
+  link66(privacy66)
+  const footer=privacy66.nextElementSibling
+  if(footer instanceof HTMLElement&&footer.tagName==='SMALL'){
+   footer.textContent='Dagmar Rides · Houston, Texas'
+   link66(footer)
+  }
+ }
  let installed64=false
  const apps64=()=>{
   const t=(s:string)=>s.split('|')[index()]
@@ -1017,6 +1083,7 @@ globalThis.RideSuite=(()=>{
    el(item,'span',here?'✓':'↗').setAttribute('aria-hidden','true')
    if(here)item.setAttribute('aria-label',selected)
   }
+  link66(panel)
   if(!driver&&!passenger){
    el(panel,'p',t('Abre una de las dos aplicaciones para instalarla.|Open either app to install it.|Ouvrez une app pour l’installer.|Abra um aplicativo para instalá-lo.|Öffne eine App zur Installation.'));return
   }
@@ -1042,9 +1109,12 @@ globalThis.RideSuite=(()=>{
  globalThis.addEventListener?.('appinstalled',()=>{installed64=true;refresh64()})
  if(typeof matchMedia==='function'&&new URLSearchParams(location.search).get('apps')==='1'&&(role==='ride'||role==='driver')){
   const url=new URL(location.href)
+  const notes=url.searchParams.get('notes')==='1'
+  url.searchParams.delete('notes')
   url.searchParams.delete('apps')
   if(location.protocol==='https:')history.replaceState(history.state,'',url.href)
   apps64()
+  if(notes)show66()
  }
  const nav=tool('',()=>{
  open('Dagmar')
@@ -1063,6 +1133,7 @@ globalThis.RideSuite=(()=>{
  if(role!=='driver')link('Dagmar Driver'+(api?'':' · Demo'),privateBase+'driver.html')
  },'M4 7h16M4 12h12M4 17h16')
  function refresh(){
+ document.querySelectorAll<HTMLElement>('.release66').forEach(label66)
  language.innerHTML=flag(index())+' '+langs[index()].toUpperCase()
  for(const [b,k] of [[language,'language'],[install,'install'],[nav,'menu']] as [Control,string][])b.setAttribute('aria-label',b.title=tr(k))
  }
