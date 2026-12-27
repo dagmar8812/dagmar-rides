@@ -584,7 +584,7 @@ $('reserve').onclick=async()=>{
  const id=RidePreview.create(booking)
  location.assign((location.protocol==='file:'&&location.pathname.endsWith('rides-demo.html')?'docs/':'')+'pending.html?request='+id+'&lang='+current);return
  }
- const res=await fetchJSON(config.api+'/book',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...booking,token:bookToken}),signal:AbortSignal.timeout(32000)})
+ const res=await fetchJSON(config.api+'/book',{method:'POST',headers:{'Content-Type':'application/json',...globalThis.riderUI52?.headers()},body:JSON.stringify({...booking,token:bookToken}),signal:AbortSignal.timeout(32000)})
  $('result').textContent=t('ok')+' · '+res.id.slice(0,8)
  try{localStorage.setItem('rides44.member',$('club44').value)}catch{}
  if(!res.access)throw Error('access')
@@ -618,6 +618,7 @@ async function boot(){
  localEvents=calendar.eventos.slice();originalShips=calendar.cruceros.escalas;calendar.cruceros.escalas=RideOutlook.mergeShips(originalShips,ops.port)
  points=[{value:''},{value:''}];translate()
  if(document.createElement('dialog').showModal&&typeof globalThis.matchMedia==='function'){
+ globalThis.riderUI52=globalThis.initRider52?.(config.api)
  RideSuite.init($('language'),'ride',config.api)
  RidePrivate.init()
  }

@@ -299,6 +299,20 @@ body.focus #today48{display:none!important}
 #appearance51 small{display:block;margin-top:4px;color:inherit;opacity:.82;font-weight:400}
 #appearance51 button:focus-visible{outline:3px solid #168b94;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){dialog#appearance51[open]{animation:none}}
+button[data-account52]{display:flex;align-items:center;gap:10px;max-width:100%;width:fit-content;padding:10px 15px;margin:12px auto;border:1px solid #39d7bd59;border-radius:24px;background:#32cdb416;color:#6ce8d4;font-size:14px;font-weight:650;overflow-wrap:anywhere}
+button[data-account52]::before{content:'';flex:none;width:18px;height:18px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Ccircle cx='12' cy='7' r='4'/%3E%3Cpath d='M3 22v-2a9 6 0 0 1 18 0v2Z'/%3E%3C/svg%3E") center/contain no-repeat}
+.light button[data-account52]{color:#096859;border-color:#15847351}
+#account52{width:min(410px,92vw);overflow-wrap:anywhere}
+#account52 form{display:grid;gap:13px;margin:0;background:transparent;border:0;padding:0}
+#account52 :is(h2,h3,p,.head48,button){margin:0}
+#account52 p,#account52 small{color:inherit;line-height:1.45;opacity:.84}
+#account52 .primary{width:100%;text-align:center;justify-content:center}
+#account52 input{font-size:16px;margin:6px 0 0;width:100%}
+#account52 input[name=code]{font-size:24px;letter-spacing:.32em;text-align:center}
+#account52 .demoNote52{background:#eab33020;padding:10px 13px;border-radius:12px}
+#account52 .accountError52:not(:empty){padding:10px;margin-top:12px;border-left:3px solid #ec7855}
+#account52 .rideList52{display:grid;gap:10px;max-height:180px;overflow:auto}
+#account52 article{display:grid;gap:6px;border-radius:14px;padding:14px;background:#44c9b016}
 
 html.light{color-scheme:light;--bg:#eff6fa;--card:#fff;--stroke:#d6e2ec;--fg:#102a40;--muted:#4d6576;--a:#006c60;--gold:#9a5911;--field:#edf5f9}
 html.light body{background:linear-gradient(#e4f6f5,#f3f6fa 375px) fixed;color:var(--fg)}

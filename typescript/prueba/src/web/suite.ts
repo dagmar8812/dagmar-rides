@@ -70,6 +70,7 @@ globalThis.RideSuite=(()=>{
  const home=role==='ride'?local:api?'__RIDES_HOME__':local
  const link=(title,url)=>{const a=el(modal,'a',title+'  ↗',null,'item48');a.href=url;a.rel='noreferrer';a.onclick=()=>modal.close()}
  const privateBase=api?api+'/':local
+ if(role==='ride'&&globalThis.riderUI52)el(modal,'button',riderUI52.label(),()=>{modal.close();riderUI52.open()},'item48')
  link('Dagmar Rides',home+'home.html')
  link(tr('book'),home+'bookaride.html')
  link(tr('pending'),privateBase+'pending.html?lang='+sel.value)
