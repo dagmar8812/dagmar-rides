@@ -134,3 +134,18 @@ button[data-account52]::before{content:'';flex:none;width:18px;height:18px;backg
 @media(max-width:620px){#agendaSheet54{margin:auto 0 0;width:100%;max-width:none;padding:18px 16px calc(20px + env(safe-area-inset-bottom));border-radius:26px 26px 0 0}#agendaSheet54:before{content:'';display:block;background:var(--sub);opacity:.45;width:36px;height:4px;margin:0 auto 10px;border-radius:6px}}
 @media(prefers-reduced-motion:no-preference){.progress54 .lit54{transform-origin:left;animation:stamp54 .5s ease both}.progress54 i:nth-child(2){animation-delay:.1s}.progress54 i:nth-child(3){animation-delay:.2s}.progress54 i:nth-child(4){animation-delay:.3s}.progress54 i:nth-child(5){animation-delay:.4s}}
 @keyframes stamp54{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+#home .card.driver{display:none}
+#home #weather{grid-column:1/-1;width:100%}
+#plan55{border:1px solid var(--line);background:var(--panel);border-radius:23px;padding:clamp(16px,3vw,25px);margin:14px 0 24px;box-shadow:0 8px 24px #001b3210}
+#home #plan55 h2{margin:0 0 15px;letter-spacing:-.035em;font-size:22px}
+.fields55{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.5fr) repeat(2,minmax(0,1fr));gap:12px;align-items:end}
+#plan55 label{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--sub);margin:0;min-width:0}
+#plan55 :is(select,input){box-sizing:border-box;display:block;min-width:0;width:100%;max-width:100%;min-height:46px;margin:0;padding:10px;font-size:16px;background:var(--field);border:1px solid var(--line);color:var(--ink);border-radius:12px}
+.result55{display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(115deg,#0c2437,#0b5559);color:white;padding:16px 18px;border-radius:17px;margin:16px 0 10px}
+#plan55 .result55 small{color:#bdeee9;font-size:13px}
+.result55 strong{display:block;font-size:clamp(18px,3vw,24px);letter-spacing:-.025em}
+#plan55 #use55{background:#7af1d6;color:#092f37;font-weight:700;padding:12px 16px;border-radius:13px;border:0;font-size:15px}
+#use55:disabled{opacity:.5}
+#plan55>small{display:block;color:var(--sub);line-height:1.45;font-size:12px}
+@media(max-width:840px){.fields55{grid-template-columns:repeat(2,minmax(0,1fr))}.fields55 label:nth-child(-n+2){grid-column:1/-1}}
+@media(max-width:540px){.result55{display:grid;grid-template-columns:1fr}#plan55 #use55{width:100%}}

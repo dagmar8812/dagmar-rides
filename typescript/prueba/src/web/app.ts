@@ -143,8 +143,66 @@ async function showClub54(){
   note.textContent=balance>=5?tr54('Descuento disponible en tarifas elegibles|Discount available on eligible fares|Réduction sur tarifs éligibles|Desconto em tarifas elegíveis|Rabatt auf berechtigte Fahrten'):balance+' / 5   ·   '+tr54('Próxima recompensa|Next reward|Prochaine récompense|Próxima recompensa|Nächste Prämie')+'   $5'
  }catch{amount.textContent='—';note.textContent=tr54('Saldo no disponible|Balance unavailable|Solde indisponible|Saldo indisponível|Punktestand nicht verfügbar')}
 }
+function planner55(){
+ const home=$('home')
+ home.querySelector('.card.driver')?.remove()
+ const saved=home.querySelectorAll<HTMLInputElement|HTMLSelectElement>('#plan55 input,#plan55 select')
+ const values=Array.from(saved,x=>x.value)
+ home.querySelector('#plan55')?.remove()
+ const card=make('section',home);card.id='plan55'
+ const title=make('h2',card,tr54('¿A qué hora salgo?|When should I leave?|Quand partir ?|A que horas sair?|Wann sollte ich losfahren?'))
+ title.id='planTitle55';card.setAttribute('aria-labelledby',title.id)
+ const fields=make('div',card);fields.className='fields55'
+ function field(name:string,tag:string){
+  const label=make('label',fields,tr54(name))
+  return make(tag,label)
+ }
+ const to=field('Destino|Destination|Destination|Destino|Ziel','select')
+ to.id='to55'
+ for(const [i,[short,name]] of presets.entries())to.add(new Option(i===2?name:short+' · '+name,String(i)))
+ to.add(new Option(tr54('Otro destino|Other destination|Autre destination|Outro destino|Anderes Ziel'),'other'))
+ to.value=values[0]??'0'
+ const arrival=field('Llegada deseada · Houston|Arrival · Houston|Arrivée · Houston|Chegada · Houston|Ankunft · Houston','input')
+ arrival.id='arrival55';arrival.type='datetime-local'
+ arrival.value=values[1]??houston((Math.ceil(Date.now()/1800000)+6)*1800000)
+ function minutes55(name:string,id:string,value:string,min:number,max:number){
+  const input=field(name,'input')
+  input.type='number';input.id=id;input.min=String(min);input.max=String(max);input.value=value;input.required=true
+  return input
+ }
+ const duration=minutes55('Trayecto (min)|Drive (min)|Trajet (min)|Trajeto (min)|Fahrzeit (Min.)','duration55',values[2]??'45',1,720)
+ const buffer=minutes55('Margen (min)|Buffer (min)|Marge (min)|Folga (min)|Puffer (Min.)','buffer55',values[3]??'15',0,360)
+ const panel=make('div',card);panel.className='result55'
+ const result=make('div',panel);result.setAttribute('aria-live','polite')
+ make('small',result,tr54('Recogida sugerida|Suggested pickup|Départ conseillé|Embarque sugerido|Empfohlene Abholung'))
+ const time=make('strong',result)
+ const use=make('button',panel,tr54('Usar en mi viaje|Use for my ride|Utiliser ce départ|Usar na viagem|Übernehmen')+' →',apply)
+ use.id='use55'
+ make('small',card,tr54('Ajusta los minutos según tu ruta. El cálculo no incluye tráfico en vivo.|Adjust the minutes for your route. Live traffic is not included.|Ajustez les minutes selon le trajet. Trafic en direct non inclus.|Ajuste os minutos à sua rota. Não inclui trânsito ao vivo.|Minuten anpassen. Live-Verkehr ist nicht berücksichtigt.'))
+ function update(){
+  const ms=instant(arrival.value)-(Number(duration.value)+Number(buffer.value))*60000
+  const valid=Number.isFinite(ms)&&duration.checkValidity()&&buffer.checkValidity()
+  use.disabled=!valid||ms<=Date.now()||instant(houston(ms))!==ms
+  time.textContent=!valid?tr54('Revisa los datos|Check inputs|Vérifiez les données|Revise os dados|Eingaben prüfen'):use.disabled?tr54('Elige otra hora|Choose another time|Choisissez une autre heure|Escolha outro horário|Andere Zeit wählen'):new Intl.DateTimeFormat(current,{timeZone:'America/Chicago',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).format(ms)+' CT'
+  return ms
+ }
+ function apply(){
+  const ms=update()
+  if(use.disabled)return
+  const dest=presets[Number(to.value)]
+  const prev=points.at(-1)
+  if(!dest){
+   if(step===2&&$('reserve').disabled)return
+   F.time.value=houston(ms);changed();showStep(0);location.hash='ride';return
+  }
+  const [short,name,x,y]=dest
+  if(prev.value&&prev.value!==short+' · '+name&&!confirm(tr54('¿Reemplazar el destino de tu viaje?|Replace the current destination?|Remplacer la destination ?|Substituir o destino?|Ziel ersetzen?')))return
+  destination(short+' · '+name,[x,y],houston(ms))
+ }
+ fields.oninput=update;fields.onchange=update;update()
+}
 function translate(){
- if(typeof matchMedia==='function'){mount54();agendaLabel54()}
+ if(typeof matchMedia==='function'){mount54();agendaLabel54();planner55()}
  if(!config.api)$('reserve').dataset.t='test50'
  DagmarCompact.refresh(current)
  displayGuest()
