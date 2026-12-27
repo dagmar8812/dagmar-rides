@@ -1,7 +1,18 @@
+import {startRegistration,startAuthentication,browserSupportsWebAuthn} from '@simplewebauthn/browser'
+import type {PublicKeyCredentialCreationOptionsJSON,PublicKeyCredentialRequestOptionsJSON} from '@simplewebauthn/browser'
+type Challenge<T>={nonce:string,options:T}
 type Person={id:string,email:string,name:string,phone:string}
-type Trip={id:string,route:string,pickup:string,status:string}
+type Trip={id:string,route:string,pickup:string,status:string,back?:string,gps?:string}
 type Login={user:Person,token:string,expires:number}
 const copy={
+ useKey:'Entrar con passkey|Sign in with a passkey|Connexion par clé d’accès|Entrar com chave de acesso|Mit Passkey anmelden',
+ addKey:'Crear passkey|Create a passkey|Créer une clé d’accès|Criar chave de acesso|Passkey erstellen',
+ device:'Face ID, Touch ID, huella o PIN según tu dispositivo.|Face ID, Touch ID, fingerprint or PIN, depending on your device.|Face ID, Touch ID, empreinte ou PIN selon votre appareil.|Face ID, Touch ID, digital ou PIN conforme o dispositivo.|Je nach Gerät Face ID, Touch ID, Fingerabdruck oder PIN.',
+ added:'Passkey creada.|Passkey created.|Clé créée.|Chave criada.|Passkey erstellt.',
+ simulated:'Simulación completada. No se guardó ninguna clave.|Simulation only. No key saved.|Simulation sans enregistrement.|Simulação sem salvar a chave.|Simulation ohne Speicherung.',
+ keyFail:'No se completó. Reintenta o usa el correo.|Try again or use email.|Réessayez ou utilisez votre e-mail.|Tente novamente ou use o e-mail.|Erneut versuchen oder E-Mail nutzen.',
+ remove:'Revocar todas las passkeys|Revoke all passkeys|Révoquer toutes les clés|Revogar todas as chaves|Alle Passkeys widerrufen',
+ warning:'¿Revocar todas las passkeys y cerrar todas las sesiones? Para volver necesitas tu correo.|Revoke all keys and sessions? Email will be required.|Révoquer les clés et sessions ? E-mail requis.|Revogar chaves e sessões? Exige e-mail.|Alle Passkeys und Sitzungen widerrufen? E-Mail erforderlich.',
  account:'Mi cuenta|My account|Mon compte|Minha conta|Mein Konto',
  sign:'Iniciar sesión o crear cuenta|Sign in or create account|Connexion ou inscription|Entrar ou criar conta|Anmelden oder registrieren',
  email:'Correo electrónico|Email|E-mail|E-mail|E-Mail',
@@ -33,7 +44,7 @@ type Key=keyof typeof copy
 const element=<K extends keyof HTMLElementTagNameMap>(tag:K,text='',cls='')=>{
  const n=document.createElement(tag);n.textContent=text;n.className=cls;return n
 }
-function init(api:string){
+function init(api:string,sky:(el:HTMLElement,time:string,xy:number[]|null,back:boolean)=>void){
  const selector=document.getElementById('language') as HTMLSelectElement
  const tr=(k:Key)=>copy[k].split('|')[Math.max(0,['es','en','fr','pt','de'].indexOf(selector.value))]
  const booking=document.getElementById('form') as HTMLFormElement
@@ -96,8 +107,52 @@ function init(api:string){
    finally{b.disabled=false}
   }
  }
+ function signedIn(result:Login){
+  ;({user,token,expires}=result);challenge=''
+  clearTimeout(timer);timer=window.setTimeout(clear,Math.max(1,expires-Date.now()))
+  paint()
+  if(user.name){fill();profile()}else edit()
+ }
+ function passkey(enroll:boolean){
+  if(!mock&&!browserSupportsWebAuthn())return
+  const b=button((mock?'Demo · ':'')+tr(enroll?'addKey':'useKey'),async()=>{
+   const n=version
+   b.disabled=true;error.textContent=''
+   try{
+    if(mock){
+     if(enroll)error.textContent=tr('simulated')
+     else {
+      screen(tr('useKey'))
+      for(const person of sample)button(person.name,()=>signedIn({user:person,token:'',expires:Date.now()+3600000}))
+      button(tr('back'),begin)
+     }
+    }else if(enroll){
+     const {nonce,options}=await call<Challenge<PublicKeyCredentialCreationOptionsJSON>>('register')
+     if(n!==version)return
+     const response=await startRegistration({optionsJSON:options})
+     if(n!==version)return
+     await call('enroll',{nonce,response})
+     if(n===version)error.textContent=tr('added')
+    }else{
+     const {nonce,options}=await call<Challenge<PublicKeyCredentialRequestOptionsJSON>>('challenge')
+     if(n!==version)return
+     const response=await startAuthentication({optionsJSON:options})
+     if(n!==version)return
+     const result=await call<Login>('authenticate',{nonce,response})
+     if(n===version)signedIn(result)
+    }
+   }catch{if(n===version)error.textContent=tr('keyFail')}
+   finally{b.disabled=false}
+  })
+  body.append(element('small',tr('device')))
+  if(enroll&&!mock)button(tr('remove'),async()=>{
+   if(!confirm(tr('warning')))return
+   try{await call('remove-keys');clear()}catch{error.textContent=tr('offline')}
+  })
+ }
  function begin(){
   screen(tr('sign'))
+  passkey(false)
   if(mock){
    for(const person of sample)button(tr('start')+' · '+person.name,()=>{email=person.email;verify()})
    return
@@ -120,10 +175,7 @@ function init(api:string){
    if(mock&&code.value!=='123456')throw Error('fail')
    const result=mock?{user:sample.find(x=>x.email===email)!,token:'',expires:Date.now()+3600000}:await call<Login>('verify',{id:challenge,code:code.value})
    if(n!==version)return
-   ;({user,token,expires}=result);challenge=''
-   timer=window.setTimeout(clear,Math.max(1,expires-Date.now()))
-   paint()
-   if(user.name){fill();profile()}else edit()
+   signedIn(result)
   })
   button(tr('back'),begin)
  }
@@ -154,6 +206,7 @@ function init(api:string){
   body.append(element('h2',user.name),element('p',user.email+' · '+user.phone))
   button(tr('fill'),()=>{fill();modal.close();document.querySelector<HTMLAnchorElement>('nav a[href="bookaride.html"]')?.click()},true)
   if(!mock)button(tr('edit'),edit)
+  passkey(true)
   body.append(element('h3',tr('rides')))
   const list=element('div','','rideList52');body.append(list)
   const n=version
@@ -162,11 +215,14 @@ function init(api:string){
    if(!rows.length)list.append(element('small',tr('empty')))
    for(const row of rows){
     const item=element('article')
-    item.append(element('b',JSON.parse(row.route).join(' → ')),element('small',row.pickup.replace('T',' ')+' CT · '+(Object.hasOwn(copy,row.status)?tr(row.status as Key):row.status)))
+    item.append(element('b',JSON.parse(row.route).join(' → ')),element('small',(Object.hasOwn(copy,row.status)?tr(row.status as Key):row.status)))
+    const gps=JSON.parse(row.gps||'[]')||[]
+    sky(item,row.pickup,gps[0]||null,false)
+    if(row.back)sky(item,row.back,gps.at(-1)||null,true)
     list.append(item)
    }
   }
-  if(mock)render([{id:user.id,route:JSON.stringify(user.id==='alex'?['IAH','Houston']:['Houston','Galveston']),pickup:'2027-01-18T09:30',status:'confirmed'}])
+  if(mock)render([{id:user.id,route:JSON.stringify(user.id==='alex'?['IAH','Houston']:['Houston','Galveston']),pickup:user.id==='alex'?'2027-01-18T09:30':'2027-01-18T21:30',status:'confirmed'}])
   else void call<{trips:Trip[]}>('trips').then(r=>render(r.trips)).catch(()=>{if(n===version)list.textContent=tr('offline')})
   logout()
  }

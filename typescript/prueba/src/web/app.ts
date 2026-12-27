@@ -385,10 +385,49 @@ async function route(live){
 }
 $('live').onclick=()=>route(true)
 let periods=[]
-function renderSky(el?:HTMLElement,place?:string,p?:Record<string,any>){
+// Approximate solar elevation at the actual instant, including solar refraction at the horizon.
+function daylight53(ms:number,xy?:number[]){
+ const [lon,lat]=xy||[-95.3698,29.7604]
+ const rad=Math.PI/180,d=ms/86400000-10957.5
+ const g=(357.529+0.98560028*d)*rad,L=280.459+0.98564736*d
+ const lambda=(L+1.915*Math.sin(g)+0.020*Math.sin(2*g))*rad
+ const tilt=(23.439-0.00000036*d)*rad
+ const ra=Math.atan2(Math.cos(tilt)*Math.sin(lambda),Math.cos(lambda))
+ const dec=Math.asin(Math.sin(tilt)*Math.sin(lambda))
+ const h=(280.46061837+360.98564736629*d+lon)*rad-ra
+ return Math.sin(lat*rad)*Math.sin(dec)+Math.cos(lat*rad)*Math.cos(dec)*Math.cos(h)>Math.sin(-0.833*rad)
+}
+const phase53=(day:boolean)=>(day?'Día|Day|Jour|Dia|Tag':'Noche|Night|Nuit|Noite|Nacht').split('|')[['es','en','fr','pt','de'].indexOf(current)]
+function tripSky53(item:HTMLElement,time:string,xy:number[]|null,back:boolean){
+ const ms=instant(time)
+ if(!Number.isFinite(ms))return
+ const row=make('div',item);row.className='tripSky53'
+ const label=back?t('return'):t(68)
+ const sky=make('div',row);sky.className='sky sun '+(daylight53(ms,xy)?'day53':'night53')
+ make('i',sky);make('b',sky)
+ const text=make('div',row)
+ make('small',text,label+' · '+phase53(daylight53(ms,xy)))
+ make('small',text,time.replace('T',' ')+' CT')
+ if(xy&&ms>Date.now()&&ms-Date.now()<8*86400000){
+  const b=make('button',text,'NOAA / NWS ↗',async()=>{
+   b.disabled=true
+   try{
+    const p=periodAt(await nws([xy[0],xy[1]]),ms)
+    if(row.isConnected)renderSky(row,label+' · '+time.slice(0,10),p,ms,xy)
+   }catch{b.disabled=false;b.textContent=t(71)}
+  })
+ }
+}
+function renderSky(el:HTMLElement,place:string,p:Record<string,any>,ms:number,xy?:number[]){
  el.replaceChildren();const desc=p?.shortForecast||''
- const sky=make('div',el);sky.className='sky '+(!p?'':/rain|storm|shower|snow/i.test(desc)?'rain':/cloud|fog/i.test(desc)||!p.isDaytime?'cloud':'sun')
- make('i',sky);make('b',sky);const data=make('div',el);make('b',data,place+(p?' · '+p.temperature+'°'+p.temperatureUnit:''))
+ const day=daylight53(ms,xy)
+ const label=phase53(day)
+ const sky=make('div',el)
+ sky.className='sky '+(day?'day53 ':'night53 ')+(!p?'sun':/rain|storm|shower|snow|drizzle/i.test(desc)?'rain':/cloud|fog|overcast|mist|partly/i.test(desc)?'cloud':'sun')
+ make('i',sky);make('b',sky)
+ const data=make('div',el)
+ make('b',data,place+(p?' · '+p.temperature+'°'+p.temperatureUnit:''))
+ make('small',data,label+' · '+houston(ms).slice(11,16)+' CT')
  make('small',data,p?[RideWeather.summary(desc,current),RideWeather.wind(p.windSpeed,current)].filter(Boolean).join(' · '):t(71))
  const stamp=RideWeather.stamp(p?.updated,current)
  const a=make('a',make('small',data),(stamp?stamp+' · ':'')+'NOAA / NWS ↗');a.href='https://www.weather.gov/hgx/';a.target='_blank';a.rel='noopener'
@@ -413,7 +452,7 @@ const periodAt=(ps,ms)=>ps.find(p=>Date.parse(p.startTime)<=ms&&ms<Date.parse(p.
 let homeSky47,homeVersion47=0,tripSkyKey47=''
 async function weather(){
  const v=++homeVersion47
- const show=()=>renderSky($('weather'),'Houston, TX',homeSky47)
+ const show=()=>renderSky($('weather'),'Houston, TX',homeSky47,Date.now())
  if(homeSky47&&Date.parse(homeSky47.endTime)<=Date.now())homeSky47=null
  show()
  try{
@@ -421,16 +460,25 @@ async function weather(){
  if(v===homeVersion47){homeSky47=periodAt(data,Date.now());show()}
  }catch{}
 }
+function showForecast53(){
+ const box=$('forecast')
+ box.replaceChildren()
+ for(const [i,value] of [F.time.value,F.returnAt.value].entries()){
+  const ms=instant(value)
+  if(!value||!Number.isFinite(ms))continue
+  const leg=make('div',box);leg.className='leg53'
+  renderSky(leg,i?t('return'):t(68),periods[i],ms,(i?points.at(-1):points[0])?.xy)
+ }
+}
 async function forecast(force=false){
  const key=JSON.stringify([points[0].xy,F.time.value,points.at(-1).xy,F.returnAt.value])
  if(tripSkyKey47!==key)periods=[]
  tripSkyKey47=key
- const v=++weatherVersion;renderSky($('forecast'),t(68),periods[0]);requestEstimate()
- if(!points[0].xy)return
- const fetchLeg=async(p,s)=>{try{return periodAt(await nws(p.xy,force),instant(s))}catch{return null}}
+ const v=++weatherVersion;showForecast53();requestEstimate()
+ const fetchLeg=async(p,s)=>{if(!p?.xy)return null;try{return periodAt(await nws(p.xy,force),instant(s))}catch{return null}}
  const results=await Promise.all([fetchLeg(points[0],F.time.value),F.returnAt.value?fetchLeg(points.at(-1),F.returnAt.value):null])
  if(v!==weatherVersion||step!==1)return
- periods=results;renderSky($('forecast'),t(68),periods[0]);if(verifiedPrice||!config.api||!window.turnstile)price()
+ periods=results;showForecast53();if(verifiedPrice||!config.api||!window.turnstile)price()
 }
 $('refresh').onclick=()=>forecast(true)
 function conditions(time,i){
@@ -618,7 +666,7 @@ async function boot(){
  localEvents=calendar.eventos.slice();originalShips=calendar.cruceros.escalas;calendar.cruceros.escalas=RideOutlook.mergeShips(originalShips,ops.port)
  points=[{value:''},{value:''}];translate()
  if(document.createElement('dialog').showModal&&typeof globalThis.matchMedia==='function'){
- globalThis.riderUI52=globalThis.initRider52?.(config.api)
+ globalThis.riderUI52=globalThis.initRider52?.(config.api,tripSky53)
  RideSuite.init($('language'),'ride',config.api)
  RidePrivate.init()
  }
@@ -626,7 +674,8 @@ async function boot(){
  reload47()
  if(typeof setInterval==='function')setInterval(reload47,1800000)
  document.addEventListener('visibilitychange',reload47)
- if(typeof setInterval==='function')setInterval(()=>{if(!document.hidden)weather()},900000)
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)weather()})
+ if(typeof setInterval==='function')setInterval(()=>{if(!document.hidden)weather()},60000)
  if(config.api){
  syncEvents();setInterval(syncEvents,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncEvents()})
  try{const access=sessionStorage.getItem('myTrip');if(/^[0-9a-f]{64}$/.test(access||'')){$('savedTrip').href=config.api+'/pending.html?lang='+current+'#'+access;$('savedTrip').hidden=false;sessionStorage.removeItem('myTrip')}}catch{}}
