@@ -82,7 +82,7 @@ globalThis.RidePrivate=(()=>{
  if(!text.startsWith('BEGIN:VCARD')||!text.includes('PHOTO;'))return
  const photo=text.replace(/\r?\n[ \t]/g,'').match(/PHOTO;[^:]+:([^\r\n]+)/)?.[1]
  if(!photo)return
- const clean=text.replace(/\r?\n[ \t]/g,'').replace(/PHOTO;[^\r\n]+/,'PHOTO;TYPE=JPEG;ENCODING=b:'+photo).trim().split(/\r?\n/).map(l=>l.match(/.{1,72}/gu)?.join('\r\n ')||'').join('\r\n')+'\r\n'
+ const clean=text.replace(/^ORG:[^\r\n]*/m,'ORG:Dagmar Rides').replace(/^TITLE:[^\r\n]*/m,'TITLE:Conductor profesional').replace(/\r?\n[ \t]/g,'').replace(/PHOTO;[^\r\n]+/,'PHOTO;TYPE=JPEG;ENCODING=b:'+photo).trim().split(/\r?\n/).map(l=>l.match(/.{1,72}/gu)?.join('\r\n ')||'').join('\r\n')+'\r\n'
  const file=new File([clean],'Dagmar.vcf',{type:'text/vcard'})
  contact.href=URL.createObjectURL(file)
  if(!/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent))contact.download=file.name

@@ -368,8 +368,103 @@ function gratitude55(){
  input.oninput=base.oninput=update;mode(oldPercent,true)
 
 }
+function atmosphere57(){
+ const hero=document.querySelector             ('#home .hero')
+ const canvas=document.createElement('canvas')
+ canvas.setAttribute('aria-hidden','true');canvas.id='sky57';hero.prepend(canvas)
+ const ctx=canvas.getContext('2d'),motion=matchMedia('(prefers-reduced-motion: reduce)')
+ let w=0,h=0,last=0,frame=0,visible=false,mode='',day=false,clock=0
+ const seeds=Array.from({length:165},()=>[Math.random(),Math.random(),Math.random(),Math.random()])
+ const unit=(v       )=>v-Math.floor(v)
+ function paint(ms       ){
+  frame=0
+  if(!visible||document.hidden||!ctx)return
+  if(!motion.matches&&mode&&mode!=='unknown')frame=requestAnimationFrame(paint)
+  if(ms&&ms-last<33)return
+  clock+=motion.matches?0:Math.min(60,ms-last)/1000;last=ms
+  const t=clock
+  ctx.clearRect(0,0,w,h)
+  const narrow=w<700,y=narrow?h*.52:h*.17
+  function glow(x,y,r,color){
+   const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,'transparent')
+   ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2)
+  }
+  if(day&&mode==='clear'){
+   const x=w*.72
+   glow(x,y,117+Math.sin(t)*7,'#ffe6aebd');glow(x,y,40,'#ffedaf')
+   ctx.fillStyle='#fffdea';ctx.beginPath();ctx.arc(x,y,12,0,7);ctx.fill()
+   for(let i=0;i<12;i++){const a=t*.11+i*Math.PI/6;ctx.strokeStyle='#fff7c78c';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x+Math.cos(a)*19,y+Math.sin(a)*19);ctx.lineTo(x+Math.cos(a)*29,y+Math.sin(a)*29);ctx.stroke()}
+  }else if(!day&&mode==='clear'){
+   glow(.75*w,y,43,'#9dc3ff9c')
+   ctx.fillStyle='#eef4ff';ctx.beginPath();ctx.arc(.75*w,y,9,0,7);ctx.fill()
+   for(const [x,b,z] of seeds.slice(0,45)){ctx.fillStyle='rgba(226,242,255,'+(.47+.36*Math.sin(t*1.6+z*18))+')';ctx.fillRect(x*w,y+(b-.5)*h*.32,1+z,1+z)}
+  }
+  if(['cloud','rain','storm','hail','fog','snow'].includes(mode)){
+   ctx.fillStyle=mode==='storm'?'#0c233d55':'#53687c1f';ctx.fillRect(0,0,w,h)
+   for(const [x,b,z] of seeds.slice(0,15)){
+    ctx.save();ctx.translate(unit(x+t*(.006+z*.008))*(w+240)-120,y+(b-.6)*h*.26);ctx.scale(1,.34);glow(0,0,90+76*z,day?'#ffffffa8':'#92b1d74a');ctx.restore()
+   }
+  }
+  if(mode==='storm'&&t%8.7<.42&&!motion.matches){
+   ctx.save();ctx.globalAlpha=1-t%8.7/.42;ctx.shadowBlur=14;ctx.shadowColor='#a6bbff';ctx.strokeStyle='#eefaff';ctx.lineWidth=2;ctx.beginPath()
+   for(const [a,b] of [[.82,-.18],[.77,-.05],[.80,-.04],[.73,.14],[.75,.12],[.69,.34]])ctx.lineTo(w*a,y+h*b)
+   ctx.stroke();ctx.restore()
+  }
+  for(const [a,b,z,k] of seeds){
+   const x=unit(a-t*(.018+.037*z))*w
+   if(mode==='rain'||mode==='storm'){
+    const py=unit(b+t*(.72+z))*h
+    ctx.strokeStyle='rgba(216,238,255,'+(.18+.43*z)+')';ctx.lineWidth=.5+z;ctx.beginPath();ctx.moveTo(x,py);ctx.lineTo(x-2-4*z,py+8+16*z);ctx.stroke()
+   }else if(mode==='snow'||mode==='hail'){
+    const ice=mode==='hail',u=unit(b+t*(ice?.9:.075)*(.55+z))
+    const py=ice?h*(u<.82?u/.82:1-.12*Math.sin((u-.82)*17)):h*u
+    ctx.fillStyle='rgba(249,252,255,'+(.34+.62*z)+')';ctx.beginPath();ctx.arc(x+Math.sin(t+a*30)*(ice?2:14),py,.7+2*z,0,7);ctx.fill()
+   }else if(mode==='wind'&&k<.16){
+    const px=unit(a+t*(.18+.12*z))*(w+145)-145,py=h*b
+    ctx.strokeStyle='#dcfaff9a';ctx.lineWidth=.7+z;ctx.beginPath();ctx.moveTo(px,py);ctx.quadraticCurveTo(px+60,py+14*Math.sin(t+b*25),px+122,py-7);ctx.stroke()
+   }
+  }
+ }
+ function refresh(){cancelAnimationFrame(frame);paint(0)}
+ function resize(){
+  if(!ctx)return
+  w=hero.clientWidth;h=hero.clientHeight
+  const d=Math.min(2,devicePixelRatio||1)
+  canvas.width=w*d;canvas.height=h*d;ctx.setTransform(d,0,0,d,0,0);refresh()
+ }
+ if('ResizeObserver'in window)new ResizeObserver(resize).observe(hero);else globalThis.addEventListener('resize',resize)
+ if('IntersectionObserver'in window)new IntersectionObserver(e=>{visible=e[0].isIntersecting;resize()}).observe(hero)
+ else{visible=true;resize()}
+ document.addEventListener('visibilitychange',refresh);motion.addEventListener?.('change',refresh)
+ return (p,now=Date.now())=>{
+  const s=p?.shortForecast||'',wind=Math.max(0,...(String(p?.windSpeed||'').match(/\d+/g)||[]).map(Number))
+  day=daylight53(now);hero.dataset.light=day?'day':'night'
+  mode=/hail|ice pellets/i.test(s)?'hail':/thunder|lightning/i.test(s)?'storm':/snow|flurr/i.test(s)?'snow':/rain|shower|drizzle/i.test(s)?'rain':/wind|breez/i.test(s)||wind>=18?'wind':/fog|mist/i.test(s)?'fog':/cloud|overcast|partly/i.test(s)?'cloud':/clear|sun/i.test(s)?'clear':'unknown'
+  hero.dataset.sky=mode;refresh()
+ }
+}
+let paintWeather57
+function decorate57(){
+ const home=$('home')
+ if(!home||!document.querySelector('#agendaSheet54'))return
+ if(!paintWeather57)paintWeather57=atmosphere57()
+ if(!$('promo57')){
+  const promo=make('details',home);promo.id='promo57'
+  const summary=make('summary',promo);summary.innerHTML='<span aria-hidden="true">▶</span><b></b><small>0:18</small>'
+  const video=document.createElement('video');video.controls=true;video.playsInline=true;video.preload='none';video.poster='ride.webp'
+  video.setAttribute('aria-label','Dagmar Rides · Houston, IAH, Hobby y Galveston')
+  promo.append(video)
+  const direct=make('a',promo,'Dagmar Rides · MP4 ↗');direct.href='film57.mp4';direct.target='_blank';direct.rel='noopener'
+  promo.ontoggle=()=>{if(!promo.open)video.pause();else{if(!video.src)video.src='film57.mp4';video.play().catch(()=>{})}}
+  $('ride').querySelector('.top45').insertAdjacentHTML('beforebegin','<div id="banner57"><span>HOUSTON &nbsp; / &nbsp; GALVESTON</span><strong></strong><svg viewBox="0 0 240 110" aria-hidden="true"><path d="M12 87 Q67 4 106 53 T217 22"/><circle cx="12" cy="87" r="6"/><circle cx="217" cy="22" r="7"/><circle r="5" fill="#fff"><animateMotion dur="5s" repeatCount="indefinite" path="M12 87 Q67 4 106 53 T217 22"/></circle></svg></div>')
+ }
+ $('promo57').querySelector('b').textContent=tr54('Descubre Dagmar Rides|Discover Dagmar Rides|Découvrir Dagmar Rides|Conheça Dagmar Rides|Dagmar Rides entdecken')
+ document.getElementById('banner57').querySelector('strong').textContent=tr54('Planifica tu viaje|Plan your ride|Préparez votre trajet|Planeje sua viagem|Fahrt planen')
+ for(const [i,l] of ['es','en','fr','pt','de'].entries())translations[l][1]=['Conductor profesional','Professional driver','Chauffeur professionnel','Motorista profissional','Professioneller Fahrer'][i]+' · Dagmar Rides'
+ $('contact').querySelector('[data-i="1"]').textContent=translations[current][1]
+}
 function translate(){
- if(typeof matchMedia==='function'){mount54();agendaLabel54();planner55()}
+ if(typeof matchMedia==='function'){mount54();agendaLabel54();planner55();decorate57()}
  if(!config.api)$('reserve').dataset.t='test50'
  DagmarCompact.refresh(current)
  displayGuest()
@@ -778,10 +873,27 @@ async function nws([x,y],force=false){
  try{return await data}catch(e){if(forecasts47.get(key)?.data===data)forecasts47.delete(key);throw e}
 }
 const periodAt=(ps,ms)=>ps.find(p=>Date.parse(p.startTime)<=ms&&ms<Date.parse(p.endTime))
+let observed57,checked57=0
+async function currentHouston57(){
+ if(Date.now()-checked57<600000)return
+ checked57=Date.now()
+ try{
+  const {properties:p}=await fetchJSON('https://api.weather.gov/stations/KHOU/observations/latest')
+  const age=Date.now()-Date.parse(p.timestamp)
+  if(!(age>=0&&age<=5400000)||!p.textDescription||!Number.isFinite(p.temperature?.value))return
+  const ws=p.windSpeed
+  const mph=ws?.unitCode==='wmoUnit:km_h-1'?.621371:ws?.unitCode==='wmoUnit:m_s-1'?2.23694:0
+  observed57={temperature:Math.round(p.temperature.value*1.8+32),temperatureUnit:'F',updated:p.timestamp,shortForecast:p.textDescription,windSpeed:mph&&Number.isFinite(ws.value)?Math.round(ws.value*mph)+' mph':''}
+ }catch{}
+}
 let homeSky47,homeVersion47=0,tripSkyKey47=''
 async function weather(){
  const v=++homeVersion47
- const show=()=>renderSky($('weather'),'Houston, TX',homeSky47,Date.now())
+ const show=()=>{
+  const local=observed57&&Date.now()-Date.parse(observed57.updated)<=5400000?observed57:null
+  renderSky($('weather'),local?'Houston · HOU':'Houston, TX',local||homeSky47,Date.now());paintWeather57?.(local||homeSky47)
+ }
+ void currentHouston57().then(()=>{if(v===homeVersion47&&observed57)show()})
  if(homeSky47&&Date.parse(homeSky47.endTime)<=Date.now())homeSky47=null
  show()
  try{

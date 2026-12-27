@@ -279,6 +279,7 @@ async function action(pay=false,recheck=false,cancel=false,after=false){
 $('tipOnly').onclick=()=>data.tipKind==='after'&&['due','creating','open'].includes(data.tipPayment)?action(false,false,false,true):sendExtra()
 $('cancel').onclick=()=>action(false,false,true);$('lang').onchange=()=>{if(demoTrip&&params.has('request')){params.set('lang',$('lang').value);history.replaceState(history.state,'','?'+params)}render()};$('refresh').onclick=()=>action(false,true);$('pay').onclick=()=>action(true)
 if(typeof globalThis.matchMedia==='function'){
+ Object.assign(globalThis,{pass57:()=>access})
  RideSuite.init($('lang'),'pay',demoTrip?'':location.origin)
  RideAlerts.init({role:'rider',selector:$('lang'),demo:demoTrip,
  current:()=>data?.status==='pending'?{reference:data.reference}:null,
