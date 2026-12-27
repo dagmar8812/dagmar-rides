@@ -59,6 +59,42 @@ function mount54(){
  const head=make('div',sheet);head.className='head48'
  make('strong',head).id='agendaTitle54'
  const close=make('button',head,'×',()=>sheet.close());close.id='agendaClose54'
+ const bay=make('div',sheet);bay.id='bay59';bay.setAttribute('aria-hidden','true')
+ bay.innerHTML=`<svg viewBox="0 0 420 122" preserveAspectRatio="xMidYMid slice">
+ <defs>
+ <linearGradient id="sky59" x2="0" y2="1"><stop stop-color="#101838"/><stop offset=".6" stop-color="#5d568e"/><stop offset="1" stop-color="#faa781"/></linearGradient>
+ <radialGradient id="sun59"><stop stop-color="#ffd47f"/><stop offset="1" stop-color="#fb8976" stop-opacity="0"/></radialGradient>
+ <linearGradient id="sea59" x2="0" y2="1"><stop stop-color="#26899c"/><stop offset="1" stop-color="#062544"/></linearGradient>
+ <pattern id="windows59" patternUnits="userSpaceOnUse" width="7" height="6"><rect width="3.8" height="2.4" fill="#b6fbff"/></pattern>
+ <pattern id="deck59" patternUnits="userSpaceOnUse" width="6" height="5"><rect width="4" height="3" rx=".7" fill="#0f4162"/></pattern>
+ </defs>
+ <rect width="420" height="122" fill="url(#sky59)"/>
+ <ellipse cx="306" cy="76" rx="180" ry="87" fill="url(#sun59)"/>
+ <circle cx="304" cy="63" r="25" fill="#ffe6a3"/>
+ <path d="M0 89V64H23V44H40V76H65V53H89V69H120V38H136V69H151V50H164V35H175V75H208V60H222V42H237V76H252V64H270V84H420V98H0Z" fill="#302f5a"/>
+ <path d="M145 89V59H166V78H180V34L196 23V79H205V48H218V86H238V68H253V89Z" fill="#102846"/>
+ <path d="M181 76V36L193 28V76ZM207 52H216V81H207Z" fill="url(#windows59)" opacity=".54"/>
+ <g fill="#fffadd" class="stars59"><circle cx="26" cy="22" r="1.2"/><circle cx="150" cy="17" r="1.4"/><circle cx="208" cy="14" r="1"/><circle cx="289" cy="21" r="1.4"/><circle cx="395" cy="24" r="1"/></g>
+ <g class="venue59">
+ <path class="beam59" d="M59 78L0 -8H45L65 78Z" fill="#87fbff" opacity=".47"/>
+ <path class="beam59 second59" d="M132 76L154 -5H205L137 76Z" fill="#ffbbef" opacity=".46"/>
+ <path d="M14 98L23 57Q93 7 164 57L175 98Z" fill="#0a1936"/>
+ <path d="M22 58Q94 8 165 58M27 66Q93 20 160 66" fill="none" stroke="#91fbeb" stroke-width="2"/>
+ <path d="M38 95V65Q95 29 151 65V95Z" fill="#293068"/>
+ <g stroke-width="5" stroke-linecap="round">${Array.from({length:13},(_,i)=>'<path class="bar59" style="animation-delay:-'+((i*7)%13)/10+'s" stroke="'+(i%3?'#57ffdf':'#ffbcde')+'" d="M'+(46+i*8)+' 84v-'+(12+Math.round(14*Math.sin(i*Math.PI/12)))+'"/>').join('')}</g>
+ <path d="M0 96V79L34 86L53 80L85 88L107 83L135 88L175 77L213 91V98Z" fill="#091e38"/>
+ </g>
+ <rect y="93" width="420" height="30" fill="url(#sea59)"/>
+ <g class="ship59">
+ <g stroke-width="1.5" stroke="#e0f6ff" fill="none"><path d="M278 64V39M272 46H284M334 62V50"/></g>
+ <path d="M306 64L300 48H317L323 64" fill="#fb775d"/><path d="M300 48H317L319 53H302Z" fill="#0b2948"/>
+ <path d="M229 83L238 72H249V63H266V55H292V61H340L345 67H359L365 74H378V86Z" fill="#eefaff"/>
+ <path d="M246 72H360L367 81H241ZM255 64H339L343 70H255ZM269 57H289V61H269Z" fill="url(#deck59)"/>
+ <path d="M221 81H393L370 98H237Z" fill="#08213b"/><path d="M225 85H385L381 88H228Z" fill="#43e8cf"/>
+ <path d="M245 92H368" stroke="#ffe2aa" stroke-width="2" stroke-dasharray="3 5"/>
+ </g>
+ <g class="water59" stroke-linecap="round" fill="none"><path d="M-20 104h62m18 6h39m29-11h46m18 12h60m-34-11h59m11 6h89m18-7h42M0 118h91m66-1h33m177-2h67" stroke="#6be8e6" opacity=".65"/><path d="M269 111h40m-27 6h56m-38-16h60" stroke="#ffc58e" stroke-width="2"/></g>
+ </svg>`
  const section=$('agenda')
  sheet.append(section);section.hidden=false
  const dates=make('div',sheet);dates.id='agendaQuick54'
@@ -572,6 +608,7 @@ function agenda(){
  for(let k of ['all','events','ships'])make('button',$('filters'),t(k),()=>{filter=k;limit=6;agenda()}).classList.toggle('active',k===filter)
  const query=$('lookup').value.toLowerCase().trim(),city=$('city').value,day=$('eventDay').value,today=houston(Date.now()).slice(0,10)
  if(typeof matchMedia==='function'&&$('agendaTitle54')){
+  $('bay59').dataset.mode=filter
   $('agendaTitle54').textContent=day?new Date(day+'T12:00:00Z').toLocaleDateString(current,{timeZone:'America/Chicago',weekday:'long',month:'long',day:'numeric',year:'numeric'}):t('agenda')
   for(const b of $('agendaQuick54').children)b.setAttribute('aria-pressed',String((b as HTMLElement).dataset.day===day))
  }
@@ -585,6 +622,7 @@ function agenda(){
  for(const a of rows.slice(0,limit)){
  const ship=!!a.buques
  const el=make('article',$('dates'));el.className='event card'
+ if(typeof matchMedia==='function'){el.dataset.kind=ship?'ship':'show';el.style.setProperty('--entry59',Math.min(5,$('dates').children.length-1)*48+'ms')}
  make('time',el,a.fecha+' '+(a.hora_inicio||'—'));const info=make('div',el)
  make('b',info,a.nombre||a.buques.join(' · '));const url=ship?calendar.cruceros.fuente:a.fuente
  const link=make(url?'a':'span',make('small',info),(a.recinto||calendar.cruceros.puerto)+(url?' ↗':''))

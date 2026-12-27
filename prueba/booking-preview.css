@@ -173,6 +173,32 @@ html body a.client50{display:flex;align-items:center;justify-content:center;min-
 #flowLinks50{margin:12px 0 0;display:flex;gap:7px;flex-wrap:wrap;align-items:center}
 #flowLinks50 a,#flowLinks50 button{width:auto;background:transparent;color:inherit;font-size:13px;font-weight:600;padding:10px 13px;border-radius:14px;border:1px solid #72839755;margin:0}
 
+/* Reservation checkout */
+.pay48 #invoice .card59,.pay48 #invoice .spin59,.pay48 #invoice .done59{display:none}
+.pay48 #invoice[data-state]:not([data-state=other]):not([hidden]){background:radial-gradient(ellipse at left,#115364,#0a263e 69%);padding:10px 15px;border-radius:18px;color:white;grid-template-columns:70px 1fr;overflow:hidden;border:1px solid #52cec345;gap:0 10px}
+.pay48 #invoice:is([data-state=due],[data-state=paid]) .card59{display:block;grid-area:1/1/3/2;width:100%;height:auto;filter:drop-shadow(0 5px 6px #0003)}
+.pay48 #invoice:is([data-state=due],[data-state=paid]) #label{grid-area:1/2;align-self:end;color:#b3f9eb;font-size:13px;margin:0}
+.pay48 #invoice:is([data-state=due],[data-state=paid]) #total{grid-area:2/2;align-self:start;color:#fff;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.pay48 #invoice:is([data-state=due],[data-state=paid]) :is(#paid,#invoiceTip){color:#cbf7f5;line-height:1.4}
+.pay48 #invoice[data-state=paid] .done59,.pay48 #invoice[data-busy=true] .spin59{display:block}
+.pay48 #invoice:is([data-state=paid],[data-busy=true]) .lock59{display:none}
+.pay48 button#pay{position:relative;overflow:hidden;isolation:isolate}
+.pay48 button#pay:not([disabled]):after{content:'›';display:inline-block;line-height:.5;font-size:23px;margin-left:12px;vertical-align:-1px}
+.pay48 button#pay[aria-busy=true]:after{content:'';display:inline-block;width:14px;height:14px;margin-left:10px;border:2px solid;border-right-color:transparent;vertical-align:middle;border-radius:50%}
+@keyframes gloss59{0%,22%{transform:translateX(0)}68%,100%{transform:translateX(190px)}}
+@keyframes tilt59{50%{transform:translateY(-3px) rotate(4deg)}}
+@keyframes turn59{to{transform:rotate(360deg)}}
+@keyframes advance59{0%,60%,100%{transform:translateX(0)}80%{transform:translateX(5px)}}
+@keyframes paid59{from{stroke-dashoffset:40}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:no-preference){
+ .pay48 #invoice[data-state=due] .tilt59{transform-origin:center;animation:tilt59 4s ease-in-out infinite}
+ .pay48 #invoice[data-state=due] .glint59{animation:gloss59 4.5s ease-in-out infinite}
+ .pay48 #invoice .spin59{transform-origin:105px 101px;animation:turn59 1s linear infinite}
+ .pay48 #invoice .done59{stroke-dasharray:40;animation:paid59 .55s ease-out backwards}
+ .pay48 button#pay:not([disabled]):after{animation:advance59 3s ease-in-out infinite}
+ .pay48 button#pay[aria-busy=true]:after{animation:turn59 .8s linear infinite}
+}
+
 .outlook:not([hidden]){display:grid;gap:7px;margin:14px 0;padding:17px 18px;border:1px solid #62cab94d;border-radius:19px;background:linear-gradient(140deg,#42e4c310,transparent 82%),var(--field,var(--card,#122335));font:14px/1.46 system-ui;overflow-wrap:anywhere}
 .outlook .outTitle{font-size:12px;font-weight:760;color:var(--accent,var(--a,#61dacb));letter-spacing:.08em;text-transform:uppercase}
 .outlook strong{font-size:15px;margin-top:4px}.outlook .caution{color:#ffca83}.light .outlook .caution{color:#915108}.outlook small{font-size:12px;color:var(--sub,var(--muted,#b5c3d6));margin:0}

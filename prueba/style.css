@@ -234,3 +234,35 @@ body :is(.openMaps47,.findMaps47) a:is(:hover,:focus-visible){text-decoration:un
 #restartDialog47 p{color:var(--sub);font-size:.95rem}
 #restartDialog47 button{width:100%;display:block;margin-top:10px;min-height:46px;font-weight:650}
 #discardDraft47{background:#a33143;color:white;border-color:transparent}
+
+/* Houston and Galveston */
+#bay59{border-radius:18px;margin:0 0 13px;overflow:hidden;isolation:isolate;background:#121c3f}
+#bay59 svg{display:block;width:100%;height:auto}
+#bay59 .venue59,#bay59 .ship59{transform-origin:50% 80%;transition:transform .75s cubic-bezier(.22,.8,.26,1),opacity .55s}
+#bay59[data-mode=ships] .venue59{opacity:.12;transform:translateX(-45px)}
+#bay59[data-mode=events] .ship59{opacity:.12;transform:translateX(55px)}
+#bay59[data-mode=ships] .ship59{transform:translateX(-72px) scale(1.21)}
+#bay59[data-mode=events] .venue59{transform:translateX(89px) scale(1.14)}
+#agendaSheet54 #agenda .event{padding:13px 15px;border-left:3px solid #9a88ed}
+#agendaSheet54 #agenda .event[data-kind=ship]{border-left-color:#27c9b5}
+#agendaSheet54 #agenda .event time{display:flex;align-items:center;gap:8px;width:auto;font-variant-numeric:tabular-nums}
+#agenda .event time:before{content:'';width:16px;height:14px;flex:none;background:#9183e6;clip-path:polygon(0 35%,15% 35%,15% 78%,0 78%,0 35%,28% 35%,28% 0,44% 0,44% 100%,28% 100%,28% 35%,56% 35%,56% 21%,72% 21%,72% 89%,56% 89%,56% 35%,85% 35%,85% 25%,100% 25%,100% 75%,85% 75%,85% 35%)}
+#agenda .event[data-kind=ship] time:before{background:var(--accent);clip-path:polygon(0 50%,15% 50%,15% 22%,40% 22%,40% 0,60% 0,60% 22%,85% 22%,85% 50%,100% 50%,77% 91%,23% 91%)}
+@keyframes drift59{from{translate:-7px -1px}to{translate:7px 1.5px}}
+@keyframes sea59{to{transform:translateX(-20px)}}
+@keyframes dance59{to{transform:scaleY(.32)}}
+@keyframes sweep59{from{transform:rotate(-13deg);opacity:.24}to{transform:rotate(20deg);opacity:.65}}
+@keyframes entry59{from{opacity:0;transform:translateY(9px)}}
+@keyframes blink59{50%{opacity:.3}}
+@keyframes calendar59{0%,65%,100%{transform:rotate(0)}72%{transform:rotate(12deg)}84%{transform:rotate(-9deg)}}
+@media(prefers-reduced-motion:no-preference){
+ #events54 i{animation:calendar59 5s ease-in-out infinite}
+ #agendaSheet54[open] #bay59 .ship59{animation:drift59 5s ease-in-out infinite alternate}
+ #agendaSheet54[open] #bay59 .water59{animation:sea59 3.7s ease-in-out infinite alternate}
+ #agendaSheet54[open] #bay59 .beam59{transform-box:fill-box;transform-origin:bottom right;animation:sweep59 3s ease-in-out infinite alternate}
+ #agendaSheet54[open] #bay59 .second59{transform-origin:bottom left;animation-delay:-2.6s}
+ #agendaSheet54[open] #bay59 .bar59{transform-box:fill-box;transform-origin:bottom;animation:dance59 .87s ease-in-out infinite alternate}
+ #agendaSheet54[open] #bay59 .stars59{animation:blink59 3s ease-in-out infinite}
+ #agendaSheet54[open] #agenda .event,#agendaSheet54[open] #bay59{animation:entry59 .36s var(--entry59,0ms) backwards}
+}
+@media(prefers-reduced-motion:reduce){#bay59 .venue59,#bay59 .ship59{transition:none}}

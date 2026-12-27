@@ -201,6 +201,23 @@ $('waitPay').onclick=async()=>{
 }
 setInterval(()=>{if(!document.hidden&&data&&['arrived','return_arrived'].includes(data.stage))waitPaint()},1000)
 let lastLang45=''
+function receipt59(d,due:boolean){
+ const invoice=$('invoice')
+ if(!invoice.querySelector('.card59'))invoice.insertAdjacentHTML('afterbegin',`<svg class="card59" viewBox="0 0 140 140" aria-hidden="true">
+    <defs><linearGradient id="glass59" x2="1" y2="1"><stop stop-color="#bcfff1"/><stop offset=".65" stop-color="#42dbcc"/><stop offset="1" stop-color="#2492bd"/></linearGradient>
+    <clipPath id="edge59"><rect x="11" y="40" width="111" height="70" rx="12"/></clipPath></defs>
+    <g class="tilt59">
+    <g transform="rotate(12 72 65)"><rect x="21" y="25" width="108" height="69" rx="12" fill="#376497" stroke="#78abcf"/><path d="M21 43H129" stroke="#0d2c54" stroke-width="11"/></g>
+    <g transform="rotate(-9 67 77)"><rect x="11" y="40" width="111" height="70" rx="12" fill="url(#glass59)"/>
+    <rect x="24" y="57" width="19" height="15" rx="4" fill="#fff1bb" stroke="#be924c"/><path d="M24 64h19m-9-7v15" stroke="#b9955a"/>
+    <path d="M87 57q5 5 0 10m5-13q8 8 0 16m5-19q11 11 0 22M26 88h5m8 0h5m8 0h5m8 0h5" stroke="#10485b" fill="none" stroke-width="3" stroke-linecap="round"/>
+    <g clip-path="url(#edge59)"><path class="glint59" d="M-25 38H0L-31 112H-56Z" fill="#fff" opacity=".46"/></g></g></g>
+    <circle cx="105" cy="101" r="23" fill="#06253d" stroke="#89ffe6" stroke-width="2"/>
+    <path class="lock59" fill="none" stroke="#afffee" stroke-width="3" d="M98 99V95a7 7 0 0 1 14 0v4M96 99h18v12H96Z"/>
+    <circle class="spin59" cx="105" cy="101" r="13" fill="none" stroke="#77ffde" stroke-width="4" stroke-dasharray="58 30" stroke-linecap="round"/>
+    <path class="done59" d="M94 101l7 7 15-16" fill="none" stroke="#76ffdc" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg>`)
+ invoice.dataset.state=due?'due':d.payment==='paid'&&d.status==='confirmed'?'paid':'other'
+}
 function render(){
  if(lastLang45!==$('lang').value)DagmarCompact.refresh(lastLang45=$('lang').value)
  document.documentElement.lang=$('lang').value
@@ -214,6 +231,7 @@ function render(){
  $('label').textContent=t('total');$('invoice').hidden=!d.cents
  $('total').textContent='$'+(d.cents/100).toFixed(2)+' USD'
  const due=d.status==='awaiting_payment'&&['due','creating','open'].includes(d.payment)
+ if(typeof matchMedia==='function')receipt59(d,due)
  notices48(d,due)
  $('paid').textContent=due?t('due'):d.status==='cancelled'?'':t(d.payment)
  $('hint').textContent=d.status==='pending'?wt('first'):due?wt('pending')+(d.enabled?'':' '+t('off')):''
@@ -260,6 +278,7 @@ async function action(pay=false,recheck=false,cancel=false,after=false){
  const hold=pay?holdValue():0
  if(hold&&!confirm(t('maximum')+' · '+money(hold)+' USD\n'+t('termsHold')))return
  if(demoTrip){demoAction(pay,cancel,after,tip);return}
+ if(pay&&typeof matchMedia==='function'){$('pay').setAttribute('aria-busy','true');$('invoice').dataset.busy='true'}
  busy=true;$('pay').disabled=$('tipOnly').disabled=true
  try{
  const r=await fetch(after?'/tip':cancel?'/cancel':pay?'/checkout':'/track',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({access,recheck,includeTrip:true,knownRoutes:Object.fromEntries(Object.entries<{revision:number}>(data?.shared||{}).map(([i,r])=>[i,r.revision])),...(pay||after?{cents:data.cents,total:data.cents+tip,hold,holdAccepted:!!hold,policy:data.policy,tip,tipConfirmed:tip>0}:{}),...(cancel?{email:$('email').value,fee:data.cancellation.fee,refund:data.cancellation.refund}:{})}),signal:AbortSignal.timeout(16000)})
@@ -274,7 +293,10 @@ async function action(pay=false,recheck=false,cancel=false,after=false){
  for(const [i,r] of Object.entries<{same?:boolean,revision:number}>(j.shared||{}))if(r.same&&r.revision===data?.shared?.[i]?.revision)j.shared[i]=data.shared[i]
  data=j;drift=j.clock?j.clock-Date.now():0;render();$('pay').disabled=false
  }catch{$('error').textContent=t(cancel?'closeError':'error');$('pay').hidden=$('tipOnly').hidden=true}
- finally{busy=false}
+ finally{
+  busy=false
+  if(pay&&typeof matchMedia==='function'){$('pay').removeAttribute('aria-busy');delete $('invoice').dataset.busy}
+ }
 }
 $('tipOnly').onclick=()=>data.tipKind==='after'&&['due','creating','open'].includes(data.tipPayment)?action(false,false,false,true):sendExtra()
 $('cancel').onclick=()=>action(false,false,true);$('lang').onchange=()=>{if(demoTrip&&params.has('request')){params.set('lang',$('lang').value);history.replaceState(history.state,'','?'+params)}render()};$('refresh').onclick=()=>action(false,true);$('pay').onclick=()=>action(true)
