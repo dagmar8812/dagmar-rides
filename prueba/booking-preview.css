@@ -769,6 +769,50 @@ body.driver48 #app .intro #title{color:white;width:fit-content;padding:.05em .05
 
 #app #list .wrap60 .tripChat60[data-alert]{background:#14e4c2;color:#062435}
 #app .intro.bar .quick54 button{flex:none}
+
+/* Dagmar route surfaces */
+html .suite48 .mapWrap,html .suite48 #map.leaflet-container{--street64:invert(1) grayscale(.9) sepia(.55) hue-rotate(152deg) saturate(2.6) brightness(1.15) contrast(.87);--sea64:#081d33;--alt64:#9cb1d4;--glass64:#0a2237f2;--labels64:#e6f9ff;--line64:#aadcff36;--lift64:0 5px 16px #01172732;--aqua64:#54efd2}
+html.light .suite48 .mapWrap,html.light .suite48 #map.leaflet-container{--street64:saturate(.52) contrast(.97) brightness(1.015);--sea64:#cde7ef;--alt64:#687b9c;--glass64:#fffffff5;--labels64:#08283d;--line64:#134f7024;--lift64:0 4px 15px #07355320;--aqua64:#006b5e}
+html .suite48 :is(#content,#detail50) .mapWrap{background:var(--glass64);border:1px solid var(--line64);padding:clamp(9px,2vw,15px);border-radius:23px;color:var(--labels64);box-shadow:var(--lift64)}
+html .suite48 .mapWrap .rideMap,html .suite48 #map.leaflet-container{position:relative;border:1px solid var(--line64);border-radius:17px;background-color:var(--sea64);background-image:linear-gradient(90deg,#6cb4c51c 1px,transparent 1px),linear-gradient(#6cb4c51c 1px,transparent 1px);background-size:28px 28px;isolation:isolate}
+html .suite48 #detail50 .mapWrap .rideMap{height:clamp(252px,34vh,340px)}
+html .suite48 .rideMap .mapTiles,html .suite48 #map .leaflet-tile-pane{filter:var(--street64);opacity:.88}
+.suite48 .mapWrap .rideMap>.mapTiles:after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 30px #071a3121}
+html .suite48 .mapWrap .rideMap .mapTools,html .suite48 #map .leaflet-control-zoom{overflow:hidden;gap:0;border:1px solid var(--line64);border-radius:16px;box-shadow:var(--lift64);background:var(--glass64);color:var(--labels64)}
+html .suite48 :is(#content,#detail50) .mapWrap .rideMap .mapTools button,html .suite48 #map .leaflet-control-zoom a{box-sizing:border-box;border:0;border-radius:0;padding:0;margin:0;color:var(--labels64);background:transparent;font:500 22px/39px system-ui;width:39px;height:39px;min-height:39px;outline-offset:-3px}
+html .suite48 :is(#content,#detail50) .mapWrap .rideMap .mapTools button+button,html .suite48 #map .leaflet-control-zoom a+a{border-top:1px solid var(--line64)}
+html .suite48 :is(#content,#detail50) .mapWrap .rideMap .mapTools button:last-child{background:#25cbaf24;color:var(--aqua64);font-size:25px}
+html .suite48 .rideMap .mapTools button:active,html .suite48 #map .leaflet-control-zoom a:active{background:#39d3be44}
+html .suite48 .rideMap :is(.tag64,.stop64){filter:drop-shadow(0 3px 3px #03111e55)}
+.suite48 .location64:not([hidden]){display:inline-flex;position:absolute;align-items:center;gap:7px;top:9px;left:9px;border-radius:16px;padding:6px 10px;background:#071e32f5;color:#fff;font:650 11px/1.2 system-ui;box-shadow:var(--lift64);pointer-events:none}
+.suite48 .location64:before{content:'';width:7px;height:7px;border-radius:50%;background:#4df1cc;box-shadow:0 0 0 3px #4df1cc24}
+html .suite48 .mapWrap .bar>b{letter-spacing:-.025em;color:var(--labels64)}
+html .suite48 .mapWrap .bar>.flex{gap:5px}
+html .suite48 .mapWrap .bar button{font:650 12px/1.25 system-ui;min-height:34px;padding:7px 11px;border-radius:20px}
+html .suite48 .mapWrap .roadBar .roadCard{border-radius:16px;padding:10px;border-color:var(--line64)}
+html .suite48 .mapWrap .roadBar .roadCard.current{border-color:var(--aqua64)}
+html .suite48 #map .ridePin span{background:#56e7cb;color:#08243a;border-color:#092338;box-shadow:0 0 0 1.5px #fff,0 5px 12px #06233466}
+html .suite48 #map .finalPin span{background:#ffcc78}
+html .suite48 #map .leaflet-control-attribution{background:var(--glass64);color:var(--labels64);border-radius:8px 0 0 0}
+html .suite48 #map .leaflet-control-attribution a{color:var(--aqua64)}
+@keyframes beacon64{0%{opacity:.5;transform:scale(.55)}100%{opacity:0;transform:scale(1.55)}}
+@media(prefers-reduced-motion:no-preference){.rideMap .halo64{transform-box:fill-box;transform-origin:center;animation:beacon64 2.4s ease-out infinite}}
+html.light .suite48 #detail50 .mapWrap .rideMap .location64,html.light .suite48 #content .mapWrap .rideMap .location64{color:#fff}
+body.suite48 .sheet48:has(.apps64){width:min(418px,94vw);box-sizing:border-box;overflow:auto}
+.suite48 .sheet48 .apps64{display:grid;gap:12px;line-height:1.45;font:500 14px/1.45 system-ui;text-align:left}
+.suite48 .sheet48 .apps64 .platform64{letter-spacing:.1em;text-transform:uppercase;font-weight:750}
+body.suite48 .sheet48 .apps64 .app64{display:grid;align-items:center;grid-template-columns:50px minmax(0,1fr) auto;gap:12px;margin:0;padding:13px;width:auto;min-width:0;text-decoration:none;background:#7393ab15;border:1px solid #91adbc46;border-radius:19px;text-align:left;color:inherit}
+body.suite48 .sheet48 .apps64 .current64{background:linear-gradient(120deg,#2cc8ad26,#34b7e913);border-color:#31c9ae}
+.suite48 .sheet48 .apps64 .app64 :is(img,.appMark64){width:50px;height:50px;display:grid;place-items:center;object-fit:contain;border-radius:14px;background:#092038;color:#57efd3;font-size:25px}
+.suite48 .sheet48 .apps64 b,.suite48 .sheet48 .apps64 small{display:block;color:inherit;overflow-wrap:anywhere;margin:0}
+.suite48 .sheet48 .apps64 small{opacity:.82;font-size:12px}
+.suite48 .sheet48 .apps64 .app64 b{font-size:17px;letter-spacing:-.025em}
+.suite48 .apps64 .app64>span:last-child{font-size:21px;color:#4beacb}
+html.light .suite48 .apps64 .app64>span:last-child{color:#007664}
+.suite48 .sheet48 .apps64 ol{margin:0;padding-inline-start:23px;display:grid;gap:6px}
+.suite48 .sheet48 .apps64 li::marker{font-weight:800}
+.suite48 .sheet48 .apps64 .action48{text-align:center;cursor:pointer;margin:0}
+@media(prefers-reduced-motion:no-preference){.suite48 .apps64 a.app64{transition:transform .2s}.suite48 .apps64 a.app64:hover{transform:translateY(-2px)}}
 .mapWrap{background:#0a1825;padding:12px;border-radius:18px;border:1px solid var(--stroke);margin:16px 0}
 .mapWrap .bar{margin-bottom:10px}.mapWrap button{padding:7px 11px;font-size:13px}.mapWrap .chosenMap{color:#062622;background:#55e2c9}.mapWrap small{margin-top:8px}
 .rideMap{height:clamp(260px,36vh,355px);overflow:hidden;position:relative;isolation:isolate;border-radius:13px;touch-action:none;cursor:grab;background:linear-gradient(30deg,#1b3746 1px,transparent 1px),linear-gradient(120deg,#1b3746 1px,transparent 1px),#0f2534;background-size:23px 23px}

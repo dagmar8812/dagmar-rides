@@ -879,13 +879,70 @@ globalThis.RideSuite=(()=>{
  modal.close();sel.value=s;sel.dispatchEvent(new Event('change',{bubbles:true}))
  },'item48'+(index()===i?' chosen48':''));option.innerHTML=flag(i)+' '+names[i]+(index()===i?'   ✓':'')})
  })
- const install=tool('',async()=>{
- if(prompt){const p=prompt;prompt=null;await p.prompt();await p.userChoice;return}
- const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1)
- const key=navigator.standalone||matchMedia('(display-mode: standalone)').matches?'installed':ios?'ios':/Mac/.test(navigator.platform)&&!navigator.userAgent.includes('Chrome')?'mac':'other'
- el(open(tr('install')),'p',tr(key))
- },'M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4')
+ let installed64=false
+ const apps64=()=>{
+  const t=(s       )=>s.split('|')[index()]
+  const local=/[/-]demo[.]html$/.test(location.pathname)?'./docs/':'./'
+  const home=role==='ride'?local:api?'__RIDES_HOME__':local
+  const driver=role==='driver',passenger=role==='ride'
+  const ready=installed64||navigator.standalone||matchMedia('(display-mode: standalone)').matches
+  const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1)
+  const android=/Android/.test(navigator.userAgent)
+  const mac=/Mac/.test(navigator.platform)&&!navigator.userAgent.includes('Chrome')
+  const platform=ios?'iPhone · iPad':android?'Android':mac?'Mac · Safari':/Win/.test(navigator.platform)?'Windows':'Chrome · Edge'
+  const title=t('Aplicaciones|Apps|Applications|Aplicativos|Apps')
+  if(!modal.open)open(title)
+  const panel=modal.querySelector             ('.apps64')||el(modal,'div',null,null,'apps64')
+  panel.replaceChildren()
+  const selected=t('En esta página|On this page|Sur cette page|Nesta página|Auf dieser Seite')
+  const guide=t('Cómo instalar|How to install|Installation|Como instalar|Installation')
+  el(panel,'small',platform+(!api?'  ·  DEMO':''),null,'platform64')
+  for(const isDriver of (driver?[true,false]:[false,true])){
+   const here=isDriver?driver:passenger
+   const item=el(panel,here?'div':'a',null,null,here?'app64 current64':'app64')
+   const folder=isDriver?(api?api+'/':local):home
+   if(!here){
+    item.href=folder+(isDriver?'driver':'home')+'.html?apps=1'
+    item.rel='noreferrer'
+   }
+   if(!api||here||passenger){
+    const icon=el(item,'img');icon.alt='';icon.src=folder+(isDriver?'driver-192.png':'192.png')
+   }else el(item,'span','D',null,'appMark64')
+   const info=el(item,'div')
+   el(info,'b',isDriver?'Dagmar Driver':'Dagmar Rides')
+   el(info,'small',isDriver?t('Conductor|Driver|Chauffeur|Motorista|Fahrer'):t('Pasajeros|Riders|Passagers|Passageiros|Fahrgäste'))
+   el(item,'span',here?'✓':'↗').setAttribute('aria-hidden','true')
+   if(here)item.setAttribute('aria-label',selected)
+  }
+  if(!driver&&!passenger){
+   el(panel,'p',t('Abre una de las dos aplicaciones para instalarla.|Open either app to install it.|Ouvrez une app pour l’installer.|Abra um aplicativo para instalá-lo.|Öffne eine App zur Installation.'));return
+  }
+  const app=driver?'Dagmar Driver':'Dagmar Rides'
+  if(ready){el(panel,'p',app+' · '+tr('installed'));return}
+  if(prompt)el(panel,'button',t('Instalar|Install|Installer|Instalar|Installieren')+' '+app,async()=>{
+   const request=prompt
+   if(!request)return
+   prompt=null
+   try{await request.prompt();await request.userChoice}catch{}
+   if(modal.open&&modal.querySelector('.apps64'))apps64()
+  },'action48')
+  el(panel,'b',guide+' · '+app)
+  const steps=el(panel,'ol')
+  const message=ios?tr('ios')+' → '+t('Activa «Abrir como app web» y pulsa Añadir|Turn on “Open as Web App” and tap Add|Activez « Ouvrir comme app web » et ajoutez|Ative « Abrir como App da Web » e adicione|„Als Web-App öffnen“ aktivieren und hinzufügen'):mac?tr('mac'):android?tr('other'):t('Chrome o Edge → Menú del navegador → Busca «Instalar» o el icono de instalación en la barra de direcciones.|Chrome or Edge → Browser menu → Look for Install or the install icon in the address bar.|Chrome ou Edge → Menu → Cherchez Installer ou l’icône dans la barre d’adresse.|Chrome ou Edge → Menu → Procure Instalar ou o ícone na barra de endereços.|Chrome oder Edge → Menü → Installieren oder das Symbol in der Adressleiste wählen.')
+  for(const step of message.split(' → '))el(steps,'li',step)
+  if(!api)el(panel,'small',t('Aplicaciones web de prueba. Usa solo datos ficticios.|Demo web apps. Use test data only.|Apps web de démo. Données fictives uniquement.|Aplicativos de teste. Use dados fictícios.|Demo-Web-Apps. Nur Testdaten.'))
+ }
+ const install=tool('',apps64,'M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4')
  install.id='install48'
+ const refresh64=()=>{if(modal.open&&modal.querySelector('.apps64'))apps64()}
+ globalThis.addEventListener?.('beforeinstallprompt',refresh64)
+ globalThis.addEventListener?.('appinstalled',()=>{installed64=true;refresh64()})
+ if(typeof matchMedia==='function'&&new URLSearchParams(location.search).get('apps')==='1'&&(role==='ride'||role==='driver')){
+  const url=new URL(location.href)
+  url.searchParams.delete('apps')
+  if(location.protocol==='https:')history.replaceState(history.state,'',url.href)
+  apps64()
+ }
  const nav=tool('',()=>{
  open('Dagmar')
  const local=/[/-]demo[.]html$/.test(location.pathname)?'./docs/':'./'

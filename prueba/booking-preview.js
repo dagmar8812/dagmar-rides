@@ -881,13 +881,70 @@ globalThis.RideSuite=(()=>{
  modal.close();sel.value=s;sel.dispatchEvent(new Event('change',{bubbles:true}))
  },'item48'+(index()===i?' chosen48':''));option.innerHTML=flag(i)+' '+names[i]+(index()===i?'   ✓':'')})
  })
- const install=tool('',async()=>{
- if(prompt){const p=prompt;prompt=null;await p.prompt();await p.userChoice;return}
- const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1)
- const key=navigator.standalone||matchMedia('(display-mode: standalone)').matches?'installed':ios?'ios':/Mac/.test(navigator.platform)&&!navigator.userAgent.includes('Chrome')?'mac':'other'
- el(open(tr('install')),'p',tr(key))
- },'M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4')
+ let installed64=false
+ const apps64=()=>{
+  const t=(s       )=>s.split('|')[index()]
+  const local=/[/-]demo[.]html$/.test(location.pathname)?'./docs/':'./'
+  const home=role==='ride'?local:api?'__RIDES_HOME__':local
+  const driver=role==='driver',passenger=role==='ride'
+  const ready=installed64||navigator.standalone||matchMedia('(display-mode: standalone)').matches
+  const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1)
+  const android=/Android/.test(navigator.userAgent)
+  const mac=/Mac/.test(navigator.platform)&&!navigator.userAgent.includes('Chrome')
+  const platform=ios?'iPhone · iPad':android?'Android':mac?'Mac · Safari':/Win/.test(navigator.platform)?'Windows':'Chrome · Edge'
+  const title=t('Aplicaciones|Apps|Applications|Aplicativos|Apps')
+  if(!modal.open)open(title)
+  const panel=modal.querySelector             ('.apps64')||el(modal,'div',null,null,'apps64')
+  panel.replaceChildren()
+  const selected=t('En esta página|On this page|Sur cette page|Nesta página|Auf dieser Seite')
+  const guide=t('Cómo instalar|How to install|Installation|Como instalar|Installation')
+  el(panel,'small',platform+(!api?'  ·  DEMO':''),null,'platform64')
+  for(const isDriver of (driver?[true,false]:[false,true])){
+   const here=isDriver?driver:passenger
+   const item=el(panel,here?'div':'a',null,null,here?'app64 current64':'app64')
+   const folder=isDriver?(api?api+'/':local):home
+   if(!here){
+    item.href=folder+(isDriver?'driver':'home')+'.html?apps=1'
+    item.rel='noreferrer'
+   }
+   if(!api||here||passenger){
+    const icon=el(item,'img');icon.alt='';icon.src=folder+(isDriver?'driver-192.png':'192.png')
+   }else el(item,'span','D',null,'appMark64')
+   const info=el(item,'div')
+   el(info,'b',isDriver?'Dagmar Driver':'Dagmar Rides')
+   el(info,'small',isDriver?t('Conductor|Driver|Chauffeur|Motorista|Fahrer'):t('Pasajeros|Riders|Passagers|Passageiros|Fahrgäste'))
+   el(item,'span',here?'✓':'↗').setAttribute('aria-hidden','true')
+   if(here)item.setAttribute('aria-label',selected)
+  }
+  if(!driver&&!passenger){
+   el(panel,'p',t('Abre una de las dos aplicaciones para instalarla.|Open either app to install it.|Ouvrez une app pour l’installer.|Abra um aplicativo para instalá-lo.|Öffne eine App zur Installation.'));return
+  }
+  const app=driver?'Dagmar Driver':'Dagmar Rides'
+  if(ready){el(panel,'p',app+' · '+tr('installed'));return}
+  if(prompt)el(panel,'button',t('Instalar|Install|Installer|Instalar|Installieren')+' '+app,async()=>{
+   const request=prompt
+   if(!request)return
+   prompt=null
+   try{await request.prompt();await request.userChoice}catch{}
+   if(modal.open&&modal.querySelector('.apps64'))apps64()
+  },'action48')
+  el(panel,'b',guide+' · '+app)
+  const steps=el(panel,'ol')
+  const message=ios?tr('ios')+' → '+t('Activa «Abrir como app web» y pulsa Añadir|Turn on “Open as Web App” and tap Add|Activez « Ouvrir comme app web » et ajoutez|Ative « Abrir como App da Web » e adicione|„Als Web-App öffnen“ aktivieren und hinzufügen'):mac?tr('mac'):android?tr('other'):t('Chrome o Edge → Menú del navegador → Busca «Instalar» o el icono de instalación en la barra de direcciones.|Chrome or Edge → Browser menu → Look for Install or the install icon in the address bar.|Chrome ou Edge → Menu → Cherchez Installer ou l’icône dans la barre d’adresse.|Chrome ou Edge → Menu → Procure Instalar ou o ícone na barra de endereços.|Chrome oder Edge → Menü → Installieren oder das Symbol in der Adressleiste wählen.')
+  for(const step of message.split(' → '))el(steps,'li',step)
+  if(!api)el(panel,'small',t('Aplicaciones web de prueba. Usa solo datos ficticios.|Demo web apps. Use test data only.|Apps web de démo. Données fictives uniquement.|Aplicativos de teste. Use dados fictícios.|Demo-Web-Apps. Nur Testdaten.'))
+ }
+ const install=tool('',apps64,'M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4')
  install.id='install48'
+ const refresh64=()=>{if(modal.open&&modal.querySelector('.apps64'))apps64()}
+ globalThis.addEventListener?.('beforeinstallprompt',refresh64)
+ globalThis.addEventListener?.('appinstalled',()=>{installed64=true;refresh64()})
+ if(typeof matchMedia==='function'&&new URLSearchParams(location.search).get('apps')==='1'&&(role==='ride'||role==='driver')){
+  const url=new URL(location.href)
+  url.searchParams.delete('apps')
+  if(location.protocol==='https:')history.replaceState(history.state,'',url.href)
+  apps64()
+ }
  const nav=tool('',()=>{
  open('Dagmar')
  const local=/[/-]demo[.]html$/.test(location.pathname)?'./docs/':'./'
@@ -2072,6 +2129,8 @@ function rideMap(parent,r,chooseTrip){
  stage.tabIndex=0;stage.setAttribute('role','region');stage.setAttribute('aria-label',tr('Ruta de tu reserva. Mueve con las flechas y usa más o menos para ampliar.|Route map. Use arrows and + or −.|Carte. Flèches et + ou −.|Mapa. Setas e + ou −.|Karte. Pfeile und + oder −.'))
  const tiles=el(stage,'div',null,'mapTiles'),svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
  stage.append(svg)
+ const locator=el(stage,'span',null,'location64')
+ locator.hidden=true
  const controls=el(stage,'div',null,'mapTools')
  const credit=el(stage,'a','© OpenStreetMap','mapCredit')
  credit.href='https://www.openstreetmap.org/copyright';credit.target='_blank';credit.rel='noopener noreferrer'
@@ -2093,8 +2152,9 @@ function rideMap(parent,r,chooseTrip){
  const [w,h]=size()
  const x=shape.map(p=>p[0]),y=shape.map(p=>p[1])
  cx=(Math.max(...x)+Math.min(...x))/2;cy=(Math.max(...y)+Math.min(...y))/2
- const ratio=Math.min(Math.max(90,w-120)/(Math.max(...x)-Math.min(...x)||.0001),Math.max(110,h-95)/(Math.max(...y)-Math.min(...y)||.0001))
+ const ratio=Math.min(Math.max(90,w-136)/(Math.max(...x)-Math.min(...x)||.0001),Math.max(72,h-130)/(Math.max(...y)-Math.min(...y)||.0001))
  z=Math.min(16,Math.max(1,Math.floor(Math.log2(ratio/256))))
+ cx+=20/scale()
  dirty=false;paint()
  }
  function draw(tag       ,attrs                       ,text               ){
@@ -2129,10 +2189,10 @@ function rideMap(parent,r,chooseTrip){
  for(const path of roads)draw('polyline',{points:line(path),fill:'none',stroke:'#315066','stroke-width':3})
  for(const [name,x,y] of [['HOUSTON',-95.37,29.745],['IAH',-95.35,29.97],['HOBBY',-95.28,29.62],['GALVESTON',-94.82,29.26],['GOLFO',-94.87,29.13],['SUGAR LAND',-95.63,29.55]]){const [a,b]=px([x,y]);draw('text',{x:a,y:b,'font-size':10,fill:'#8ba8b8','text-anchor':'middle','letter-spacing':'1'},name)}
  }
- for(const option of list)if(option!==geo&&option.path)draw('polyline',{points:line(option.path),fill:'none',stroke:'#a9b8ed','stroke-opacity':.75,'stroke-width':4,'stroke-linejoin':'round'})
+ for(const option of list)if(option!==geo&&option.path)draw('polyline',{points:line(option.path),fill:'none',stroke:'var(--alt64,#92abc6)','stroke-opacity':.92,'stroke-width':4,'stroke-linejoin':'round'})
  if(geo.path||geo.points.every(Boolean)){
  const points=line(geo.path||geo.points)
- for(const [stroke,width] of [['#051e2b',8],[geo.path?'#48ebc7':'#ffc275',4]])draw('polyline',{...(geo.path&&animate?{'data-route':'',pathLength:1}:{}),points,stroke,'stroke-width':width,'stroke-linejoin':'round','stroke-linecap':'round','stroke-dasharray':geo.path?animate?'1':'none':'7 7',fill:'none'})
+ for(const [stroke,width] of [['#072337',9],[geo.path?'#44e4c4':'#ffc76f',5]])draw('polyline',{...(geo.path&&animate?{'data-route':'',pathLength:1}:{}),points,stroke,'stroke-width':width,'stroke-linejoin':'round','stroke-linecap':'round','stroke-dasharray':geo.path?animate?'1':'none':'7 7',fill:'none'})
  }
  animate=false
  const pins=[]
@@ -2142,19 +2202,27 @@ function rideMap(parent,r,chooseTrip){
  const marker=i===0?'A':i===geo.points.length-1?'B':String(i)
  const shift=pins.filter(p=>Math.hypot(p[0]-x,p[1]-y)<28).length
  pins.push([x,y]);if(shift){draw('line',{x1:x,y1:y,x2:x+27*shift,y2:y-14,stroke:'white'});x+=27*shift;y-=14}
- draw('circle',{cx:x,cy:y,r:13,fill:i===0?'#56e7cb':i===geo.points.length-1?'#ffbd72':'#f4f9ff',stroke:'#0a1b2a','stroke-width':2})
+ draw('circle',{cx:x,cy:y,r:16,fill:'#072337',class:'stop64'})
+ draw('circle',{cx:x,cy:y,r:13,fill:i===0?'#56e7cb':i===geo.points.length-1?'#ffcc78':'#f4f9ff',stroke:'#ffffff','stroke-width':1.3})
  draw('text',{x,y:y+4,fill:'#0a1b2a','font-weight':800,'font-size':12,'text-anchor':'middle'},marker)
  })
+ locator.hidden=!markers.length
+ if(markers.length)locator.textContent=demo?tr('GPS local|Local GPS|GPS local|GPS local|Lokales GPS'):tr('GPS reciente|Recent GPS|GPS récent|GPS recente|Aktuelles GPS')
  for(const p of markers){
-  const [x,y]=px([p.x,p.y]),driver=p.side==='driver',color=driver?'#6db6ff':'#f1acff'
-  const name=tr(driver?'Conductor|Driver|Chauffeur|Motorista|Fahrer':'Pasajero|Rider|Passager|Passageiro|Fahrgast')
-  const offset=driver?-35:34,dx=Math.max(45,Math.min(w-45,x))
-  draw('circle',{cx:x,cy:y,r:17,fill:color,opacity:.24})
-  draw('circle',{cx:x,cy:y,r:8,fill:color,stroke:'#fff','stroke-width':2})
+  const [x,y]=px([p.x,p.y]),isCar=p.side==='driver',color=isCar?'#4df1cc':'#ffcc78'
   if(x<0||y<0||x>w||y>h)continue
-  draw('line',{x1:x,y1:y,x2:dx,y2:y+offset,stroke:color,'stroke-width':1.8})
-  draw('rect',{x:dx-40,y:y+offset-11,width:80,height:22,rx:10,fill:color})
-  draw('text',{x:dx,y:y+offset+4,'text-anchor':'middle','font-size':11,'font-weight':800,fill:'#051e2b'},name)
+  const name=tr(isCar?'Conductor|Driver|Chauffeur|Motorista|Fahrer':'Pasajero|Rider|Passager|Passageiro|Fahrgast')
+  const width=Math.max(93,name.length*7+36)
+  const dx=Math.max(width/2+6,Math.min(w-width/2-54,x))
+  const offset=isCar?(y<57?40:-40):(y>h-55?-40:40)
+  const dy=Math.max(16,Math.min(h-16,y+offset))
+  draw('circle',{cx:x,cy:y,r:19,fill:color,opacity:.27,class:'halo64'})
+  draw('line',{x1:x,y1:y,x2:dx,y2:dy,stroke:'#072337','stroke-width':4})
+  draw('line',{x1:x,y1:y,x2:dx,y2:dy,stroke:color,'stroke-width':2})
+  draw('circle',{cx:x,cy:y,r:7,fill:color,stroke:'#072337','stroke-width':3})
+  draw('rect',{x:dx-width/2,y:dy-14,width,height:28,rx:14,fill:'#071e32',stroke:color,'stroke-width':1.5,class:'tag64'})
+  draw('path',{d:isCar?'M2 14V9L5 3H15L18 9V14H2ZM2 9H18M5 12H6M14 12H15M4 14V16M16 14V16':'M6 6a4 4 0 1 0 8 0a4 4 0 1 0-8 0M3 17a7 6 0 0 1 14 0Z',transform:'translate('+(dx-width/2+8)+' '+(dy-9)+')',stroke:color,fill:'none','stroke-width':1.7,'stroke-linejoin':'round','stroke-linecap':'round'})
+  draw('text',{x:dx+11,y:dy+4,'text-anchor':'middle','font-size':11,'font-weight':700,fill:'#f5ffff'},name)
  }
  }
  box.rideId=r.id;box.rideStage=r.stage

@@ -903,8 +903,8 @@ function draw(){
  if(!map)return
  map.invalidateSize();layer.clearLayers()
  const bounds=[]
- routes.forEach((r,i)=>{if(i!==selected)L.geoJSON(r.geometry,{style:{color:'#839aba',weight:4}}).addTo(layer)})
- if(routes[selected])L.geoJSON(routes[selected].geometry,{style:{color:'#10c9a8',weight:6}}).addTo(layer)
+ routes.forEach((r,i)=>{if(i!==selected)L.geoJSON(r.geometry,{style:{color:'#849eb9',weight:4,opacity:.9}}).addTo(layer)})
+ if(routes[selected])for(const [color,weight] of [['#072337',9],['#44e4c4',5]]         )L.geoJSON(routes[selected].geometry,{style:{color,weight,lineCap:'round',lineJoin:'round'},interactive:false}).addTo(layer)
  points.forEach((point,i)=>{
  const xy=point.xy
  if(!xy)return
