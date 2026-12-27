@@ -89,7 +89,7 @@ function leaveRide46(){
  renderList()
  if(prev){
  $('list').scrollTop=prev.list
- const b=(Array.from($('list').children) as HTMLElement[]).find(x=>x.dataset.ride===prev.id)
+ const b=(Array.from($('list').querySelectorAll('.row')) as HTMLElement[]).find(x=>x.dataset.ride===prev.id)
  ;(b||$('search')).focus({preventScroll:true})
  scrollTo(0,prev.top)
  }
@@ -116,11 +116,33 @@ function show(i,push=true){
  view=i;filter=0;selected=null;clearInterval(waitTimer);document.body.classList.remove('focus');draw();scrollTo(0,0)
  if(view===3)feed(false)
 }
+function chatButton60(parent:HTMLElement,r,compact=false){
+ const control=btn(parent,'',()=>window.dispatchEvent(new CustomEvent('trip-chat60',{detail:{id:r.id,label:r.d.name}})),compact?'tripChat60 compact60':'tripChat60')
+ control.setAttribute('aria-label','Chat · '+r.d.name+' · '+r.id.slice(0,8))
+ control.dataset.chat=r.id
+ control.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17a9 9 0 1 1 5 3l-6 1Z"/><path d="M8 10h8M8 14h5"/></svg>'+(compact?'':'Chat')
+ return control
+}
+function motion60(){
+ const app=$('app')
+ if(app.dataset.desk===String(view))return
+ app.dataset.desk=String(view)
+ let scene=$('motion60')
+ if(!scene){scene=el(app,'div',null,'motion60');scene.id='motion60';scene.setAttribute('aria-hidden','true');app.querySelector('.intro').after(scene)}
+ const art=[
+ '<path d="M8 32Q44 5 95 25T196 20T299 17" stroke-dasharray="4 5"/><circle cx="8" cy="32" r="4"/><circle cx="299" cy="17" r="5"/><g class="dash60"><circle cx="41" cy="20" r="11" fill="#43e8c5" stroke="none"/><path d="M36 16l12 4-12 5 3-5Z" fill="#082838" stroke="none"/></g>',
+ '<path d="M14 25H306" stroke-opacity=".35"/>'+Array.from({length:12},(_,i)=>'<path d="M'+(20+i*25)+' 20v10"/>').join('')+'<g class="time60"><circle cx="119" cy="25" r="18" fill="#133f53" stroke="#8afae4"/><path d="M119 15v10l8 4" stroke="#fff"/></g>',
+ '<g transform="translate(110 3)"><rect width="62" height="41" rx="8" fill="#15646d"/><path d="M0 11H62M9 29h10m6 0h8"/><g class="coin60"><circle cx="81" cy="21" r="16" fill="#ffd487" stroke="none"/><path d="M86 15h-7a3 3 0 0 0 0 6h4a3 3 0 0 1 0 6h-7m5-15v18" stroke="#77451c"/></g></g>',
+ Array.from({length:31},(_,i)=>'<path class="audio60" style="animation-delay:-'+(i*7%19)/10+'s" d="M'+(14+i*9.4)+' 38v-'+(7+(i*17%29))+'" stroke="'+(i%4?'#56f5d4':'#e0c7ff')+'" stroke-width="4"/>').join(''),
+ '<path stroke-opacity=".22" d="M16 12H300M16 25H300M16 38H300"/><path class="profit60" d="M17 37L66 26L94 34L145 14L180 23L217 12L247 22L299 6" stroke-width="3"/><circle cx="299" cy="6" r="4" fill="#88fbe1"/>'
+ ]
+ scene.innerHTML='<svg viewBox="0 0 320 48" fill="none" stroke="#68f3d9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+art[view]+'</svg>'
+}
 function draw(quiet=false){
  if(typeof globalThis.matchMedia==='function')document.title=['Driver','Schedule','Collections','Local Events','Earnings'][view]+' · Dagmar Driver'+(demo?' · Demo':'')
  if(!$('searchGuide45').dataset.ready){DagmarCompact.refresh('es');$('searchGuide45').dataset.ready='1'}
  if(typeof globalThis.matchMedia==='function'){
- tools54()
+ tools54();motion60()
  if($('tools54'))$('tools54').firstElementChild.toggleAttribute('hidden',view===3)
  today48()
  ;['clients44','costs','reload'].forEach((k,i)=>$(k).textContent=(i===2?'↻ ':'')+desk48('top',i))
@@ -159,7 +181,9 @@ function renderList(quiet=false){
  $('list').replaceChildren()
  if(!subset.length&&!open46){clearInterval(waitTimer);el($('list'),'div',driverLabel50('No hay viajes en esta vista.|No rides here.|Aucun trajet ici.|Nenhuma viagem aqui.|Keine Fahrten in dieser Ansicht.'),'empty');document.body.classList.remove('focus')}
  for(const r of subset){
- const b=btn($('list'),'',()=>openRide46(r),'row')
+ const wrap=typeof globalThis.matchMedia==='function'?el($('list'),'div',null,'wrap60'):$('list')
+ const b=btn(wrap,'',()=>openRide46(r),'row')
+ if(wrap!==$('list'))chatButton60(wrap,r,true)
  b.dataset.ride=r.id
  const slice=reportItems.find(x=>x.r.id===r.id)
  const time=el(b,'div',slice.time,'when');el(time,'small',day(slice.date+'T'+slice.time))
@@ -172,6 +196,7 @@ function renderList(quiet=false){
  const amt=el(b,'div',r.cents?usd(r.cents):r.d.miles+' mi','fare')
  el(amt,'small',paymentLabel50(r.payment)||'Sin tarifa',r.payment==='paid'?'green':'')
  }
+ if(typeof globalThis.matchMedia==='function')window.dispatchEvent(new Event('chat-list60'))
  const r=open46&&rows.find(r=>r.id===selected)
  $('detail').hidden=!r
  if(r&&(!quiet||$('content').dataset.id!==r.id||$('content').dataset.status!==[r.status,r.stage,r.payment,r.waitPayment,r.tipPayment,r.cents,r.tipCents,r.waitCents,r.additional,r.giftCount,r.cancellation?.refund,r.viewedAt,r.acceptedAt,r.changeAt,r.newDestination0,r.newDestination1,r.creditState].join('/')))detail(r)
@@ -430,6 +455,7 @@ function detail(r){
  const bar=el(root,'div',null,'bar head46'),summary46=el(bar,'div')
  el(summary46,'span',state(r),'badge '+(active(r)?'good':'amber'))
  el(summary46,'h2',d.name)
+ if(typeof globalThis.matchMedia==='function')chatButton60(summary46,r)
  const sum46=el(bar,'div',null,'fare46')
  el(sum46,'b',r.cents?usd(r.cents):d.estimate)
  el(sum46,'small',r.cents?paymentLabel50(r.payment):driverLabel50('Estimado|Estimate|Estimation|Estimativa|Schätzung'))
