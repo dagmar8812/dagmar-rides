@@ -454,9 +454,36 @@ function decorate57(){
   const video=document.createElement('video');video.controls=true;video.playsInline=true;video.preload='none';video.poster='ride.webp'
   video.setAttribute('aria-label','Dagmar Rides · Houston, IAH, Hobby y Galveston')
   promo.append(video)
-  const direct=make('a',promo,'Dagmar Rides · MP4 ↗');direct.href='film57.mp4';direct.target='_blank';direct.rel='noopener'
-  promo.ontoggle=()=>{if(!promo.open)video.pause();else{if(!video.src)video.src='film57.mp4';video.play().catch(()=>{})}}
-  $('ride').querySelector('.top45').insertAdjacentHTML('beforebegin','<div id="banner57"><span>HOUSTON &nbsp; / &nbsp; GALVESTON</span><strong></strong><svg viewBox="0 0 240 110" aria-hidden="true"><path d="M12 87 Q67 4 106 53 T217 22"/><circle cx="12" cy="87" r="6"/><circle cx="217" cy="22" r="7"/><circle r="5" fill="#fff"><animateMotion dur="5s" repeatCount="indefinite" path="M12 87 Q67 4 106 53 T217 22"/></circle></svg></div>')
+  const direct=make('a',promo,'Dagmar Rides · MP4 ↗');direct.target='_blank';direct.rel='noopener'
+  promo.ontoggle=()=>{if(!promo.open)video.pause();else{if(video.src!==direct.href)video.src=direct.href;video.play().catch(()=>{})}}
+  $('ride').querySelector('.top45').insertAdjacentHTML('beforebegin',`<div id="banner57"><span>HOUSTON &nbsp; / &nbsp; GALVESTON</span><strong></strong>
+  <svg viewBox="0 0 350 172" aria-hidden="true" preserveAspectRatio="xMaxYMid slice">
+   <defs><pattern id="tiles58" width="66" height="56" patternUnits="userSpaceOnUse" patternTransform="rotate(-28)"><rect width="66" height="56" fill="#234657"/><path fill="#102e40" d="M2 2h37v20H2zM43 2h21v20H43zM2 26h25v28H2zM31 26h33v28H31z"/></pattern><linearGradient id="fade58"><stop stop-color="#071a2b"/><stop offset="1" stop-color="#071a2b" stop-opacity="0"/></linearGradient></defs>
+   <rect width="350" height="172" fill="url(#tiles58)"/>
+   <path d="M350 72Q302 92 307 147L273 172H350" fill="#166282"/><path d="M80 174L170 111L139 51L245 -5M177 175L325 98L266 -14" stroke="#416779" stroke-width="5" fill="none"/>
+   <path id="route58" d="M45 156L145 103Q153 99 160 108L177 135Q182 142 190 138L262 100Q270 96 265 88L252 65Q248 59 257 54L304 29" fill="none" stroke="#052238" stroke-width="12"/>
+
+   <path d="M45 156L145 103Q153 99 160 108L177 135Q182 142 190 138L262 100Q270 96 265 88L252 65Q248 59 257 54L304 29" fill="none" stroke="#54f3cc" stroke-width="5" stroke-linejoin="round"/>
+   <circle class="wave58" cx="304" cy="29" r="14" fill="none" stroke="#64ffdb" stroke-width="2"/><circle cx="304" cy="29" r="8" fill="#06233c" stroke="#fff" stroke-width="4"/>
+   <g class="car58"><animateMotion dur="8s" repeatCount="indefinite" rotate="auto" keyPoints="0.24;1;1" keyTimes="0;0.88;1" calcMode="linear"><mpath href="#route58"/></animateMotion>
+   <rect x="-16" y="-9" width="32" height="18" rx="6" fill="#f4ffff" stroke="#073040" stroke-width="2"/><path d="M-11-6h5v12h-5zM5-7l5 2v10L5 7z" fill="#0c334c"/><path d="M-4-7h7M-4 7h7" stroke="#36657d" stroke-width="2"/></g>
+   <rect width="180" height="172" fill="url(#fade58)"/>
+  </svg></div>`)
+
+ }
+ const movie=$('promo57').querySelector('video'),download=$('promo57').querySelector('a')
+ const language=['es','en','fr','pt','de'].includes(current)?current:'es'
+ download.href=language==='es'?'film57.mp4':'film58-'+language+'.mp4'
+ download.hreflang=movie.lang=language
+ download.textContent='Dagmar Rides · '+language.toUpperCase()+' · MP4 ↗'
+ movie.setAttribute('aria-label',tr54('Descubre Dagmar Rides|Discover Dagmar Rides|Découvrir Dagmar Rides|Conheça Dagmar Rides|Dagmar Rides entdecken'))
+ if(movie.src&&movie.src!==download.href){
+  const playing=!movie.paused&&$('promo57').open
+  movie.pause()
+  if($('promo57').open)movie.src=download.href
+  else movie.removeAttribute('src')
+  movie.load()
+  if(playing)movie.play().catch(()=>{})
  }
  $('promo57').querySelector('b').textContent=tr54('Descubre Dagmar Rides|Discover Dagmar Rides|Découvrir Dagmar Rides|Conheça Dagmar Rides|Dagmar Rides entdecken')
  document.getElementById('banner57').querySelector('strong').textContent=tr54('Planifica tu viaje|Plan your ride|Préparez votre trajet|Planeje sua viagem|Fahrt planen')

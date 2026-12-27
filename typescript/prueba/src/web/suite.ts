@@ -32,6 +32,25 @@ globalThis.RideSuite=(()=>{
  if(tag==='button'){b.type='button';b.onclick=typeof fn==="function"?()=>fn():null}
  b.className=cls;p.append(b);return b
  }
+ function scenes58(){
+  const profile=document.querySelector('#contact .profile')
+  if(profile&&!profile.querySelector('.radio58'))profile.insertAdjacentHTML('beforeend',`<svg class="radio58" viewBox="0 0 140 104" aria-hidden="true">
+   <g fill="none" stroke="#5deecf" stroke-width="2"><circle class="wave58" cx="68" cy="50" r="32"/><circle class="wave58 slow58" cx="68" cy="50" r="32"/></g>
+   <g class="rise58"><path fill="#0c3453" d="M25 17h57a14 14 0 0 1 14 14v17a14 14 0 0 1-14 14H49L30 75V62A15 15 0 0 1 12 47V31A14 14 0 0 1 25 17"/><path d="M30 34h48M30 46h31" stroke="#a9eefc" stroke-linecap="round" stroke-width="4"/></g>
+   <g class="reply58"><path fill="#47e8c5" d="M67 48h47a12 12 0 0 1 12 12v14a12 12 0 0 1-12 12v11L98 86H67a12 12 0 0 1-12-12V60a12 12 0 0 1 12-12"/><g fill="#062841"><circle cx="76" cy="67" r="4"/><circle cx="90" cy="67" r="4"/><circle cx="104" cy="67" r="4"/></g></g></svg>`)
+  const box=document.getElementById('journey50')
+  if(!box)return
+  const paint=()=>{
+   if(!box.firstElementChild||box.querySelector('.art58'))return
+   const wait=location.pathname.endsWith('pending.html')
+   if(!wait&&!location.pathname.endsWith('myreservations.html'))return
+   const art=wait?`<g fill="none" stroke-linecap="round"><circle cx="70" cy="70" r="57" stroke="#ffd491" stroke-opacity=".3" stroke-dasharray="1 7" stroke-width="3"/><circle class="orbit58" cx="70" cy="70" r="57" stroke="#ffce7e" stroke-width="4" stroke-dasharray="85 274"/><circle cx="70" cy="70" r="45" fill="#182d42" stroke="#ffe5b3" stroke-width="3"/><path d="M70 32v5m0 66v5M32 70h5m66 0h5" stroke="#ffeac6" stroke-width="3"/><path d="M70 70L51 59" stroke="#fff" stroke-width="5"/><path class="hand58" d="M70 70V43" stroke="#ffbf66" stroke-width="4"/><circle cx="70" cy="70" r="4" fill="#ffce7e"/></g>`:
+   `<g class="rise58"><rect x="20" y="26" width="99" height="93" rx="17" fill="#9cedff" opacity=".28" transform="rotate(10 70 70)"/><rect x="17" y="26" width="99" height="90" rx="16" fill="#d9f9fa"/><path fill="#35e5bf" d="M17 51V42a16 16 0 0 1 16-16h67a16 16 0 0 1 16 16v9Z"/><path stroke="#0b4862" stroke-linecap="round" stroke-width="7" d="M41 19v15m50-15v15"/><path d="M35 68h65m-65 16h65m-65 16h36" stroke="#6195aa" stroke-width="7" stroke-dasharray="9 9"/><circle cx="103" cy="100" r="27" fill="#07504e" stroke="#75ffe0" stroke-width="3"/><path class="check58" d="M90 99l9 9 17-18" fill="none" stroke="#76ffdc" stroke-linecap="round" stroke-linejoin="round" stroke-width="5"/></g>`
+   box.dataset.art=wait?'clock':'calendar'
+   box.insertAdjacentHTML('beforeend','<svg class="art58" viewBox="0 0 140 140" aria-hidden="true">'+art+'</svg>')
+  }
+  new MutationObserver(paint).observe(box,{childList:true});paint()
+ }
  function support57(sel:Control,role:string,api:string){
  const driver=role==='driver',ride=role==='ride',demo=!api
  const text=(s:string)=>{const a=s.split('|');return a[langs.indexOf(sel.value)]||a[1]||a[0]}
@@ -40,20 +59,47 @@ globalThis.RideSuite=(()=>{
   const paths={call:'M6 3H3C1 12 12 23 21 21V17L16 14L13 16Q9 14 8 10L10 8L7 3Z',email:'M3 5H21V19H3ZM3 6L12 13L21 6',sms:'M3 4H21V17H10L5 21V17H3ZM7 9H17M7 13H13',save:'M12 3V15M7 10L12 15L17 10M4 15V20H20V15'}
   return kind==='wa'?'<svg fill="#25D366" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>WhatsApp</title><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>':'<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="'+paths[kind]+'"/></svg>'
  }
- const trigger=el(document.body,'button','',()=>open57(driver),'ask57');trigger.id='ask57'
+ scenes58()
+ let moved=false,drag=null,position=null
+ const key58='rides-chat-position58'
+ try{const p=JSON.parse(localStorage.getItem(key58));if(p&&Number.isFinite(p.x)&&Number.isFinite(p.y))position=p}catch{}
+ const trigger=el(document.body,'button','',()=>{if(!moved)open57(driver||unread>0);moved=false},'ask57');trigger.id='ask57'
  const dock=driver?node('app'):ride?node('contact'):document.querySelector('footer')
- if(driver)node('app').querySelector('.intro').after(trigger)
- else if(ride){
-  node('contact').querySelector('.contacts').after(trigger)
-  for(const id of ['home','ride']){
-   const b=el(node(id),'button','',()=>open57(false),'help57')
-   if(id==='ride')node('events54').after(b)
-  }
- }else{
+ const clamp=(v:number,max:number)=>Math.max(0,Math.min(v,max))
+ function place(x?:number,y?:number){
+  const maxX=Math.max(1,document.documentElement.clientWidth-72),maxY=Math.max(1,window.innerHeight-72)
+  if(x!==undefined)position={x:clamp(x-8,maxX)/maxX,y:clamp(y-8,maxY)/maxY}
+  if(!position)return
+  trigger.style.left=8+clamp(position.x,1)*maxX+'px'
+  trigger.style.top=8+clamp(position.y,1)*maxY+'px'
+  trigger.style.right=trigger.style.bottom='auto'
+ }
+ const save=()=>{try{localStorage.setItem(key58,JSON.stringify(position))}catch{}}
+ trigger.onpointerdown=e=>{
+  if(e.button!==0||!e.isPrimary)return
+  const r=trigger.getBoundingClientRect()
+  moved=false;drag={x:e.clientX,y:e.clientY,dx:e.clientX-r.left,dy:e.clientY-r.top,id:e.pointerId}
+  trigger.setPointerCapture(e.pointerId)
+ }
+ trigger.onpointermove=e=>{
+  if(!drag||drag.id!==e.pointerId)return
+  if(!moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return
+  moved=true;trigger.classList.add('moving58');place(e.clientX-drag.dx,e.clientY-drag.dy)
+ }
+ trigger.onlostpointercapture=()=>{drag=null;trigger.classList.remove('moving58');if(moved)save()}
+ trigger.onkeydown=e=>{
+  moved=false
+  if(!['ArrowLeft','ArrowRight','ArrowDown','ArrowUp'].includes(e.key))return
+  e.preventDefault()
+  const r=trigger.getBoundingClientRect()
+  place(r.left+({ArrowLeft:-24,ArrowRight:24}[e.key]||0),r.top+({ArrowUp:-24,ArrowDown:24}[e.key]||0));save()
+ }
+ window.addEventListener('resize',()=>place());place()
+ if(!driver&&!ride){
   const phone=dock.querySelector<HTMLAnchorElement>('a[href^="tel:"]')
   if(phone){
    const bin=el(dock,'div',null,null,'reach57');dock.prepend(bin)
-   const sms=el(bin,'a');sms.href=phone.href.replace('tel:','sms:');bin.prepend(phone);bin.append(trigger)
+   const sms=el(bin,'a');sms.href=phone.href.replace('tel:','sms:');bin.prepend(phone)
   }
  }
  const sheet=el(document.body,'dialog',null,null,'sheet48 support57');sheet.id='help57'
@@ -96,11 +142,14 @@ globalThis.RideSuite=(()=>{
   if(ride){
    const items=dock.querySelectorAll<HTMLAnchorElement>('.contacts a')
    items.forEach((a,i)=>{a.removeAttribute('data-t');a.innerHTML=svg(['wa','call','email','save'][i]);el(a,'span',['WhatsApp',call,mail,text('Guardar contacto|Save contact|Enregistrer|Salvar contato|Kontakt speichern')][i])})
-   document.querySelectorAll('.help57').forEach(b=>b.textContent='✦  '+text('¿Necesitas ayuda con tu viaje?|Need help with your ride?|Besoin d’aide ?|Precisa de ajuda?|Hilfe zur Fahrt?'))
+
   }else if(!driver){
    dock.querySelectorAll<HTMLAnchorElement>('.reach57 a').forEach((a,i)=>{a.innerHTML=svg(i?'sms':'call');el(a,'span',i?'SMS':call)})
   }
-  trigger.innerHTML=svg('sms');el(trigger,'span',driver?'Chat':text('Ayuda y chat|Help & chat|Aide et chat|Ajuda e chat|Hilfe & Chat'))
+  trigger.innerHTML='<svg viewBox="0 0 32 32" width="30" height="30" fill="none" aria-hidden="true"><path d="M5 22A12.5 12.5 0 1 1 12 28L4 30Z" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/><g fill="currentColor"><circle cx="11" cy="16" r="1.7"/><circle cx="16.5" cy="16" r="1.7"/><circle cx="22" cy="16" r="1.7"/></g></svg>'
+  trigger.title=driver?'Chat':text('Ayuda y chat · Arrastra para mover|Help & chat · Drag to move|Aide et chat · Déplacer|Ajuda e chat · Arraste|Hilfe & Chat · Verschieben')
+  trigger.setAttribute('aria-label',trigger.title+(unread?' ('+unread+')':''))
+  trigger.setAttribute('aria-controls','help57')
   if(unread)el(trigger,'b',String(unread))
   trigger.setAttribute('aria-haspopup','dialog')
   faq.textContent=text('Asistente|Assistant|Assistant|Assistente|Assistent')
@@ -137,28 +186,79 @@ globalThis.RideSuite=(()=>{
  const channel=demo&&'BroadcastChannel'in window?new BroadcastChannel('dagmar.demo.chat57'):null
  function accept(m){
   if(driver&&node("app").hidden)return
+  if(m?.sender===(driver?'client':'driver')&&typeof m.typing==='boolean'){if(live)typing(m.typing);return}
   if(!m||!['driver','client'].includes(m.sender)||typeof m.message!=='string'||m.message.length>600)return
   demoRows.push(m);if(demoRows.length>60)demoRows.shift()
-  if(m.sender!==side){if(!sheet.open||!live)unread++;notify57();labels()}
+  if(m.sender!==side){if(live)typing(false);if(!sheet.open||!live)unread++;notify57();labels()}
   if(sheet.open&&live)bubble(m.message,m.sender===side)
  }
  if(channel)channel.onmessage=e=>accept(e.data)
  const token=()=>ride?globalThis.riderUI52?.headers().Authorization:!driver?(globalThis as any).pass57?.():''
  const ready=()=>driver?!node('app').hidden:demo||!!token()
- async function sync(message?:string){
+ const writing=el(sheet,'div',null,null,'writing58');form.before(writing)
+ writing.setAttribute('role','status');writing.hidden=true
+ const who=el(writing,'span')
+ for(let n=0;n<3;n++)el(writing,'i')
+ let hideTimer=0,sendTimer=0,lastTyped=0,lastSent=0,answerTimer=0
+ function typing(active:boolean,assistant=false){
+  clearTimeout(hideTimer)
+  writing.hidden=!active||!sheet.open||live===assistant
+  if(writing.hidden)return
+  who.textContent=assistant?text('Asistente respondiendo|Assistant replying|Réponse en cours|Assistente respondendo|Assistent antwortet'):driver?text('Cliente escribiendo|Customer typing|Client écrit|Cliente digitando|Kunde schreibt'):text('Dagmar está escribiendo|Dagmar is typing|Dagmar écrit|Dagmar está digitando|Dagmar schreibt')
+  if(!assistant)hideTimer=window.setTimeout(()=>typing(false),4700)
+ }
+ function presence(on:boolean){
+  if(!live||!ready()||(!demo&&driver&&!room))return
+  if(demo)channel?.postMessage({sender:side,typing:on})
+  else if(!loading)void sync(undefined,on)
+ }
+ function stop58(){
+  clearTimeout(sendTimer);clearTimeout(answerTimer)
+  if(lastSent)presence(false)
+  lastSent=lastTyped=0;typing(false)
+ }
+ input.oninput=()=>{
+  if(!live)return
+  clearTimeout(sendTimer)
+  if(!input.value.trim()){if(lastSent)presence(false);lastSent=lastTyped=0;return}
+  lastTyped=Date.now()
+  if(lastTyped-lastSent>1800){lastSent=lastTyped;presence(true)}
+  sendTimer=window.setTimeout(()=>{lastSent=lastTyped=0;presence(false)},3200)
+ }
+ function answer58(q:string,reply:string){
+  if(answerTimer||live)return
+  bubble(q,true);typing(true,true);submit.disabled=true
+  chips.querySelectorAll('button').forEach(b=>b.disabled=true)
+  answerTimer=window.setTimeout(()=>{
+   answerTimer=0;typing(false)
+   if(!sheet.open||live)return
+   bubble(reply);submit.disabled=false;chips.querySelectorAll('button').forEach(b=>b.disabled=false)
+  },Math.min(1150,480+reply.length*3))
+ }
+ function topics58(){
+  const path=location.pathname
+  const priority=location.hash==='#club'||node('club')?.hidden===false?[8,9]:path.endsWith('pending.html')?[10,0,7]:path.endsWith('myreservations.html')?[10,7,5]:path.includes('payment')?[5,6,7]:path.includes('contactus')?[11,9,10]:[0,1,2,4]
+  return [...new Set([...priority,...answers.map((_,i)=>i)])].map(i=>answers[i])
+ }
+ let queued58='',roomList58=''
+ async function sync(message?:string,presence58?:boolean){
   if(!ready()||demo||loading)return
   const old=generation,auth=token()
   loading=true
   try{
-   const r=await fetch(api+(driver?'/manage':ride?'/rider/chat':'/chat'),{method:'POST',cache:'no-store',credentials:driver?'same-origin':'omit',redirect:'error',headers:{'Content-Type':'application/json',...(ride?{Authorization:auth}:{})},body:JSON.stringify({action:'chat',room,cursor,read:sheet.open&&live&&!document.hidden,message,access:!ride&&!driver?auth:undefined}),signal:AbortSignal.timeout(11000)})
+   const r=await fetch(api+(driver?'/manage':ride?'/rider/chat':'/chat'),{method:'POST',cache:'no-store',credentials:driver?'same-origin':'omit',redirect:'error',headers:{'Content-Type':'application/json',...(ride?{Authorization:auth}:{})},body:JSON.stringify({action:'chat',room,cursor,typing:message?false:presence58??(lastTyped&&Date.now()-lastTyped<3200?true:undefined),read:sheet.open&&live&&!document.hidden,message,access:!ride&&!driver?auth:undefined}),signal:AbortSignal.timeout(11000)})
    if(!r.ok)throw Error()
    const j=await r.json()
    if(old!==generation||auth!==token()||!ready())return
    if(j.error)throw Error()
    if(message&&live&&input.value.trim()===message)input.value=''
    if(driver){
-    rooms.replaceChildren()
-    for(const r of j.rooms)rooms.add(new Option(r.label+' · '+r.room.slice(2,10)+(r.unread?' ('+r.unread+')':''),r.room))
+    if(queued58&&room!==j.room){queued58='';input.value=''}
+    const signature=JSON.stringify(j.rooms.map(r=>[r.room,r.label,r.unread]))
+    if(signature!==roomList58){
+     roomList58=signature;rooms.replaceChildren()
+     for(const r of j.rooms)rooms.add(new Option(r.label+' · '+r.room.slice(2,10)+(r.unread?' ('+r.unread+')':''),r.room))
+    }
     rooms.hidden=!j.rooms.length||!live
     room=j.room;rooms.value=room
    }
@@ -166,8 +266,9 @@ globalThis.RideSuite=(()=>{
    if(count>unread)notify57();if(!count)document.title=document.title.replace(/^● /,'')
    if(count!==unread){unread=count;labels()}
    if(sheet.open&&live){
+    typing(!!j.typing)
     status.textContent=driver&&!room?text('Aún no hay conversaciones.|No conversations yet.'):text('Chat privado · No envíes claves ni datos bancarios.|Private chat · Never send passwords or bank details.')
-    input.disabled=submit.disabled=driver&&!room
+    input.disabled=driver&&!room;submit.disabled=input.disabled||!!queued58
     const stamp=room+':'+j.messages.at(-1)?.seq
     if(stamp!==previous){
      log.replaceChildren();for(const m of j.messages)bubble(m.message,m.sender===side)
@@ -175,11 +276,20 @@ globalThis.RideSuite=(()=>{
     }
    }
   }catch{if(sheet.open&&live)status.textContent=text('No se pudo actualizar. Comprueba tu sesión y vuelve a intentar.|Could not refresh. Check your session and try again.')}
-  finally{loading=false;if(old!==generation&&sheet.open&&live)void sync()}
+  finally{
+   loading=false
+   const pending=queued58;queued58=''
+   if(old!==generation&&sheet.open&&live)void sync()
+   else if(pending&&auth===token()&&old===generation&&ready()&&(!driver||room))void sync(pending)
+   else if(sheet.open&&live)submit.disabled=input.disabled
+  }
  }
- rooms.onchange=()=>{room=rooms.value;input.disabled=submit.disabled=true;cursor=0;previous='';generation++;log.replaceChildren();input.value='';void sync()}
+ rooms.onchange=()=>{stop58();room=rooms.value;input.disabled=submit.disabled=true;cursor=0;previous='';generation++;log.replaceChildren();input.value='';void sync()}
  function open57(chat:boolean){
+  stop58();answerTimer=0
   if(!sheet.open)sheet.showModal()
+  trigger.setAttribute('aria-expanded','true')
+  sheet.classList.toggle('human58',chat)
   document.title=document.title.replace(/^● /,'');toast.hidden=true;live=chat;previous='';log.replaceChildren();chips.replaceChildren();input.value='';rooms.hidden=true
   title.textContent=driver?'Chat · Driver':'Dagmar Rides'
   human.setAttribute('aria-pressed',String(live));faq.setAttribute('aria-pressed',String(!live))
@@ -187,7 +297,7 @@ globalThis.RideSuite=(()=>{
   if(!live){
    status.textContent=text('Ayuda automática · Respuestas locales|Automated help · Local answers')
    bubble(text('¿Qué necesitas para tu viaje? Elige un tema o escribe tu pregunta.|How can I help? Pick a topic or type your question.'))
-   for(const [topic,,reply] of (ride?answers:[...answers.slice(10,11),...answers.slice(5,8),...answers.slice(0,5),...answers.slice(8,10),answers[11]]))el(chips,'button',text(topic),()=>{bubble(text(topic),true);bubble(text(reply))})
+   for(const [topic,,reply] of topics58())el(chips,'button',text(topic),()=>answer58(text(topic),text(reply)))
    return
   }
   if(demo){
@@ -205,15 +315,22 @@ globalThis.RideSuite=(()=>{
  form.onsubmit=e=>{
   e.preventDefault();const message=input.value.trim()
   if(!message||message.length>600)return
-  if(!live){bubble(message,true);bubble(respond(message));input.value='';return}
+  if(!live){if(!answerTimer){answer58(message,respond(message));input.value=''}return}
+  clearTimeout(sendTimer);lastTyped=lastSent=0
   if(demo){const m={message,sender:side};accept(m);channel?.postMessage(m);input.value=''}
-  else if(!loading)void sync(message)
-  else status.textContent=text('Actualizando. Pulsa enviar otra vez.|Updating. Tap send again.')
+  else if(!submit.disabled){
+   submit.disabled=true
+   if(loading)queued58=message
+   else void sync(message)
+  }
  }
- sheet.onclose=()=>{log.replaceChildren();input.value='';previous=''}
+ sheet.onclose=()=>{stop58();trigger.setAttribute('aria-expanded','false');log.replaceChildren();input.value='';previous=''}
  window.addEventListener('rider54',()=>{generation++;room=previous='';unread=cursor=0;sheet.close();labels()})
  sel.addEventListener('change',labels);labels()
- if(!demo)setInterval(()=>{if(ready()&&(!document.hidden||driver||sheet.open))void sync()},5000)
+ if(!demo){
+  let previousPoll=0
+  setInterval(()=>{if(ready()&&(!document.hidden||driver||sheet.open)&&Date.now()-previousPoll>=(sheet.open&&live&&!document.hidden?950:4900)){previousPoll=Date.now();void sync()}},1000)
+ }
  }
 
  function init(sel:Control,role:string,api:string){
