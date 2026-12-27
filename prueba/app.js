@@ -205,10 +205,39 @@ function planner55(){
  }
  fields.oninput=update;fields.onchange=update;update()
 }
+function apple56(page            ){
+ const phone=document.querySelector                   ('#contact a[href^="tel:"]')
+ if(!phone)return
+ const number=phone.getAttribute('href').slice(4)
+ if(!/^\+1\d{10}$/.test(number))return
+ let tile=page.querySelector                   ('#apple56')
+ if(!tile){
+  tile=document.createElement('button')
+  tile.type='button';tile.id='apple56';tile.className='payment apple56'
+  tile.innerHTML='<span class="payicon" aria-hidden="true"></span><span><span class="payname">Apple Cash</span><span class="payhint"></span></span>'
+  tile.setAttribute('aria-haspopup','dialog')
+  page.querySelector('.payments').append(tile)
+ }
+ tile.querySelector('.payhint').textContent=tr54('Información · Mensajes|Info · Messages|Infos · Messages|Informações · Mensagens|Infos · Nachrichten')
+ tile.onclick=()=>{
+  const dialog=make('dialog',document.body);dialog.className='sheet48 appleSheet56'
+  dialog.setAttribute('aria-label','Apple Cash')
+  const header=make('div',dialog);header.className='head48'
+  make('strong',header,'Apple Cash')
+  make('button',header,'×',()=>dialog.close()).setAttribute('aria-label',tr54('Cerrar|Close|Fermer|Fechar|Schließen'))
+  make('p',dialog,tr54('Apple Cash es para uso personal. Para dar propina por un viaje, abre tu reserva y elige Apple Pay si está disponible.|Apple Cash is for personal use. To tip for a ride, open your reservation and choose Apple Pay if available.|Apple Cash est réservé à un usage personnel. Pour un pourboire, choisissez Apple Pay dans votre réservation si disponible.|Apple Cash é para uso pessoal. Para dar gorjeta, escolha Apple Pay na reserva se disponível.|Apple Cash ist für private Zwecke. Trinkgeld über Apple Pay in der Buchung geben, sofern verfügbar.'))
+  const rides=make('a',dialog,$('my50').textContent+' →');rides.href=$('my50').href;rides.className='primary'
+  const contact=make('a',dialog,tr54('Mensajes|Messages|Messages|Mensagens|Nachrichten')+' · '+phone.textContent);contact.href='sms:'+number;contact.className='item48'
+  dialog.onclose=()=>dialog.remove()
+  dialog.showModal()
+ }
+}
 function gratitude55(){
  const page=$('pay'),previous=page.querySelector             ('#thanks55')
  const amount=previous?.dataset.amount||''
- const custom=previous?.querySelector('input')?.value||''
+ const custom=previous?.querySelector                  ('#custom56')?.value||''
+ const oldFare=previous?.querySelector                  ('#fare56')?.value||''
+ const oldPercent=previous?.dataset.mode==='percent'
  previous?.remove()
  for(const arrow of page.querySelectorAll             ('.payment .arrow')){
   arrow.setAttribute('aria-hidden','true')
@@ -221,44 +250,118 @@ function gratitude55(){
  art.innerHTML='<svg viewBox="0 0 112 112" fill="none"><circle cx="56" cy="56" r="49" stroke="#70e3d5" stroke-opacity=".3" stroke-dasharray="3 6"/><circle cx="56" cy="56" r="38" fill="#85fcec" fill-opacity=".12" stroke="#9bf7ec" stroke-opacity=".4"/><path fill="#7cf2d7" d="M56 79C52 75 30 60 30 46C30 32 48 27 56 40C64 27 82 32 82 46C82 60 60 75 56 79Z"/><path stroke="#fff" stroke-width="3" stroke-linecap="round" d="M37 47Q37 41 43 40"/><path fill="#ffdf94" d="M88 9l3 9 9 3-9 3-3 9-3-9-9-3 9-3zM23 75l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/></svg>'
  make('small',card,tr54('Propina opcional · USD|Optional tip · USD|Pourboire facultatif · USD|Gorjeta opcional · USD|Freiwilliges Trinkgeld · USD'))
  make('h1',card,tr54('Gracias por viajar conmigo|Thanks for riding with me|Merci pour ce trajet|Obrigado por viajar comigo|Danke für die Fahrt'))
+ const modes=make('div',card);modes.className='modes56'
+ const usdMode=make('button',modes,tr54('Monto · $|Amount · $|Montant · $|Valor · $|Betrag · $'),()=>mode(false))
+ const pctMode=make('button',modes,tr54('Porcentaje · %|Percentage · %|Pourcentage · %|Porcentagem · %|Prozent · %'),()=>mode(true))
+ const baseLabel=make('label',card,tr54('Tarifa del viaje|Ride fare|Prix du trajet|Tarifa da viagem|Fahrpreis')+' · USD')
+ const base=make('input',baseLabel);base.id='fare56';base.type='text';base.inputMode='decimal';base.maxLength=9;base.placeholder='80.00';base.value=oldFare
  const options=make('div',card);options.className='options55'
  const other=tr54('Otro|Other|Autre|Outro|Andere')
- const buttons=['3','5','10','other'].map(v=>make('button',options,v==='other'?other:'$'+v,()=>pick(card.dataset.amount===v?'':v,true)))
- const field=make('label',card,tr54('Otro monto|Custom amount|Autre montant|Outro valor|Anderer Betrag')+' · USD')
- const input=make('input',field);input.type='text';input.inputMode='decimal';input.placeholder='0.00';input.maxLength=6;input.value=custom
+ const field=make('label',card)
+ const label=make('span',field)
+ const input=make('input',field);input.id='custom56';input.type='text';input.inputMode='decimal';input.maxLength=6;input.value=custom
  const bar=make('div',card);bar.className='amount55'
  const total=make('strong',bar);total.setAttribute('aria-live','polite')
- const copy=make('button',bar,'',async()=>{
-  const value=cents()
-  if(!value)return
+ const copyText=tr54('Copiar monto|Copy amount|Copier le montant|Copiar valor|Betrag kopieren')
+ async function copyValue(b            ,n       ){
   try{
-   await navigator.clipboard.writeText((value/100).toFixed(2))
-   if(value===cents())copy.textContent=tr54('Copiado ✓|Copied ✓|Copié ✓|Copiado ✓|Kopiert ✓')
-  }catch{copy.textContent=tr54('Copia el monto manualmente|Copy manually|Copier manuellement|Copie manualmente|Manuell kopieren')}
- })
+   await navigator.clipboard.writeText((n/100).toFixed(2))
+   if(n===cents())b.textContent=tr54('Copiado ✓|Copied ✓|Copié ✓|Copiado ✓|Kopiert ✓')
+  }catch{b.textContent=tr54('Copia manualmente|Copy manually|Copier manuellement|Copie manualmente|Manuell kopieren')}
+ }
+ const copy=make('button',bar,copyText,()=>{if(cents())void copyValue(copy,cents())})
  const note=make('p',card)
+ apple56(page)
+ const buttons=Array.from(page.querySelectorAll             ('.payment:not(.apple56)'))
+ for(const b of buttons){
+  const badge=b.querySelector('.payicon')
+  badge.textContent='';badge.setAttribute('aria-hidden','true')
+ }
+ const pay=page.querySelector                   ('.payment.cash')
+ const venmo=page.querySelector                   ('.payment.venmo')
+ for(const a of [pay,venmo])a.dataset.profile??=a.href
+ const cashBase=new URL(pay.dataset.profile),venmoBase=new URL(venmo.dataset.profile)
+ const user=venmoBase.pathname.split('/').pop()
+ function units(raw       ){
+  const s=raw.trim().replace(',','.')
+  if(!/^\d{1,6}(\.\d{1,2})?$/.test(s))return 0
+  const [whole,frac='']=s.split('.')
+  return Number(whole)*100+Number(frac.padEnd(2,'0'))
+ }
+ let percent=false
  function cents(){
-  const s=card.dataset.amount==='other'?input.value.trim().replace(',','.'):card.dataset.amount||''
-  const n=Math.round(Number(s)*100)
-  return /^\d{1,3}(\.\d{1,2})?$/.test(s)&&n>0&&n<=50000?n:0
+  const value=units(card.dataset.amount==='other'?input.value:card.dataset.amount||'')
+  if(percent&&value>10000)return 0
+  const n=percent?Math.round(units(base.value)*value/10000):value
+  return n>0&&n<=50000?n:0
  }
  function update(){
-  const n=cents()
-  bar.hidden=!card.dataset.amount;copy.hidden=!n
-  total.textContent=n?'$'+(n/100).toFixed(2):tr54('De $0.01 a $500|$0.01 to $500|De 0,01 à 500 $|De US$ 0,01 a US$ 500|0,01 bis 500 $')
-  copy.textContent=tr54('Copiar monto|Copy amount|Copier le montant|Copiar valor|Betrag kopieren')
-  note.textContent=tr54('Ingresa el monto en la app que elijas. Seleccionarlo aquí no hace ningún cobro.|Enter the amount in your chosen app. Selecting it here does not charge you.|Saisissez le montant dans votre application. Aucun débit ici.|Digite o valor no aplicativo escolhido. Não há cobrança aqui.|Betrag in der gewählten App eingeben. Hier erfolgt keine Abbuchung.')
+  const n=cents(),value=(n/100).toFixed(2),pending=!!card.dataset.amount||percent
+  bar.hidden=!pending;copy.hidden=!n;copy.textContent=copyText
+  total.textContent=n?'$'+value+' USD':percent&&!units(base.value)?tr54('Escribe la tarifa|Enter fare|Indiquez le prix|Informe a tarifa|Fahrpreis eingeben'):!card.dataset.amount?tr54('Elige un porcentaje|Choose a percentage|Choisissez un pourcentage|Escolha uma porcentagem|Prozentsatz wählen'):percent&&card.dataset.amount==='other'&&(!units(input.value)||units(input.value)>10000)?'0.01% – 100%':'$0.01 – $500'
+  note.textContent=tr54('Solo propina. Si tu app no muestra el monto, cópialo aquí. Verifica el destinatario y confirma en la app.|Tip only. If the amount is missing, copy it here. Check the recipient and confirm in the app.|Pourboire seul. Si le montant manque, copiez-le ici. Vérifiez le destinataire avant de confirmer.|Só a gorjeta. Se o valor não aparecer, copie aqui. Confira o destinatário e confirme no app.|Nur Trinkgeld. Fehlenden Betrag hier kopieren. Empfänger prüfen und in der App bestätigen.')
+  const cash=new URL(cashBase.href),v=new URL(venmoBase.href)
+  if(n){
+   cash.pathname=cash.pathname.replace(/\/$/,'')+'/'+value
+   v.pathname='/'+user
+   v.search=new URLSearchParams({txn:'pay',amount:value,note:'Dagmar Rides'}).toString()
+  }
+  for(const [a,url] of [[pay,cash],[venmo,v]]         ){
+   if(!n&&pending)a.removeAttribute('href')
+   else a.href=url.href
+  }
+  for(const b of buttons){
+   const disabled=pending&&!n
+   b.setAttribute('aria-disabled',String(disabled))
+   if(b instanceof HTMLButtonElement)b.disabled=disabled
+   const hint=b.querySelector             ('.payhint')
+   hint.dataset.normal=translations[current][Number(hint.dataset.i)]
+   hint.textContent=n?(b instanceof HTMLAnchorElement?tr54('Abrir con|Open with|Ouvrir avec|Abrir com|Öffnen mit'):tr54('Copiar monto|Copy amount|Copier le montant|Copiar valor|Betrag kopieren'))+' $'+value:hint.dataset.normal
+  }
  }
  function pick(v       ,animate=false){
   card.dataset.amount=v
-  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(['3','5','10','other'][i]===v)))
+  for(const b of options.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.val===v))
   field.hidden=v!=='other'
   if(animate&&v==='other')input.focus()
   if(animate&&v&&!matchMedia('(prefers-reduced-motion: reduce)').matches)art.animate?.([{transform:'scale(1)'},{transform:'scale(1.16) rotate(7deg)'},{transform:'scale(1)'}],{duration:440})
   update()
  }
- input.oninput=update;pick(amount)
- page.querySelector             ('.top45 h2').textContent=tr54('Elige una aplicación|Choose an app|Choisissez une application|Escolha um aplicativo|App auswählen')
+ function mode(p        ,restore=false){
+  if(!restore&&percent===p)return
+  percent=p;card.dataset.mode=p?'percent':'usd'
+  usdMode.setAttribute('aria-pressed',String(!p));pctMode.setAttribute('aria-pressed',String(p))
+  baseLabel.hidden=!p
+  if(!restore)input.value=''
+  label.textContent=p?other+' · %':other+' · USD'
+  input.placeholder=p?'18':'0.00'
+  options.replaceChildren()
+  for(const v of p?['10','15','20','other']:['3','5','10','15','20','other']){
+   make('button',options,v==='other'?other:p?v+'%':'$'+v,()=>pick(card.dataset.amount===v?'':v,true)).dataset.val=v
+  }
+  pick(restore?amount:'')
+ }
+ for(const kind of ['zelle','paypal']){
+  page.querySelector                   ('.payment.'+kind).onclick=()=>{
+   const n=cents()
+   document.getElementById('handoff56')?.remove()
+   showPayment(kind)
+   const info=make('section',$('dialog'));info.id='handoff56'
+   $('dialogtitle').after(info)
+   if(n){
+    make('strong',info,'$'+(n/100).toFixed(2)+' USD')
+    make('button',info,copyText,()=>void copyValue(info.querySelector('button'),n))
+    make('small',info,kind==='zelle'?tr54('En tu app bancaria, elige Zelle, verifica el destinatario e introduce este monto.|In your bank app, choose Zelle, check the recipient and enter this amount.|Dans votre banque, choisissez Zelle, vérifiez le destinataire et saisissez ce montant.|No banco, escolha Zelle, confira o destinatário e insira o valor.|Zelle in der Bank-App wählen, Empfänger prüfen und Betrag eingeben.'):tr54('Introduce este monto en PayPal y verifica el destinatario.|Enter this amount in PayPal and check the recipient.|Saisissez ce montant sur PayPal et vérifiez le destinataire.|Digite o valor no PayPal e confira o destinatário.|Betrag in PayPal eintragen und Empfänger prüfen.'))
+   }
+   if(kind==='paypal'){
+    const link=make('a',info,tr54('Abrir PayPal|Open PayPal|Ouvrir PayPal|Abrir PayPal|PayPal öffnen')+' ↗')
+    link.href='https://www.paypal.com/qrcodes/p2pqrc/3GWSK8UR63GUC';link.target='_blank';link.rel='noopener noreferrer'
+   }
+   $('dialog').scrollTop=0
+  }
+ }
+ input.oninput=base.oninput=update;mode(oldPercent,true)
+
 }
 function translate(){
  if(typeof matchMedia==='function'){mount54();agendaLabel54();planner55()}
@@ -938,8 +1041,6 @@ if(typeof matchMedia==='function'&&matchMedia('(hover:hover) and (prefers-reduce
 }
 
 if(typeof globalThis.matchMedia==="function"){
- document.querySelector             ('[data-action48="0"]').onclick=()=>{showPayment('paypal')}
- document.querySelector             ('[data-action48="1"]').onclick=()=>{showPayment('zelle')}
  document.querySelector             ('[data-action48="2"]').onclick=()=>{selectPaypal('email')}
  document.querySelector             ('[data-action48="3"]').onclick=()=>{selectPaypal('qr')}
  document.querySelector             ('[data-action48="4"]').onclick=()=>{selectZelle('phone')}

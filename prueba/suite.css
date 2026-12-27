@@ -192,3 +192,51 @@ button[data-account52]::before{content:'';flex:none;width:18px;height:18px;backg
 @keyframes halo55{to{transform:rotate(360deg)}}
 @keyframes drift55{50%{transform:translateY(-4px)}}
 @keyframes enter55{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+#thanks55 .modes56{display:flex;background:#03172873;border-radius:15px;padding:4px;gap:4px;margin:0 0 12px}
+#thanks55 .modes56 button{flex:1;background:none;border:0;border-radius:12px;font-size:14px;font-weight:650;color:#d5efef;min-height:41px;padding:6px 2px}
+#thanks55 .modes56 [aria-pressed=true]{background:#c5fff2;color:#103241}
+#thanks55[data-mode=usd] .options55{grid-template-columns:repeat(3,minmax(0,1fr))}
+#thanks55 .options55 button{min-height:43px;font-size:17px}
+#thanks55 label:has(#fare56):not([hidden]){margin-bottom:13px}
+#thanks55 #fare56{margin:0}
+#thanks55 .amount55 strong{font-size:18px}
+#pay .payment[aria-disabled=true]{opacity:.52;cursor:not-allowed;transform:none}
+#pay .payments .payhint{white-space:normal;line-height:1.35}
+#handoff56{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:13px;border-radius:16px;background:#36cfb417;border:1px solid #33b79547;margin:12px 0}
+#handoff56:empty{display:none}
+#handoff56 strong{font-size:20px;user-select:all;font-variant-numeric:tabular-nums}
+#handoff56 button,#handoff56 a{font-size:14px;padding:10px 12px;border-radius:12px;background:var(--accent);color:var(--bg);font-weight:700}
+#handoff56 small{width:100%;color:var(--ink);font-size:14px;line-height:1.4}
+#dialog:has(#handoff56){max-height:88dvh;overflow:auto;overscroll-behavior:contain}
+@media(max-width:530px){
+ #pay .payments .payment{display:grid;grid-template-columns:30px 1fr;gap:7px;align-items:center;padding:12px 9px;min-height:75px}
+ #pay .payment .payicon{width:30px;height:30px;font-size:17px;padding:0;border-radius:10px}
+ #pay .payment .payname{font-size:15px}
+ #pay .payment .arrow{display:none}
+ #pay .payment .payhint{font-size:12px}
+ #pay #thanks55{margin-bottom:12px}
+}
+
+#pay .payments .payicon{display:block;flex:none;border-radius:11px;background-repeat:no-repeat;background-position:center;padding:0;box-shadow:0 4px 10px #04172a20}
+#pay #apple56{grid-column:1/-1;display:flex;flex-direction:row;justify-content:start;align-items:center;gap:12px}
+#pay #apple56:after{content:'›';font-size:22px;color:var(--sub);margin-left:auto}
+#pay .payments .payicon{width:38px;height:38px}
+#pay .payments .payment:nth-child(2){--delay56:.06s}
+#pay .payments .payment:nth-child(3){--delay56:.12s}
+#pay .payments .payment:nth-child(4){--delay56:.18s}
+#pay .payments .payment:nth-child(5){--delay56:.24s}
+@media(max-width:530px){#pay .payments .payment{grid-template-columns:34px 1fr}#pay .payments .payicon{width:34px;height:34px}#pay #apple56{min-height:64px;padding-block:9px}}
+@media(prefers-reduced-motion:no-preference){
+ #pay .payment .payicon{animation:icon56 .5s var(--delay56,0s) backwards;transition:transform .24s,box-shadow .24s}
+ #pay .payment:is(:hover,:focus-visible) .payicon{transform:translateY(-3px) scale(1.08);box-shadow:0 7px 15px #167b8538}
+ #pay .payment:active .payicon{transform:scale(.93)}
+}
+@keyframes icon56{0%{opacity:0;transform:translateY(7px) scale(.8)}65%{transform:translateY(-2px) scale(1.045)}100%{opacity:1;transform:none}}
+.appleSheet56 .primary,.appleSheet56 .item48{display:block;text-align:center;text-decoration:none;margin:12px 0;padding:13px;border-radius:14px}
+.appleSheet56 .head48{justify-content:space-between}
+.appleSheet56 .primary{color:#072931;background:#78ead0;font-weight:700}
+#pay .payments .apple56 .payicon{background-color:#050505;background-size:57%;background-image:url(data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjZmZmIiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+QXBwbGU8L3RpdGxlPjxwYXRoIGQ9Ik0xMi4xNTIgNi44OTZjLS45NDggMC0yLjQxNS0xLjA3OC0zLjk2LTEuMDQtMi4wNC4wMjctMy45MSAxLjE4My00Ljk2MSAzLjAxNC0yLjExNyAzLjY3NS0uNTQ2IDkuMTAzIDEuNTE5IDEyLjA5IDEuMDEzIDEuNDU0IDIuMjA4IDMuMDkgMy43OTIgMy4wMzkgMS41Mi0uMDY1IDIuMDktLjk4NyAzLjkzNS0uOTg3IDEuODMxIDAgMi4zNS45ODcgMy45Ni45NDggMS42MzctLjAyNiAyLjY3Ni0xLjQ4IDMuNjc2LTIuOTQ4IDEuMTU2LTEuNjg4IDEuNjM2LTMuMzI1IDEuNjYyLTMuNDE1LS4wMzktLjAxMy0zLjE4Mi0xLjIyMS0zLjIyLTQuODU3LS4wMjYtMy4wNCAyLjQ4LTQuNDk0IDIuNTk3LTQuNTU5LTEuNDI5LTIuMDktMy42MjMtMi4zMjQtNC4zOS0yLjM3Ni0yLS4xNTYtMy42NzUgMS4wOS00LjYxIDEuMDl6TTE1LjUzIDMuODNjLjg0My0xLjAxMiAxLjQtMi40MjcgMS4yNDUtMy44My0xLjIwNy4wNTItMi42NjIuODA1LTMuNTMyIDEuODE4LS43OC44OTYtMS40NTQgMi4zMzgtMS4yNzMgMy43MTQgMS4zMzguMTA0IDIuNzE1LS42ODggMy41NTktMS43MDEiLz48L3N2Zz4=)}
+#pay .payments .venmo .payicon{background-color:#fff;background-size:115%;background-image:url(data:image/png;base64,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)}
+#pay .payments .cash .payicon{background-color:#fff;background-size:100%;background-image:url(data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjMDBDMjQ0IiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+Q2FzaCBBcHA8L3RpdGxlPjxwYXRoIGQ9Ik0yMy41OSAzLjQ3NWE1LjEgNS4xIDAgMDAtMy4wNS0zLjA1Yy0xLjMxLS40Mi0yLjUtLjQyLTQuOTItLjQySDguMzZjLTIuNCAwLTMuNjEgMC00LjkuNGE1LjEgNS4xIDAgMDAtMy4wNSAzLjA2QzAgNC43NjUgMCA1Ljk2NSAwIDguMzY1djcuMjdjMCAyLjQxIDAgMy42LjQgNC45YTUuMSA1LjEgMCAwMDMuMDUgMy4wNWMxLjMuNDEgMi41LjQxIDQuOS40MWg3LjI4YzIuNDEgMCAzLjYxIDAgNC45LS40YTUuMSA1LjEgMCAwMDMuMDYtMy4wNmMuNDEtMS4zLjQxLTIuNS40MS00Ljl2LTcuMjVjMC0yLjQxIDAtMy42MS0uNDEtNC45MXptLTYuMTcgNC42M2wtLjkzLjkzYS41LjUgMCAwMS0uNjcuMDEgNSA1IDAgMDAtMy4yMi0xLjE4Yy0uOTcgMC0xLjk0LjMyLTEuOTQgMS4yMSAwIC45IDEuMDQgMS4yIDIuMjQgMS42NSAyLjEuNyAzLjg0IDEuNTggMy44NCAzLjY0IDAgMi4yNC0xLjc0IDMuNzgtNC41OCAzLjk1bC0uMjYgMS4yYS40OS40OSAwIDAxLS40OC4zOUg5LjYzbC0uMDktLjAxYS41LjUgMCAwMS0uMzgtLjU5bC4yOC0xLjI3YTYuNTQgNi41NCAwIDAxLTIuODgtMS41N3YtLjAxYS40OC40OCAwIDAxMC0uNjhsMS0uOTdhLjQ5LjQ5IDAgMDEuNjcgMGMuOTEuODYgMi4xMyAxLjM0IDMuMzkgMS4zMiAxLjMgMCAyLjE3LS41NSAyLjE3LTEuNDIgMC0uODctLjg4LTEuMS0yLjU0LTEuNzItMS43Ni0uNjMtMy40My0xLjUyLTMuNDMtMy42IDAtMi40MiAyLjAxLTMuNiA0LjM5LTMuNzFsLjI1LTEuMjNhLjQ4LjQ4IDAgMDEuNDgtLjM4aDEuNzhsLjEuMDFjLjI2LjA2LjQzLjMxLjM3LjU3bC0uMjcgMS4zN2MuOS4zIDEuNzUuNzcgMi40OCAxLjM5bC4wMi4wMmMuMTkuMi4xOS41IDAgLjY4eiIvPjwvc3ZnPg==)}
+#pay .payments .zelle .payicon{background-color:#6d1ed4;background-size:56%;background-image:url(data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjZmZmIiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+WmVsbGU8L3RpdGxlPjxwYXRoIGQ9Ik0xMy41NTkgMjRoLTIuODQxYS40ODMuNDgzIDAgMCAxLS40ODMtLjQ4M3YtMi43NjVINS42MzhhLjY2Ny42NjcgMCAwIDEtLjY2Ni0uNjY2di0yLjIzNGEuNjcuNjcgMCAwIDEgLjE0Mi0uNDEybDguMTM5LTEwLjM4MmgtNy4yNWEuNjY3LjY2NyAwIDAgMS0uNjY3LS42NjdWMy45MTRjMC0uMzY3LjI5OS0uNjY2LjY2Ni0uNjY2aDQuMjNWLjQ4M2MwLS4yNjYuMjE3LS40ODMuNDgzLS40ODNoMi44NDFjLjI2NiAwIC40ODMuMjE3LjQ4My40ODN2Mi43NjVoNC4zMjNjLjM2NyAwIC42NjYuMjk5LjY2Ni42NjZ2Mi4xMzdhLjY3LjY3IDAgMCAxLS4xNDEuNDFsLTguMTkgMTAuNDgxaDcuNjY1Yy4zNjcgMCAuNjY2LjI5OS42NjYuNjY2djIuNDc3YS42NjcuNjY3IDAgMCAxLS42NjYuNjY3aC00LjMydjIuNzY1YS40ODMuNDgzIDAgMCAxLS40ODMuNDgzWiIvPjwvc3ZnPg==)}
+#pay .payments .paypal .payicon{background-color:#fff;background-size:68%;background-image:url(data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjMDAyOTkxIiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+UGF5UGFsPC90aXRsZT48cGF0aCBkPSJNMTUuNjA3IDQuNjUzSDguOTQxTDYuNjQ1IDE5LjI1MUgxLjgyTDQuODYyIDBoNy45OTVjMy43NTQgMCA2LjM3NSAyLjI5NCA2LjQ3MyA1LjUxMy0uNjQ4LS40NzgtMi4xMDUtLjg2LTMuNzIyLS44Nm02LjU3IDUuNTQ2YzAgMy40MS0zLjAxIDYuODUzLTYuOTU4IDYuODUzaC0yLjQ5M0wxMS41OTUgMjRINi43NGwxLjg0NS0xMS41MzhoMy41OTJjNC4yMDggMCA3LjM0Ni0zLjYzNCA3LjE1My02Ljk0OWE1LjI0IDUuMjQgMCAwIDEgMi44NDggNC42ODZNOS42NTMgNS41NDZoNi40MDhjLjkwNyAwIDEuOTQyLjIyMiAyLjM2My41NDEtLjE5NSAyLjc0MS0yLjY1NSA1LjQ4My02LjQ0MSA1LjQ4M0g4LjcxNFoiLz48L3N2Zz4=)}
