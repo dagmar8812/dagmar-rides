@@ -717,10 +717,15 @@ body.suite48 #ask57:hover{box-shadow:0 7px 25px #008c875e;transform:none}
 @media(max-height:540px){#help57.human58 .chips57{display:none}#help57 .expanded61 .phrases61{max-height:24dvh}#help57.human58{overflow:auto}}
 
 /* Driver header, conversation indicators and voice composer */
-body.driver48 #app .intro.bar{position:relative;isolation:isolate;overflow:hidden;min-height:112px;padding:16px clamp(12px,3vw,28px);gap:6px;border-radius:23px;background:#092038;color:white;box-shadow:0 6px 20px #001a3112}
-#app .intro.bar #motion60{position:absolute;inset:0;z-index:-1;margin:0;border-radius:0;pointer-events:none}
-#app .intro.bar #motion60 svg{position:absolute;width:100%;height:100%;max-width:890px;right:0;top:0;opacity:.95}
-#app .intro.bar #motion60:after{content:"";position:absolute;inset:0;background:linear-gradient(95deg,#05172df7,#071b30ce 27%,#061a3120 67%,#04203c55)}
+body.driver48 #app .intro.bar{display:grid;grid-template-columns:minmax(0,1fr) min(43%,520px) auto;position:relative;isolation:isolate;overflow:hidden;min-height:112px;padding:16px clamp(12px,3vw,28px);gap:12px;border-radius:23px;background:linear-gradient(100deg,#071a31 38%,#12364b);color:white;box-shadow:0 6px 20px #001a3112}
+#app .intro.bar #motion60+div{grid-area:1/1;min-width:0;overflow-wrap:anywhere}
+#app .intro.bar .quick54{grid-area:1/3;justify-self:end}
+#app .intro.bar #motion60{grid-area:1/2;position:relative;align-self:stretch;min-height:68px;margin:0;z-index:-1;border-radius:0;pointer-events:none;background:none;box-shadow:none;overflow:hidden;-webkit-mask-image:linear-gradient(to right,transparent,#000 36%);mask-image:linear-gradient(to right,transparent,#000 36%)}
+#app .intro.bar #motion60 svg{position:absolute;width:100%;height:100%;max-width:none;right:0;top:0;animation:none}
+#app[data-desk="1"] .intro.bar #motion60 svg{width:165%;right:-41%}
+#app[data-desk="2"] .intro.bar #motion60 svg{width:190%;right:-56%}
+#app[data-desk="3"] .intro.bar{background:linear-gradient(100deg,#071a31 38%,#372f59)}
+#app[data-desk="4"] .intro.bar{background:linear-gradient(100deg,#071a31 38%,#0b4847)}
 body.driver48 #app .intro #title{color:white;width:fit-content;padding:.05em .05em .1em 0;line-height:1.15;letter-spacing:-.035em;font-weight:800;text-wrap:balance;overflow-wrap:anywhere}
 #app .intro.bar #date,#app .intro.bar #sync{color:#d8f1ff;font-size:12px;opacity:1;text-shadow:0 1px 4px #061729}
 #app .intro.bar .quick54 button{background:#0a2139de;color:#ebfffe;border-color:#b7fdf34f}
@@ -728,9 +733,20 @@ body.driver48 #app .intro #title{color:white;width:fit-content;padding:.05em .05
  body.driver48 #app .intro #title{background:linear-gradient(108deg,#fff 10%,#a9ffec 62%,#62e4ff);background-clip:text;-webkit-background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 4px #04172b)}
 }
 @media(forced-colors:active){body.driver48 #app .intro #title{-webkit-text-fill-color:CanvasText;color:CanvasText}}
-@media(max-width:600px){
- #app .intro.bar #motion60 svg{width:112%;right:-6%}
- #app .intro.bar #motion60:after{background:linear-gradient(95deg,#06172dc9,#071b3095 39%,#08233a18 75%)}
+@media(prefers-reduced-motion:no-preference){
+ #app .intro.bar #motion60 .profit60{animation-delay:-2.2s}
+}
+@media(max-width:700px){
+ body.driver48 #app .intro.bar{grid-template-columns:minmax(0,1fr) 42%;grid-template-rows:1fr auto;gap:5px 8px;padding-block:13px}
+ #app .intro.bar #motion60+div{grid-row:1/3}
+ #app .intro.bar #motion60{min-height:42px}
+ #app[data-desk="0"] .intro.bar #motion60 svg{stroke-width:3}
+ #app .intro.bar #motion60 .dash60>*{transform-origin:41px 20px;transform:scale(1.65)}
+ #app[data-desk="3"] .intro.bar #motion60 svg,#app[data-desk="4"] .intro.bar #motion60 svg{transform:scaleY(1.58)}
+ #app .intro.bar #motion60 .profit60{stroke-width:4}
+ #app .intro.bar .quick54{grid-area:2/2}
+ #app[data-desk="1"] .intro.bar #motion60 svg{width:215%;right:-59%}
+ #app[data-desk="2"] .intro.bar #motion60 svg{width:245%;right:-82%}
  #app .intro.bar #date,#app .intro.bar #sync{font-size:11px}
  #app .intro.bar .quick54{gap:4px}
  #app .intro.bar .quick54 button{height:36px;width:36px}
@@ -761,7 +777,6 @@ body.driver48 #app .intro #title{color:white;width:fit-content;padding:.05em .05
 @media(max-height:550px){#help57.human58[open]{padding:9px;gap:5px;height:96dvh}#help57.human58 .log57{min-height:76px}}
 
 #app #list .wrap60 .tripChat60[data-alert]{background:#14e4c2;color:#062435}
-#app .intro.bar #motion60 svg{animation-name:none}
 #app .intro.bar .quick54 button{flex:none}
 
 html.light{color-scheme:light;--bg:#eff6fa;--card:#fff;--stroke:#d6e2ec;--fg:#102a40;--muted:#4d6576;--a:#006c60;--gold:#9a5911;--field:#edf5f9}
