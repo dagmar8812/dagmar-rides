@@ -1,0 +1,16 @@
+{
+  "version": "7.2.1",
+  "versions": [
+    "v7.1",
+    "v7.2",
+    "v7.2-r2",
+    "v7.2-r3",
+    "v7.2.1"
+  ],
+  "parts": 29,
+  "sha256": "fda8e2551e11ffc73c781e336eabe0ad2c77c73ae795744addcae1dba39fa6b9",
+  "update": {
+    "parts": 1,
+    "sha256": "c8c4a5e1fe738a3a9072e701ad117d519abe0c395aa1071f3a77f6d7de7d45fd"
+  }
+}
